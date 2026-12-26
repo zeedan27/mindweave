@@ -77,7 +77,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice2-layout-stability.test.ts` (pinned coords unchanged on branch add; zero AABB overlap & `>= 24px` gap in all 4 modes; `forceFullLayout: true` runs full ELK; edge data carries `branchQuestion` & `proposalStatus`).
   - *Done check:* `npm run check` green + adversarial review clean.
 
-- [ ] **Slice C2-3 — Backend AI Probe (`POST /api/ai/test`), Branch-by-Question & Strict Source-Only Guardrails** (`4` code files)
+- [x] **Slice C2-3 — Backend AI Probe (`POST /api/ai/test`), Branch-by-Question & Strict Source-Only Guardrails** (`4` code files)
   - *SOPs first:* `architecture/security-and-ai.md`, `architecture/cognitive-apis.md` (explicitly documenting intentional `strictSourceOnly` refusal as non-bug policy context per `references/ai-and-agents.md`).
   - *Code files:* `src/lib/ai/gateway.ts`, `src/app/api/ai/test/route.ts` (new), `src/app/api/expand/route.ts`, `src/app/api/chat/route.ts`.
   - *Consumes:* Updated Zod request/error contracts (C2-1), `rankRelevantSegments`, `isAllowedAiBaseUrl`, `checkRateLimit`, `logger`.

@@ -1,21 +1,26 @@
 # SOP: Security, Boundary Validation & Multi-Provider AI Gateway
 
 ## 1. Boundary Validation & Contracts
-- All API route inputs (`POST /api/weave`, `/api/expand`, `/api/lens`, `/api/blindspots`, `/api/study/evaluate`, `/api/chat`) must validate payloads via Zod schemas in `src/lib/schemas.ts`.
+- All API route inputs (`POST /api/weave`, `/api/expand`, `/api/lens`, `/api/blindspots`, `/api/study/evaluate`, `/api/chat`, `/api/ai/test`) must validate payloads via Zod schemas in `src/lib/schemas.ts`.
+- `POST /api/ai/test` validates against `AITestRequestSchema` and accepts either an empty request body or `{}`.
 - Invalid requests fail fast with HTTP `400`, `VALIDATION_ERROR`, machine-readable `details`, and `x-request-id`.
 
 ## 2. Secret Hygiene & SSRF Prevention
 - Client BYOK configuration is supplied via `x-mindweave-ai-config` (Base64-encoded UTF-8 JSON) and validated strictly against `RuntimeAIConfigSchema`.
-- `isAllowedAiBaseUrl()` allows only `https://` remote URLs or explicit local loopback `http://localhost` / `http://127.0.0.1` (for local Ollama). Private link-local/metadata IPs (`169.254.*`, `10.*`, `192.168.*`, non-HTTPS remote HTTP) are rejected.
+- `resolveRuntimeAIConfigWithSource()` rejects malformed, credential-bearing (`username`/`password`), or SSRF-violating `x-mindweave-ai-config` headers with `invalidByokHeader: true` so `POST /api/ai/test` returns HTTP `400 VALIDATION_ERROR` instead of silently falling back to `server_env`.
+- `isAllowedAiBaseUrl()` allows only `https://` remote URLs or explicit local loopback `http://localhost` / `http://127.0.0.1` (for local Ollama). Private link-local/metadata IPs (`169.254.*`, `10.*`, `192.168.*`, non-HTTPS remote HTTP) and URLs with embedded credentials are rejected.
 - `src/lib/logger.ts` recursively scrubs `apiKey`, `api_key`, `authorization`, `token`, and `x-mindweave-ai-config` to `[REDACTED]` before printing structured JSON logs.
+- `scrubSecretFromMessage()` strips any configured `apiKey` value and `Bearer ...` tokens from error text before structured logging, and `classifyAiProviderError()` never echoes raw upstream error bodies or API keys back to clients.
 - All API JSON responses emit `Cache-Control: private, no-store`.
 
 ## 3. Rate Limiting
 - `src/lib/rate-limit.ts` enforces a sliding-window token limit (default `30` requests per `60_000` ms per client IP/key) on AI inference routes.
+- `POST /api/ai/test` enforces a stricter `15` requests per `60_000` ms sliding window (`ai-test` scope).
 - Over-limit callers receive HTTP `429` with `RATE_LIMITED` and a `Retry-After` header.
 
 ## 4. Multi-Provider Gateway & JSON Self-Healing
-- `src/lib/ai/gateway.ts` resolves config in priority order: (1) valid request BYOK header (`x-mindweave-ai-config`), (2) server `.env` (`AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`). `AICompletionRequest` accepts `jsonMode?: boolean`, enabling native JSON mode (`response_format: { type: 'json_object' }` with automatic HTTP `400` fallback `ai.json_mode.fallback` for OpenAI-compatible endpoints, and `responseMimeType: 'application/json'` for Google Gemini) and emitting structured truncation warnings (`ai.completion.truncated`) when `finish_reason === 'length'`, `stop_reason === 'max_tokens'`, or `finishReason === 'MAX_TOKENS'`.
+- `src/lib/ai/gateway.ts` resolves config in priority order: (1) valid request BYOK header (`x-mindweave-ai-config`), (2) server `.env` (`AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`). `AICompletionRequest` accepts `timeoutMs?: number`, `maxRetries?: number` (`10_000` ms, `maxRetries: 0`, `maxTokens: 16` for `POST /api/ai/test`), and `jsonMode?: boolean`, enabling native JSON mode (`response_format: { type: 'json_object' }` with automatic HTTP `400` fallback `ai.json_mode.fallback` for OpenAI-compatible endpoints, and `responseMimeType: 'application/json'` for Google Gemini) and emitting structured truncation warnings (`ai.completion.truncated`) when `finish_reason === 'length'`, `stop_reason === 'max_tokens'`, or `finishReason === 'MAX_TOKENS'`.
+- `classifyAiProviderError()` maps upstream failures to deterministic plain-English diagnostics and codes: `AI_KEY_MISSING` (`401`), `AI_AUTH_FAILED` (`401`), `AI_MODEL_NOT_FOUND` (`404`), `RATE_LIMITED` (`429`), `AI_LOCAL_UNREACHABLE` (`502`), and `AI_UPSTREAM_ERROR` (`502`).
 - Supported providers:
   - `openai` (`https://api.openai.com/v1`, default `gpt-4o-mini`)
   - `groq` (`https://api.groq.com/openai/v1`, default `llama-3.3-70b-versatile`)
