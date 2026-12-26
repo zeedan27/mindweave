@@ -150,7 +150,7 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
           typeof window !== 'undefined' &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         fitTimer = setTimeout(() => {
-          void fitView({ padding: 0.18, duration: prefersReduced ? 0 : 380 });
+          void fitView({ padding: 0.24, duration: prefersReduced ? 0 : 380 });
         }, 60);
       }
     });
@@ -344,7 +344,7 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
         disableKeyboardA11y
         deleteKeyCode={null}
         fitView
-        fitViewOptions={{ padding: 0.18 }}
+        fitViewOptions={{ padding: 0.24 }}
         minZoom={0.18}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
@@ -358,6 +358,7 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
         <Controls position="top-left" showInteractive={false} />
         <MiniMap
           className="!hidden sm:!block"
+          style={{ width: 148, height: 96 }}
           pannable
           zoomable
           nodeColor={(n) => {

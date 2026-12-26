@@ -220,7 +220,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                 setActiveTab(id);
                 setLocalError(null);
               }}
-              className="flex items-center justify-center gap-1.5 h-10 px-2 text-xs font-bold transition-colors border-b-2 -mb-[2px]"
+              className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-h-[44px] sm:h-10 py-1.5 sm:py-0 px-1 sm:px-2 text-[11px] sm:text-xs font-bold transition-colors border-b-2 -mb-[2px]"
               style={{
                 backgroundColor: active ? 'var(--mw-card)' : 'transparent',
                 color: active ? 'var(--mw-ink)' : 'var(--mw-muted)',
@@ -230,8 +230,9 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
               <Icon
                 className="w-3.5 h-3.5 shrink-0"
                 style={active ? { color: 'var(--mw-signal-blue)' } : undefined}
+                aria-hidden="true"
               />
-              <span className="truncate">{label}</span>
+              <span className="whitespace-nowrap">{label}</span>
             </button>
           );
         })}
@@ -246,7 +247,9 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
             </label>
             <input
               id="mw-topic-input"
+              name="topicInput"
               type="text"
+              autoComplete="off"
               value={topicInput}
               onChange={(e) => setTopicInput(e.target.value)}
               onKeyDown={(e) => {
@@ -256,7 +259,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                   else void handleSubmit();
                 }
               }}
-              placeholder="e.g. Memory Hierarchy & CPU Cache Coherence"
+              placeholder="e.g. Memory Hierarchy & CPU Cache Coherence…"
               disabled={isWeaving}
               className="flex-1 h-11 px-3.5 rounded-md border-2 text-sm font-medium"
               style={{
@@ -277,7 +280,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
               }}
               title="Stage topic to weave with additional sources"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Add Source
             </button>
           </div>
@@ -291,7 +294,10 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
             </label>
             <input
               id="mw-yt-input"
+              name="youtubeInput"
               type="url"
+              autoComplete="off"
+              spellCheck={false}
               value={youtubeInput}
               onChange={(e) => setYoutubeInput(e.target.value)}
               onKeyDown={(e) => {
@@ -301,7 +307,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                   else void handleSubmit();
                 }
               }}
-              placeholder="Paste YouTube URL (extracts transcript & timestamps)"
+              placeholder="Paste YouTube URL (extracts transcript & timestamps)…"
               disabled={isWeaving}
               className="flex-1 h-11 px-3.5 rounded-md border-2 text-xs font-mono"
               style={{
@@ -321,7 +327,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                 color: 'var(--mw-ink)',
               }}
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Add Video
             </button>
           </div>
@@ -369,6 +375,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
               <Upload
                 className="w-5 h-5 mx-auto mb-1.5"
                 style={{ color: 'var(--mw-signal-blue)' }}
+                aria-hidden="true"
               />
               <p className="text-sm font-bold">Drop PDF, Markdown, or TXT papers (up to 20 MB)</p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--mw-muted)' }}>
@@ -398,10 +405,12 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
             </label>
             <input
               id="mw-notes-title"
+              name="notesTitle"
               type="text"
+              autoComplete="off"
               value={notesTitle}
               onChange={(e) => setNotesTitle(e.target.value)}
-              placeholder="Note title (optional)"
+              placeholder="Note title (optional)…"
               disabled={isWeaving}
               className="w-full h-9 px-3 rounded-md border-2 text-xs font-medium disabled:opacity-60"
               style={{
@@ -415,10 +424,12 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
             </label>
             <textarea
               id="mw-notes-body"
+              name="notesBody"
+              autoComplete="off"
               value={notesBody}
               onChange={(e) => setNotesBody(e.target.value)}
               rows={3}
-              placeholder="Paste lecture notes, Markdown outline, or paper excerpts..."
+              placeholder="Paste lecture notes, Markdown outline, or paper excerpts…"
               disabled={isWeaving}
               className="w-full p-3 rounded-md border-2 text-xs font-mono resize-y disabled:opacity-60"
               style={{
@@ -439,7 +450,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                   color: 'var(--mw-ink)',
                 }}
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Stage Note Source
               </button>
             </div>
@@ -496,7 +507,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                     aria-label={`Remove ${item.title}`}
                     className="hover:opacity-70 disabled:opacity-45"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
               ))}
@@ -537,12 +548,12 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
           >
             {isWeaving ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Weaving {staged.length || 1} source(s)...
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                Weaving {staged.length || 1} source(s)…
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
                 {staged.length > 1 ? `Weave ${staged.length} Sources` : 'Weave Knowledge Map'}
               </>
             )}

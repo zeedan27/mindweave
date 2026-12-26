@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   AlertCircle,
   CheckCircle2,
@@ -48,7 +49,8 @@ const ERROR_CODE_GUIDANCE: Partial<Record<ApiErrorCode, string>> = {
   AI_KEY_MISSING: 'Paste a provider API key above, or open the Demo Workspace to explore offline.',
   AI_AUTH_FAILED: 'Check that your key was copied completely and has not been revoked.',
   AI_MODEL_NOT_FOUND: 'Leave Model Override blank to use the default model, or verify the exact model ID.',
-  AI_LOCAL_UNREACHABLE: 'Ensure Ollama is running on http://localhost:11434 when using MindWeave locally.',
+  AI_LOCAL_UNREACHABLE:
+    'Start Ollama locally (ollama serve) or switch to a cloud provider or the Demo Workspace.',
   RATE_LIMITED: 'Wait a few seconds before testing the connection again.',
   VALIDATION_ERROR: 'Use a public https:// base URL (or http://localhost:11434/v1 for local Ollama).',
   AI_UPSTREAM_ERROR: 'Confirm the provider status and your network connection, then retry.',
@@ -173,7 +175,15 @@ export default function ByokSettingsModal() {
     byokConfig,
     updateByokConfig,
     loadDemoWorkspace,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      byokModalOpen: s.byokModalOpen,
+      setByokModalOpen: s.setByokModalOpen,
+      byokConfig: s.byokConfig,
+      updateByokConfig: s.updateByokConfig,
+      loadDemoWorkspace: s.loadDemoWorkspace,
+    }))
+  );
 
   useEffect(() => {
     if (!byokModalOpen) return;
@@ -373,7 +383,7 @@ function ByokSettingsForm({
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="p-5 space-y-4 overflow-y-auto mw-scroll">
+        <form onSubmit={handleSave} className="p-5 space-y-4 overflow-y-auto overscroll-contain mw-scroll">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <label htmlFor="ai-provider-select" className="text-xs font-bold">
@@ -438,13 +448,16 @@ function ByokSettingsForm({
               <div className="relative flex items-center">
                 <input
                   id="ai-api-key-input"
+                  name="aiApiKey"
                   type={showKey ? 'text' : 'password'}
+                  autoComplete="off"
+                  spellCheck={false}
                   value={apiKey}
                   onChange={(e) => {
                     setApiKey(e.target.value);
                     clearStaleResult();
                   }}
-                  placeholder="Paste API key (stored locally in your browser)"
+                  placeholder="Paste API key (stored locally in your browser)…"
                   className="w-full h-10 pl-3 pr-10 rounded-md border-2 text-sm font-mono"
                   style={{
                     backgroundColor: 'var(--mw-card)',
@@ -472,7 +485,10 @@ function ByokSettingsForm({
               </label>
               <input
                 id="ai-model-input"
+                name="aiModel"
                 type="text"
+                autoComplete="off"
+                spellCheck={false}
                 value={model}
                 onChange={(e) => {
                   setModel(e.target.value);
@@ -494,7 +510,10 @@ function ByokSettingsForm({
               </label>
               <input
                 id="ai-baseurl-input"
+                name="aiBaseUrl"
                 type="url"
+                autoComplete="off"
+                spellCheck={false}
                 value={baseUrl}
                 onChange={(e) => {
                   setBaseUrl(e.target.value);
@@ -526,12 +545,12 @@ function ByokSettingsForm({
             >
               {isTesting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Testing Connection...
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                  Testing Connection…
                 </>
               ) : (
                 <>
-                  <PlugZap className="w-3.5 h-3.5" style={{ color: 'var(--mw-signal-blue)' }} />
+                  <PlugZap className="w-3.5 h-3.5" style={{ color: 'var(--mw-signal-blue)' }} aria-hidden="true" />
                   Test Connection
                 </>
               )}
@@ -547,7 +566,7 @@ function ByokSettingsForm({
                 color: 'var(--mw-ink)',
               }}
             >
-              <Play className="w-3 h-3" style={{ color: 'var(--mw-emerald)' }} />
+              <Play className="w-3 h-3" style={{ color: 'var(--mw-emerald)' }} aria-hidden="true" />
               Open Demo Workspace
             </button>
           </div>

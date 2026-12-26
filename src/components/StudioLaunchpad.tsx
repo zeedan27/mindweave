@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   BookOpen,
+  Check,
   Clock,
   FileText,
   KeyRound,
@@ -14,6 +15,7 @@ import {
   Upload,
   Youtube,
 } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import type { MindMapWorkspace } from '@/lib/schemas';
 import { flattenNodesOutline, useWorkspaceStore } from '@/store/workspace-store';
 import MultiSourceTray from './MultiSourceTray';
@@ -42,9 +44,26 @@ export default function StudioLaunchpad() {
     deleteSavedWorkspace,
     importWorkspaceJson,
     weaveNewWorkspace,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      savedWorkspaces: s.savedWorkspaces,
+      serverAiReady: s.serverAiReady,
+      byokConfig: s.byokConfig,
+      isWeaving: s.isWeaving,
+      isInitializing: s.isInitializing,
+      errorMessage: s.errorMessage,
+      dismissError: s.dismissError,
+      setByokModalOpen: s.setByokModalOpen,
+      loadDemoWorkspace: s.loadDemoWorkspace,
+      openSavedWorkspace: s.openSavedWorkspace,
+      deleteSavedWorkspace: s.deleteSavedWorkspace,
+      importWorkspaceJson: s.importWorkspaceJson,
+      weaveNewWorkspace: s.weaveNewWorkspace,
+    }))
+  );
 
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const toggleTheme = () => {
     const nextDark = !document.documentElement.classList.contains('dark');
@@ -119,7 +138,7 @@ export default function StudioLaunchpad() {
                 }}
                 aria-hidden="true"
               />
-              <KeyRound className="w-3.5 h-3.5 shrink-0" />
+              <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate max-w-[160px]">
                 {serverAiReady
                   ? `AI: ${byokConfig.explicitlyConfigured ? byokConfig.provider : 'Server Ready'}`
@@ -140,8 +159,8 @@ export default function StudioLaunchpad() {
               }}
               aria-label="Toggle color theme"
             >
-              <Sun className="w-4 h-4 hidden dark:block" />
-              <Moon className="w-4 h-4 block dark:hidden" />
+              <Sun className="w-4 h-4 hidden dark:block" aria-hidden="true" />
+              <Moon className="w-4 h-4 block dark:hidden" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -221,7 +240,7 @@ export default function StudioLaunchpad() {
                       color: 'var(--mw-ink)',
                     }}
                   >
-                    <Play className="w-3.5 h-3.5" style={{ color: 'var(--mw-emerald)' }} />
+                    <Play className="w-3.5 h-3.5" style={{ color: 'var(--mw-emerald)' }} aria-hidden="true" />
                     Open Interactive Flagship Demo
                   </button>
                   <span className="text-xs font-mono" style={{ color: 'var(--mw-muted)' }}>
@@ -249,7 +268,18 @@ export default function StudioLaunchpad() {
                       color: 'var(--mw-header-ink)',
                     }}
                   >
-                    <span className="text-xs font-bold truncate">Transformer Architecture</span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-xs font-bold truncate">Transformer Architecture</span>
+                      <span
+                        className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-sm border shrink-0"
+                        style={{
+                          borderColor: 'var(--mw-header-border)',
+                          color: 'var(--mw-amber)',
+                        }}
+                      >
+                        Interactive Sample
+                      </span>
+                    </div>
                     <div className="flex items-center gap-1.5 font-mono text-[10px]">
                       <span
                         className="px-2 py-0.5 rounded-sm border"
@@ -531,7 +561,7 @@ export default function StudioLaunchpad() {
                     color: 'var(--mw-ink)',
                   }}
                 >
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   Import .mindweave.json
                 </button>
                 <input
@@ -568,7 +598,7 @@ export default function StudioLaunchpad() {
                   borderColor: 'var(--mw-border-strong)',
                 }}
               >
-                <BookOpen className="w-8 h-8 mx-auto" style={{ color: 'var(--mw-signal-blue)' }} />
+                <BookOpen className="w-8 h-8 mx-auto" style={{ color: 'var(--mw-signal-blue)' }} aria-hidden="true" />
                 <h3 className="text-base font-bold">No local workspaces yet</h3>
                 <p className="text-sm max-w-md mx-auto" style={{ color: 'var(--mw-muted)' }}>
                   Weave a topic, YouTube lecture, or PDF above — or open the Interactive Flagship
@@ -584,7 +614,7 @@ export default function StudioLaunchpad() {
                     color: 'var(--mw-primary-ink)',
                   }}
                 >
-                  <Play className="w-3.5 h-3.5" />
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
                   Open Demo Workspace
                 </button>
               </div>
@@ -592,9 +622,13 @@ export default function StudioLaunchpad() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {savedWorkspaces.map((ws: MindMapWorkspace) => {
                   const nodeCount = flattenNodesOutline(ws.rootNode).length;
+                  const isConfirmingDelete = confirmDeleteId === ws.id;
                   return (
                     <div
                       key={ws.id}
+                      onMouseLeave={() => {
+                        if (isConfirmingDelete) setConfirmDeleteId(null);
+                      }}
                       className="mw-card-interactive p-4 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-2">
@@ -616,9 +650,9 @@ export default function StudioLaunchpad() {
                                 }}
                               >
                                 {src.type === 'youtube' ? (
-                                  <Youtube className="w-3 h-3" />
+                                  <Youtube className="w-3 h-3" aria-hidden="true" />
                                 ) : (
-                                  <FileText className="w-3 h-3" />
+                                  <FileText className="w-3 h-3" aria-hidden="true" />
                                 )}
                                 {src.type}
                               </span>
@@ -638,12 +672,34 @@ export default function StudioLaunchpad() {
 
                           <button
                             type="button"
-                            onClick={() => void deleteSavedWorkspace(ws.id)}
-                            className="p-1.5 rounded-sm hover:opacity-75"
-                            style={{ color: 'var(--mw-muted)' }}
-                            aria-label={`Delete ${ws.title}`}
+                            onClick={() => {
+                              if (!isConfirmingDelete) {
+                                setConfirmDeleteId(ws.id);
+                              } else {
+                                setConfirmDeleteId(null);
+                                void deleteSavedWorkspace(ws.id);
+                              }
+                            }}
+                            onBlur={() => {
+                              if (isConfirmingDelete) setConfirmDeleteId(null);
+                            }}
+                            className="p-1.5 rounded-sm hover:opacity-85 inline-flex items-center gap-1 text-[11px] font-bold border"
+                            style={{
+                              color: isConfirmingDelete ? 'var(--mw-crimson)' : 'var(--mw-muted)',
+                              borderColor: isConfirmingDelete ? 'var(--mw-crimson)' : 'transparent',
+                              backgroundColor: isConfirmingDelete ? 'var(--mw-crimson-bg)' : 'transparent',
+                            }}
+                            aria-label={isConfirmingDelete ? `Confirm delete ${ws.title}` : `Delete ${ws.title}`}
+                            title={isConfirmingDelete ? 'Click again to confirm deletion' : 'Delete workspace'}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            {isConfirmingDelete ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Delete?</span>
+                              </>
+                            ) : (
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
                           </button>
                         </div>
 
@@ -663,7 +719,7 @@ export default function StudioLaunchpad() {
                           className="inline-flex items-center gap-1 font-mono"
                           style={{ color: 'var(--mw-muted)' }}
                         >
-                          <Clock className="w-3 h-3" />
+                          <Clock className="w-3 h-3" aria-hidden="true" />
                           {formatRelativeTime(ws.updatedAt)} · {nodeCount} nodes
                         </span>
                         <button
