@@ -115,7 +115,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice7-trail-spotlight-ui.test.ts` (Replay Trail boundary `< 2` vs `>= 2`, Spotlight facet builder).
   - *Done check:* `npm run check` green + `/browser` check + adversarial review clean.
 
-- [ ] **Slice C2-8 — Left Sources/Outline/Sync Drawer & Right Cognitive Dock Redesign + Panel-Safe Job Status** (`3` code files)
+- [x] **Slice C2-8 — Left Sources/Outline/Sync Drawer & Right Cognitive Dock Redesign + Panel-Safe Job Status** (`3` code files)
   - *Code files:* `src/components/studio/LeftSourceAndSyncDrawer.tsx`, `src/components/studio/RightCognitiveDock.tsx`, `src/components/canvas/RichBlockRenderer.tsx`.
   - *Consumes:* Store actions (`toggleExploreLater`, `acceptProposal*`, `discardProposal*`, `pendingJobs`, `groundingMode`, `nodePositions`) from C2-4; Civic Transit tokens (C2-5).
   - *Produces:* Warm `#ECEAE3` Left Drawer with Signal Blue tab underlines, 2px citation cards, Outline proposed/Explore-Later badges, Permanent-ID Sync editor; `#F9F8F4` Right Dock with 2×2 lens grid, pin/mastery/proposal inspector controls, Strict Source-Only refusal callout in Chat, Blind Spots staged-proposal weaving, panel-safe `pendingJobs` status readout, and Civic Transit `RichBlockRenderer`.

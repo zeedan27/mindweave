@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bookmark,
   BookOpen,
   Code2,
   FileText,
@@ -14,8 +15,37 @@ import {
 } from 'lucide-react';
 import { formatTimestampSec } from '@/lib/demo-workspace';
 import { extractYouTubeId } from '@/lib/ingestion/extractors';
+import type { MindMapNode, NodeMasteryState } from '@/lib/schemas';
 import { workspaceToMarkdown, workspaceToMermaid } from '@/lib/sync/markdown-mermaid';
-import { flattenNodesOutline, useWorkspaceStore } from '@/store/workspace-store';
+import { useWorkspaceStore } from '@/store/workspace-store';
+
+interface OutlineEntry {
+  id: string;
+  topic: string;
+  summary: string;
+  level: number;
+  mastery: NodeMasteryState;
+  isProposed: boolean;
+  isExploreLater: boolean;
+}
+
+function collectOutlineEntries(root: MindMapNode): OutlineEntry[] {
+  const out: OutlineEntry[] = [];
+  function walk(node: MindMapNode) {
+    out.push({
+      id: node.id,
+      topic: node.topic,
+      summary: node.summary,
+      level: node.level,
+      mastery: node.mastery,
+      isProposed: node.proposalStatus === 'proposed',
+      isExploreLater: Boolean(node.exploreLater),
+    });
+    for (const child of node.children) walk(child);
+  }
+  walk(root);
+  return out;
+}
 
 export default function LeftSourceAndSyncDrawer() {
   const {
@@ -66,7 +96,7 @@ export default function LeftSourceAndSyncDrawer() {
 
   const outlineItems = useMemo(() => {
     if (!workspace) return [];
-    const items = flattenNodesOutline(workspace.rootNode);
+    const items = collectOutlineEntries(workspace.rootNode);
     const q = outlineFilter.trim().toLowerCase();
     if (!q) return items;
     return items.filter(
@@ -103,21 +133,27 @@ export default function LeftSourceAndSyncDrawer() {
 
   return (
     <aside
-      className="fixed lg:static inset-y-[52px] left-0 z-20 w-[340px] max-w-[90vw] border-r flex flex-col flex-shrink-0"
-      style={{ backgroundColor: 'var(--mw-panel)', borderColor: 'var(--mw-border)' }}
+      className="fixed lg:static inset-y-[52px] left-0 z-30 lg:z-20 w-[340px] max-w-[90vw] border-r-2 flex flex-col flex-shrink-0"
+      style={{
+        backgroundColor: 'var(--mw-panel)',
+        borderColor: 'var(--mw-border-strong)',
+      }}
       aria-label="Sources, Outline, and Sync Drawer"
     >
-      {/* Drawer Header Tabs */}
+      {/* Civic Transit Tab Bar with Signal Blue bottom underline */}
       <div
-        className="p-2 border-b flex items-center justify-between gap-1"
-        style={{ backgroundColor: 'var(--mw-card)', borderColor: 'var(--mw-border)' }}
+        className="flex items-stretch justify-between border-b-2 flex-shrink-0"
+        style={{
+          backgroundColor: 'var(--mw-card)',
+          borderColor: 'var(--mw-border-strong)',
+        }}
       >
-        <div className="grid grid-cols-3 gap-1 flex-1" role="tablist">
+        <div className="grid grid-cols-3 flex-1" role="tablist" aria-label="Left drawer views">
           {(
             [
               { id: 'sources', label: 'Sources', Icon: BookOpen },
               { id: 'outline', label: 'Outline', Icon: GitBranch },
-              { id: 'sync', label: 'Live Sync', Icon: Code2 },
+              { id: 'sync', label: 'Sync', Icon: Code2 },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = leftTab === id;
@@ -128,13 +164,14 @@ export default function LeftSourceAndSyncDrawer() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setLeftDrawer(true, id)}
-                className="h-8 px-2 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1"
+                className="h-10 px-2 text-xs font-bold inline-flex items-center justify-center gap-1.5 border-b-[3px] -mb-[2px] transition-colors"
                 style={{
-                  backgroundColor: active ? 'var(--mw-primary-soft)' : 'transparent',
-                  color: active ? 'var(--mw-primary)' : 'var(--mw-muted)',
+                  borderBottomColor: active ? 'var(--mw-signal-blue)' : 'transparent',
+                  color: active ? 'var(--mw-signal-blue)' : 'var(--mw-muted)',
+                  backgroundColor: active ? 'var(--mw-panel)' : 'transparent',
                 }}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 flex-shrink-0" />
                 <span>{label}</span>
               </button>
             );
@@ -143,8 +180,11 @@ export default function LeftSourceAndSyncDrawer() {
         <button
           type="button"
           onClick={() => setLeftDrawer(false)}
-          className="lg:hidden w-8 h-8 rounded-md flex items-center justify-center"
-          style={{ color: 'var(--mw-muted)' }}
+          className="lg:hidden w-10 h-10 flex items-center justify-center border-l-2"
+          style={{
+            color: 'var(--mw-ink)',
+            borderColor: 'var(--mw-border)',
+          }}
           aria-label="Close left drawer"
         >
           <X className="w-4 h-4" />
@@ -154,8 +194,14 @@ export default function LeftSourceAndSyncDrawer() {
       {/* Tab 1: Sources & Citations Reader */}
       {leftTab === 'sources' && (
         <div className="flex-1 min-h-0 flex flex-col">
-          {/* Source Selector Pills */}
-          <div className="p-2.5 border-b flex flex-wrap gap-1.5" style={{ borderColor: 'var(--mw-border)' }}>
+          {/* Source Selector Buttons */}
+          <div
+            className="p-2.5 border-b-2 flex flex-wrap gap-1.5"
+            style={{
+              borderColor: 'var(--mw-border)',
+              backgroundColor: 'var(--mw-panel)',
+            }}
+          >
             {workspace.sources.map((src) => {
               const active = activeSource?.id === src.id;
               return (
@@ -169,17 +215,24 @@ export default function LeftSourceAndSyncDrawer() {
                       afterNonce: activeSourceJump?.nonce ?? 0,
                     });
                   }}
-                  className="px-2.5 py-1 rounded-md border text-xs font-medium inline-flex items-center gap-1.5 max-w-full"
+                  aria-pressed={active}
+                  className="px-2.5 py-1.5 rounded-[4px] border-2 text-xs font-bold inline-flex items-center gap-1.5 max-w-full transition-colors"
                   style={{
-                    backgroundColor: active ? 'var(--mw-card)' : 'var(--mw-bg)',
-                    borderColor: active ? 'var(--mw-primary)' : 'var(--mw-border)',
+                    backgroundColor: active ? 'var(--mw-card)' : 'var(--mw-putty)',
+                    borderColor: active ? 'var(--mw-signal-blue)' : 'var(--mw-border-strong)',
                     color: active ? 'var(--mw-ink)' : 'var(--mw-muted)',
                   }}
                 >
                   {src.type === 'youtube' ? (
-                    <Youtube className="w-3.5 h-3.5 flex-shrink-0" style={{ color: 'var(--mw-crimson)' }} />
+                    <Youtube
+                      className="w-3.5 h-3.5 flex-shrink-0"
+                      style={{ color: 'var(--mw-crimson)' }}
+                    />
                   ) : (
-                    <FileText className="w-3.5 h-3.5 flex-shrink-0" style={{ color: 'var(--mw-cite-ink)' }} />
+                    <FileText
+                      className="w-3.5 h-3.5 flex-shrink-0"
+                      style={{ color: 'var(--mw-signal-blue)' }}
+                    />
                   )}
                   <span className="truncate max-w-[190px]">{src.title}</span>
                 </button>
@@ -189,8 +242,11 @@ export default function LeftSourceAndSyncDrawer() {
 
           {/* Embedded Mini YouTube Player when YouTube source active */}
           {activeSource?.type === 'youtube' && ytVideoId && (
-            <div className="p-2.5 border-b" style={{ borderColor: 'var(--mw-border)' }}>
-              <div className="aspect-video w-full rounded-lg overflow-hidden border bg-black">
+            <div className="p-2.5 border-b-2" style={{ borderColor: 'var(--mw-border)' }}>
+              <div
+                className="aspect-video w-full rounded-[6px] overflow-hidden border-2 bg-black"
+                style={{ borderColor: 'var(--mw-border-strong)' }}
+              >
                 <iframe
                   key={`${ytVideoId}-${ytSeekSec}`}
                   src={`https://www.youtube-nocookie.com/embed/${ytVideoId}?start=${ytSeekSec}&rel=0`}
@@ -200,7 +256,10 @@ export default function LeftSourceAndSyncDrawer() {
                   allowFullScreen
                 />
               </div>
-              <p className="text-[11px] font-mono mt-1.5" style={{ color: 'var(--mw-muted)' }}>
+              <p
+                className="text-[11px] font-mono font-semibold tabular-nums mt-1.5"
+                style={{ color: 'var(--mw-muted)' }}
+              >
                 Synced at ▶ {formatTimestampSec(ytSeekSec)} · Click any segment below to seek
               </p>
             </div>
@@ -223,10 +282,12 @@ export default function LeftSourceAndSyncDrawer() {
                     ref={(el) => {
                       segmentRefs.current[seg.id] = el;
                     }}
-                    className="rounded-lg border p-2.5 text-xs space-y-1.5 transition-colors"
+                    className="rounded-[6px] border-2 p-2.5 text-xs space-y-1.5 transition-colors"
                     style={{
                       backgroundColor: isHighlighted ? 'var(--mw-cite-bg)' : 'var(--mw-card)',
-                      borderColor: isHighlighted ? 'var(--mw-cite-ink)' : 'var(--mw-border)',
+                      borderColor: isHighlighted
+                        ? 'var(--mw-signal-blue)'
+                        : 'var(--mw-border-strong)',
                     }}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -240,10 +301,11 @@ export default function LeftSourceAndSyncDrawer() {
                               afterNonce: activeSourceJump?.nonce ?? 0,
                             })
                           }
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] border font-mono text-[10px] font-bold tabular-nums"
                           style={{
-                            backgroundColor: 'var(--mw-cite-bg)',
-                            color: 'var(--mw-cite-ink)',
+                            backgroundColor: 'var(--mw-crimson-bg)',
+                            borderColor: 'var(--mw-crimson)',
+                            color: 'var(--mw-crimson)',
                           }}
                         >
                           <Play className="w-2.5 h-2.5 fill-current" />
@@ -251,9 +313,10 @@ export default function LeftSourceAndSyncDrawer() {
                         </button>
                       ) : (
                         <span
-                          className="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold"
+                          className="px-1.5 py-0.5 rounded-[4px] border font-mono text-[10px] font-bold tabular-nums"
                           style={{
-                            backgroundColor: 'var(--mw-bg)',
+                            backgroundColor: 'var(--mw-cite-bg)',
+                            borderColor: 'var(--mw-cite-border)',
                             color: 'var(--mw-cite-ink)',
                           }}
                         >
@@ -261,7 +324,10 @@ export default function LeftSourceAndSyncDrawer() {
                         </span>
                       )}
                       {seg.heading && seg.pageNumber && (
-                        <span className="text-[11px] font-medium truncate" style={{ color: 'var(--mw-muted)' }}>
+                        <span
+                          className="text-[11px] font-semibold truncate"
+                          style={{ color: 'var(--mw-muted)' }}
+                        >
                           {seg.heading}
                         </span>
                       )}
@@ -284,11 +350,11 @@ export default function LeftSourceAndSyncDrawer() {
       {/* Tab 2: Accessible Outline Tree */}
       {leftTab === 'outline' && (
         <div className="flex-1 min-h-0 flex flex-col">
-          <div className="p-2.5 border-b" style={{ borderColor: 'var(--mw-border)' }}>
+          <div className="p-2.5 border-b-2" style={{ borderColor: 'var(--mw-border)' }}>
             <div className="relative flex items-center">
               <Search
                 className="w-3.5 h-3.5 absolute left-2.5 pointer-events-none"
-                style={{ color: 'var(--mw-muted)' }}
+                style={{ color: 'var(--mw-signal-blue)' }}
               />
               <input
                 type="search"
@@ -296,68 +362,119 @@ export default function LeftSourceAndSyncDrawer() {
                 onChange={(e) => setOutlineFilter(e.target.value)}
                 placeholder="Filter nodes by topic..."
                 aria-label="Filter outline tree"
-                className="w-full h-9 pl-8 pr-2.5 rounded-lg border text-xs"
+                className="w-full h-9 pl-8 pr-2.5 rounded-[6px] border-2 text-xs font-medium"
                 style={{
                   backgroundColor: 'var(--mw-card)',
-                  borderColor: 'var(--mw-border)',
+                  borderColor: 'var(--mw-border-strong)',
                   color: 'var(--mw-ink)',
                 }}
               />
             </div>
           </div>
 
-          <ul className="flex-1 min-h-0 overflow-y-auto mw-scroll p-2 space-y-1" role="tree">
-            {outlineItems.map((item) => {
-              const selected = selectedNodeId === item.id;
-              const dotColor =
-                item.mastery === 'mastered'
-                  ? 'var(--mw-emerald)'
-                  : item.mastery === 'partial'
-                    ? 'var(--mw-ochre)'
-                    : item.mastery === 'needs_review'
-                      ? 'var(--mw-crimson)'
-                      : 'var(--mw-border)';
-              return (
-                <li key={item.id} role="treeitem" aria-selected={selected}>
-                  <button
-                    type="button"
-                    onClick={() => selectNode(item.id)}
-                    className="w-full text-left px-2.5 py-2 rounded-lg border text-xs flex items-center gap-2 transition-colors"
-                    style={{
-                      paddingLeft: `${10 + item.level * 14}px`,
-                      backgroundColor: selected ? 'var(--mw-card)' : 'transparent',
-                      borderColor: selected ? 'var(--mw-primary)' : 'transparent',
-                      color: 'var(--mw-ink)',
-                    }}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: dotColor }}
-                    />
-                    <span className="truncate font-medium">{item.topic}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {outlineItems.length === 0 ? (
+            <p
+              role="status"
+              className="flex-1 min-h-0 overflow-y-auto mw-scroll text-xs text-center p-4"
+              style={{ color: 'var(--mw-muted)' }}
+            >
+              No nodes match &ldquo;{outlineFilter}&rdquo;.
+            </p>
+          ) : (
+            <ul className="flex-1 min-h-0 overflow-y-auto mw-scroll p-2 space-y-1" role="tree">
+              {outlineItems.map((item) => {
+                const selected = selectedNodeId === item.id;
+                const dotColor =
+                  item.mastery === 'mastered'
+                    ? 'var(--mw-emerald)'
+                    : item.mastery === 'partial'
+                      ? 'var(--mw-amber)'
+                      : item.mastery === 'needs_review'
+                        ? 'var(--mw-crimson)'
+                        : 'var(--mw-border-strong)';
+                return (
+                  <li key={item.id} role="treeitem" aria-selected={selected}>
+                    <button
+                      type="button"
+                      onClick={() => selectNode(item.id)}
+                      className="w-full text-left px-2.5 py-2 rounded-[6px] border-2 text-xs flex items-center justify-between gap-2 transition-colors"
+                      style={{
+                        paddingLeft: `${10 + Math.min(item.level, 6) * 14}px`,
+                        backgroundColor: selected
+                          ? 'var(--mw-card)'
+                          : item.isProposed
+                            ? 'var(--mw-proposal-bg)'
+                            : 'transparent',
+                        borderColor: selected
+                          ? 'var(--mw-signal-blue)'
+                          : item.isProposed
+                            ? 'var(--mw-amber)'
+                            : 'transparent',
+                        borderStyle: !selected && item.isProposed ? 'dashed' : 'solid',
+                        color: 'var(--mw-ink)',
+                      }}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-2 h-2 rounded-full flex-shrink-0"
+                          style={{ backgroundColor: dotColor }}
+                        />
+                        <span className="truncate font-semibold">{item.topic}</span>
+                      </span>
+
+                      <span className="flex items-center gap-1 flex-shrink-0">
+                        {item.isProposed && (
+                          <span
+                            className="px-1.5 py-0.5 rounded-[3px] border font-mono text-[9px] font-bold uppercase"
+                            style={{
+                              backgroundColor: 'var(--mw-proposal-bg)',
+                              borderColor: 'var(--mw-amber)',
+                              color: 'var(--mw-amber-ink)',
+                            }}
+                          >
+                            Proposed
+                          </span>
+                        )}
+                        {item.isExploreLater && (
+                          <Bookmark
+                            className="w-3.5 h-3.5 flex-shrink-0"
+                            style={{ color: 'var(--mw-amber-ink)' }}
+                            aria-label="Saved to Explore Later"
+                          />
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       )}
 
-      {/* Tab 3: Bi-Directional Markdown & Mermaid Live Sync */}
+      {/* Tab 3: Bi-Directional Permanent-ID Markdown & Mermaid Sync */}
       {leftTab === 'sync' && (
         <div className="flex-1 min-h-0 flex flex-col p-2.5 gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <div
-              className="flex p-0.5 rounded-lg border"
-              style={{ backgroundColor: 'var(--mw-bg)', borderColor: 'var(--mw-border)' }}
+              className="flex p-0.5 rounded-[4px] border-2"
+              style={{
+                backgroundColor: 'var(--mw-card)',
+                borderColor: 'var(--mw-border-strong)',
+              }}
+              role="group"
+              aria-label="Sync format"
             >
               <button
                 type="button"
                 onClick={() => setSyncFormat('markdown')}
-                className="h-7 px-2.5 rounded-md text-xs font-medium"
+                aria-pressed={syncFormat === 'markdown'}
+                className="h-7 px-2.5 rounded-[3px] text-xs font-bold transition-colors"
                 style={{
-                  backgroundColor: syncFormat === 'markdown' ? 'var(--mw-card)' : 'transparent',
-                  color: syncFormat === 'markdown' ? 'var(--mw-ink)' : 'var(--mw-muted)',
+                  backgroundColor:
+                    syncFormat === 'markdown' ? 'var(--mw-header)' : 'transparent',
+                  color:
+                    syncFormat === 'markdown' ? 'var(--mw-header-ink)' : 'var(--mw-muted)',
                 }}
               >
                 Markdown
@@ -365,10 +482,13 @@ export default function LeftSourceAndSyncDrawer() {
               <button
                 type="button"
                 onClick={() => setSyncFormat('mermaid')}
-                className="h-7 px-2.5 rounded-md text-xs font-medium"
+                aria-pressed={syncFormat === 'mermaid'}
+                className="h-7 px-2.5 rounded-[3px] text-xs font-bold transition-colors"
                 style={{
-                  backgroundColor: syncFormat === 'mermaid' ? 'var(--mw-card)' : 'transparent',
-                  color: syncFormat === 'mermaid' ? 'var(--mw-ink)' : 'var(--mw-muted)',
+                  backgroundColor:
+                    syncFormat === 'mermaid' ? 'var(--mw-header)' : 'transparent',
+                  color:
+                    syncFormat === 'mermaid' ? 'var(--mw-header-ink)' : 'var(--mw-muted)',
                 }}
               >
                 Mermaid
@@ -378,14 +498,14 @@ export default function LeftSourceAndSyncDrawer() {
             <button
               type="button"
               onClick={handleApplySync}
-              className="h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1"
+              className="h-8 px-3 rounded-[4px] text-xs font-bold inline-flex items-center gap-1.5"
               style={{
-                backgroundColor: 'var(--mw-primary)',
+                backgroundColor: 'var(--mw-signal-blue)',
                 color: 'var(--mw-primary-ink)',
               }}
             >
-              <RefreshCw className="w-3 h-3" />
-              Apply to Canvas
+              <RefreshCw className="w-3.5 h-3.5" />
+              Apply
             </button>
           </div>
 
@@ -393,17 +513,18 @@ export default function LeftSourceAndSyncDrawer() {
             value={editorText}
             onChange={(e) => setEditorDraft({ syncKey, text: e.target.value })}
             aria-label={`Bi-directional ${syncFormat} editor`}
-            className="flex-1 w-full p-3 rounded-lg border font-mono text-xs leading-relaxed resize-none mw-scroll"
+            className="flex-1 w-full p-3 rounded-[6px] border-2 font-mono text-xs leading-relaxed resize-none mw-scroll"
             style={{
               backgroundColor: 'var(--mw-card)',
-              borderColor: 'var(--mw-border)',
+              borderColor: 'var(--mw-border-strong)',
               color: 'var(--mw-ink)',
             }}
           />
 
-          <p className="text-[11px]" style={{ color: 'var(--mw-muted)' }}>
-            Edit headings/bullets or Mermaid edges and click <strong>Apply to Canvas</strong>.
-            Existing citations, lenses, and mastery scores stay preserved.
+          <p className="text-[11px] leading-snug" style={{ color: 'var(--mw-muted)' }}>
+            Permanent IDs (<code className="font-mono">&lt;!-- id:... --&gt;</code> in Markdown,
+            node IDs in Mermaid) preserve citations, lenses, mastery, and bookmarks when you
+            rename items.
           </p>
         </div>
       )}
