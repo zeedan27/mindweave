@@ -5,7 +5,7 @@ import {
   MIN_NODE_GAP,
   resolveNonOverlappingPosition,
 } from '@/lib/layout/local-placement';
-import { computeSpatialLayout } from '@/lib/layout/spatial-engine';
+import { computeSpatialLayout, estimateNodeDimensions } from '@/lib/layout/spatial-engine';
 import type { LayoutMode, MindMapNode, MindMapWorkspace } from '@/lib/schemas';
 
 function makeChildNode(
@@ -247,5 +247,53 @@ describe('Cycle 2 Slice C2-2: Layout stability, pinned positions & local AABB pl
     const crossEdge = result.edges.find((e) => e.id === `xl_${base.crossLinks[0].id}`);
     expect(crossEdge?.data?.proposalStatus).toBe('proposed');
     expect(crossEdge?.data?.proposalBatchId).toBe('batch_bs1');
+  });
+
+  it('adds +76px height headroom for proposed nodes and preserves >= 24px AABB gap on staged batches', async () => {
+    const acceptedNode = makeChildNode('n_headroom', 'n_qkv', 2, 'Headroom Check', {
+      proposalStatus: 'accepted',
+    });
+    const proposedNode = { ...acceptedNode, proposalStatus: 'proposed' as const };
+    expect(
+      estimateNodeDimensions(proposedNode).height - estimateNodeDimensions(acceptedNode).height
+    ).toBe(76);
+
+    const base = createFlagshipDemoWorkspace();
+    const initial = await computeSpatialLayout(base, new Set(), 'balanced');
+    const ws: MindMapWorkspace = {
+      ...base,
+      nodePositions: { balanced: initial.resolvedPositions },
+      rootNode: appendChildrenToNode(base.rootNode, 'n_qkv', [
+        makeChildNode('n_prop_1', 'n_qkv', 2, 'Proposed One', {
+          proposalStatus: 'proposed',
+          proposalBatchId: 'batch_headroom',
+        }),
+        makeChildNode('n_prop_2', 'n_qkv', 2, 'Proposed Two', {
+          proposalStatus: 'proposed',
+          proposalBatchId: 'batch_headroom',
+        }),
+        makeChildNode('n_prop_3', 'n_qkv', 2, 'Proposed Three', {
+          proposalStatus: 'proposed',
+          proposalBatchId: 'batch_headroom',
+        }),
+      ]),
+    };
+
+    const result = await computeSpatialLayout(ws, new Set(), 'balanced');
+    const propIds = new Set(['n_prop_1', 'n_prop_2', 'n_prop_3']);
+    const boxes = result.nodes.map((n) => ({
+      id: n.id,
+      x: n.position.x,
+      y: n.position.y,
+      width: n.data.width,
+      height: n.data.height,
+    }));
+
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        if (!propIds.has(boxes[i].id) && !propIds.has(boxes[j].id)) continue;
+        expect(boxesCollideWithGap(boxes[i], boxes[j], 24)).toBe(false);
+      }
+    }
   });
 });

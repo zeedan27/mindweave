@@ -1,4 +1,6 @@
+import type { CrossLink, MindMapNode } from '@/lib/schemas';
 import type { SpatialEdgeData } from '@/lib/layout/spatial-engine';
+import { areModePositionsEqual } from '@/store/workspace-helpers';
 
 export const ZOOM_LOD_MACRO_THRESHOLD = 0.55;
 export const ZOOM_LOD_DETAIL_THRESHOLD = 1.05;
@@ -122,6 +124,44 @@ export function isNodeCardTarget(target: EventTarget | null | undefined): boolea
     return true;
   }
   return false;
+}
+
+export interface LayoutSnapshotKey {
+  wsId: string;
+  mode: string;
+  rootNode: MindMapNode;
+  crossLinks: CrossLink[];
+  collapsedIds: Set<string>;
+  positions: Record<string, { x: number; y: number }>;
+}
+
+/**
+ * Skips redundant layout runs ONLY on exact self-emitted cacheLayoutPositions echoes.
+ * Any workspace, mode, rootNode, crossLinks, collapsedIds, or position change must refresh.
+ */
+export function shouldSkipRedundantLayout(
+  prev: LayoutSnapshotKey | null,
+  next: {
+    forceFullLayout: boolean;
+    wsId: string;
+    mode: string;
+    rootNode: MindMapNode;
+    crossLinks: CrossLink[];
+    collapsedIds: Set<string>;
+    modePositions: Record<string, { x: number; y: number }> | undefined;
+  }
+): boolean {
+  if (next.forceFullLayout || !prev) return false;
+  if (
+    prev.wsId !== next.wsId ||
+    prev.mode !== next.mode ||
+    prev.rootNode !== next.rootNode ||
+    prev.crossLinks !== next.crossLinks ||
+    prev.collapsedIds !== next.collapsedIds
+  ) {
+    return false;
+  }
+  return areModePositionsEqual(next.modePositions, prev.positions, 0.01);
 }
 
 export function resolveSemanticEdgeStyle(

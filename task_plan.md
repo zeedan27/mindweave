@@ -128,8 +128,21 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice9-e2e-lifecycle.test.ts` (end-to-end Cycle 2 seam integration: v1.0/v1.1 schema → Branch-by-Question → Strict Source-Only refusal → `/api/ai/test` matrix → pinned AABB layout → Permanent-ID Markdown/Mermaid round-trip → Focus Path restore → Undo/Redo).
   - *Done check:* `npm run check` green + `npm run verify:gate2` + `/browser` full Launchpad + Studio smoke check + adversarial review clean.
 
+### Phase 3 Convergence Slices *(Appended by Pre-Checkpoint Convergence Audit — 2026-12-26)*
+- [x] **Slice C2-CONV-1 — Fix Canvas Self-Skip Guard (Focus Path / Collapse / Live Node Mutations) & Proposal Card Height Headroom** (`3` code files)
+  - *Gap Citation:* `HIGH` (`partial` / `contradicts`) against `findings.md` §2B Pillars 1, 3, 5 & `architecture/spatial-and-storage.md` §2, §5.
+  - *Code files:* `src/components/canvas/SpatialCanvas.tsx` (track `{ wsId, mode, rootNode, crossLinks, collapsedIds, positions }` in `lastEmittedPositionsRef` — extract pure helper `shouldSkipRedundantLayout` in `src/components/canvas/canvas-utils.ts` if helpful, keeping slice `<= 3` code files — so `Focus Path`, branch collapse/expand, `Accept Branch`, Inspector edits, lenses, sync edits, and Undo/Redo always refresh rendered nodes/edges while still skipping pure self-emitted `cacheLayoutPositions` echoes), `src/lib/layout/spatial-engine.ts` (add `+68px` height headroom in `estimateNodeDimensions` for `proposalStatus === 'proposed'` action footers so staged proposal batches maintain `>= 24px` visual AABB separation).
+  - *Tests:* Add regression tests in `tests/c2-slice2-layout-stability.test.ts` (proposed-node height headroom + zero AABB overlap) and `tests/c2-slice6-canvas-shortcuts.test.ts` (`shouldSkipRedundantLayout` returns `false` whenever `collapsedIds`, `rootNode`, or `crossLinks` change, and `true` only on exact self-emitted position echo).
+  - *Done check:* `npm run check` green + live `/browser` verification confirming `Focus Path` hides off-path nodes and restores them on toggle OFF, manual `Hide`/`Show` collapses branches, and `Accept Branch` immediately flips proposal cards solid + adversarial review clean.
+
+- [ ] **Slice C2-CONV-2 — Align SVG/PNG Exporters to Civic Transit Wayfinding, Harden Shared `isAllowedAiBaseUrl` / `AITestRequestSchema`, & Fix Header Typo** (`3` code files)
+  - *Gap Citation:* `HIGH` (`contradicts`) against `DESIGN.md` & `ADR-006` (`src/lib/export/exporters.ts` still emits Cycle 1 `#0f5257`/`#edf3f7` + `Schibsted Grotesk`), `MEDIUM` (`partial`) against `findings.md` §5 & `architecture/schemas.md` §3.8 (`isAllowedAiBaseUrl` missing loopback/IPv6/CGNAT/embedded-creds guards and `AITestRequestSchema` missing `.strict()`), and `LOW` (`StudioHeader.tsx:325` invalid `py-0.2` class).
+  - *Code files:* `src/lib/export/exporters.ts` (update SVG & 4x PNG export to Civic Transit palette `#F4F3EE`, `#141517`, `2px` borders, `Archivo`, `#0057B8`, `#C87A00`/`#FFFBF0` dashed Staged AI Proposals, `#C81E1E` contradictions, `rx="6"`, and `branchQuestion` pill labels), `src/lib/schemas.ts` (harden `isAllowedAiBaseUrl` to match `isSafeGatewayBaseUrl` private/loopback/IPv6/CGNAT/embedded-cred protections and add `.strict()` to `AITestRequestSchema`), `src/components/studio/StudioHeader.tsx` (`py-0.2` → `py-0.5`).
+  - *Tests:* Add assertions in `tests/slice4-spatial-sync-export.test.ts` (Civic Transit SVG tokens/font + zero Cycle 1 `#0f5257`/`Schibsted Grotesk`) and `tests/c2-slice1-schemas-sync.test.ts` (`isAllowedAiBaseUrl` blocks `127.0.0.1` over https, `0.0.0.0`, `::1`, `100.64.0.1`, embedded creds; `AITestRequestSchema` rejects extra keys).
+  - *Done check:* `npm run check` green + `npm run verify:gate2` + adversarial review clean.
+
 ### Phase 3 Exit Gates
-- [ ] **Pre-Checkpoint Convergence Audit (Append-Only):** Compare live codebase against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`, `DESIGN.md`, and `task_plan.md` (append `### Phase 3 Convergence Slices` if any `CRITICAL`/`HIGH` gaps remain).
+- [ ] **Pre-Checkpoint Convergence Audit (Append-Only):** Initial audit completed (2026-12-26) — 2 `HIGH` gaps appended above (`C2-CONV-1`, `C2-CONV-2`); run Targeted Convergence Re-Check after both convergence slices complete.
 - [ ] **Phase 3 Checkpoint — User Sign-Off:** Record `Converged` in `progress.md` and stop before reading Phase 4 skills and planning Phase 4.
 
 ---

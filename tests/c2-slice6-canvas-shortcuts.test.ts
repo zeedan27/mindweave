@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CrossLink, MindMapNode } from '@/lib/schemas';
 import {
   BRANCH_QUESTION_PRESETS,
   getZoomLodTier,
@@ -7,6 +8,7 @@ import {
   isNodeCardTarget,
   normalizeBranchQuestion,
   resolveSemanticEdgeStyle,
+  shouldSkipRedundantLayout,
 } from '@/components/canvas/canvas-utils';
 
 describe('Slice C2-6: Canvas Utilities (Zoom LOD, Editable Guard, Edge Styling & Question Presets)', () => {
@@ -178,5 +180,80 @@ describe('Slice C2-6: Canvas Utilities (Zoom LOD, Editable Guard, Edge Styling &
     expect(normalizeBranchQuestion('   ')).toBeNull();
     expect(normalizeBranchQuestion('a'.repeat(240))).toBe('a'.repeat(240));
     expect(normalizeBranchQuestion('a'.repeat(241))).toBeNull();
+  });
+
+  it('shouldSkipRedundantLayout skips only exact self-emitted echoes and refreshes on graph or collapse changes', () => {
+    const rootRef: MindMapNode = {
+      id: 'root',
+      parentId: null,
+      topic: 'Root',
+      summary: 'Root summary',
+      level: 0,
+      children: [],
+      anchors: [],
+      lenses: [],
+      mastery: 'untested',
+    };
+    const crossLinksRef: CrossLink[] = [
+      {
+        id: 'xl_1',
+        sourceNodeId: 'root',
+        targetNodeId: 'n_a',
+        relation: 'supports',
+        label: 'supports',
+        rationale: 'Because',
+      },
+    ];
+    const collapsedRef = new Set<string>(['n_a']);
+    const positions = { root: { x: 0, y: 0 }, n_a: { x: 120, y: 40 } };
+    const prev = {
+      wsId: 'ws_1',
+      mode: 'balanced',
+      rootNode: rootRef,
+      crossLinks: crossLinksRef,
+      collapsedIds: collapsedRef,
+      positions,
+    };
+
+    const baseNext = {
+      forceFullLayout: false,
+      wsId: 'ws_1',
+      mode: 'balanced',
+      rootNode: rootRef,
+      crossLinks: crossLinksRef,
+      collapsedIds: collapsedRef,
+      modePositions: { root: { x: 0, y: 0 }, n_a: { x: 120.005, y: 40 } },
+    };
+
+    // Exact self-emitted echo within 0.01 tolerance -> skip
+    expect(shouldSkipRedundantLayout(prev, baseNext)).toBe(true);
+
+    // Must NOT skip on missing prev, forceFullLayout, or any graph/mode/collapse/position change
+    expect(shouldSkipRedundantLayout(null, baseNext)).toBe(false);
+    expect(shouldSkipRedundantLayout(prev, { ...baseNext, forceFullLayout: true })).toBe(false);
+    expect(shouldSkipRedundantLayout(prev, { ...baseNext, wsId: 'ws_2' })).toBe(false);
+    expect(shouldSkipRedundantLayout(prev, { ...baseNext, mode: 'flowchart' })).toBe(false);
+    expect(
+      shouldSkipRedundantLayout(prev, { ...baseNext, collapsedIds: new Set<string>(['n_a']) })
+    ).toBe(false);
+    expect(shouldSkipRedundantLayout(prev, { ...baseNext, rootNode: { ...rootRef } })).toBe(false);
+    expect(
+      shouldSkipRedundantLayout(prev, { ...baseNext, crossLinks: [...crossLinksRef] })
+    ).toBe(false);
+    expect(
+      shouldSkipRedundantLayout(prev, { ...baseNext, modePositions: undefined })
+    ).toBe(false);
+    expect(
+      shouldSkipRedundantLayout(prev, {
+        ...baseNext,
+        modePositions: { root: { x: 0, y: 0 } },
+      })
+    ).toBe(false);
+    expect(
+      shouldSkipRedundantLayout(prev, {
+        ...baseNext,
+        modePositions: { root: { x: 0, y: 0 }, n_a: { x: 125, y: 40 } },
+      })
+    ).toBe(false);
   });
 });

@@ -48,11 +48,18 @@ export function estimateNodeDimensions(node: MindMapNode): { width: number; heig
   const anchorHeight = node.anchors.length > 0 ? 28 : 0;
   const lensHeight = node.lenses.length > 0 ? 24 : 0;
   const branchQuestionHeight = node.branchQuestion ? 20 : 0;
+  const proposalHeight = node.proposalStatus === 'proposed' ? 76 : 0;
   const baseHeight = isRoot ? 104 : 84;
 
   return {
     width,
-    height: baseHeight + summaryLines * 17 + anchorHeight + lensHeight + branchQuestionHeight,
+    height:
+      baseHeight +
+      summaryLines * 17 +
+      anchorHeight +
+      lensHeight +
+      branchQuestionHeight +
+      proposalHeight,
   };
 }
 

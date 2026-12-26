@@ -24,12 +24,13 @@ import { computeSpotlightMatches, useWorkspaceStore } from '@/store/workspace-st
 import MindMapNodeCard from './MindMapNodeCard';
 import SemanticCrossEdge from './SemanticCrossEdge';
 import {
+  LayoutSnapshotKey,
   getZoomLodTier,
   isEditableTarget,
   isInteractiveControlTarget,
   isNodeCardTarget,
+  shouldSkipRedundantLayout,
 } from './canvas-utils';
-import { areModePositionsEqual } from '@/store/workspace-helpers';
 
 const nodeTypes = { mindmapNode: MindMapNodeCard };
 const edgeTypes = { semanticEdge: SemanticCrossEdge };
@@ -88,10 +89,7 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
   const lastWorkspaceIdRef = useRef<string | null>(null);
   const lastLayoutModeRef = useRef<string | null>(null);
   const lastLayoutNonceRef = useRef<number>(layoutNonce);
-  const lastEmittedPositionsRef = useRef<{
-    mode: string;
-    positions: Record<string, { x: number; y: number }>;
-  } | null>(null);
+  const lastEmittedLayoutRef = useRef<LayoutSnapshotKey | null>(null);
 
   useEffect(() => {
     workspaceRef.current = workspace;
@@ -107,11 +105,15 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
 
     // Skip self-triggered recomputation right after cacheLayoutPositions persists our own resolved positions
     if (
-      !forceFullLayout &&
-      lastWorkspaceIdRef.current === wsId &&
-      lastLayoutModeRef.current === wsLayoutMode &&
-      lastEmittedPositionsRef.current?.mode === wsLayoutMode &&
-      areModePositionsEqual(modePositions, lastEmittedPositionsRef.current.positions, 0.01)
+      shouldSkipRedundantLayout(lastEmittedLayoutRef.current, {
+        forceFullLayout,
+        wsId,
+        mode: wsLayoutMode,
+        rootNode: wsRootNode,
+        crossLinks: wsCrossLinks,
+        collapsedIds,
+        modePositions,
+      })
     ) {
       return;
     }
@@ -125,8 +127,12 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
       if (!active) return;
 
       lastLayoutNonceRef.current = layoutNonce;
-      lastEmittedPositionsRef.current = {
+      lastEmittedLayoutRef.current = {
+        wsId,
         mode: wsLayoutMode,
+        rootNode: wsRootNode,
+        crossLinks: wsCrossLinks,
+        collapsedIds,
         positions: resolvedPositions,
       };
       setNodes(nextNodes);
