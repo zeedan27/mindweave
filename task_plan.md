@@ -85,7 +85,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice3-ai-test-and-guardrails.test.ts` (rate limit 16th call -> 429, SSRF block, error-code classification, no key echo, Branch-by-Question `branchQuestion` propagation & `> 240` rejection, `strictSourceOnly` refusal vs grounded answer on both `/api/expand` and `/api/chat`).
   - *Done check:* `npm run check` green + adversarial review (+ blind pass on `/api/ai/test` security boundary).
 
-- [ ] **Slice C2-4 — Store State Machine (Undo/Redo, Staged Proposals, Trail/Focus, Pins, Spotlight & Panel-Safe Jobs)** (`2` code files)
+- [x] **Slice C2-4 — Store State Machine (Undo/Redo, Staged Proposals, Trail/Focus, Pins, Spotlight & Panel-Safe Jobs)** (`2` code files)
   - *SOPs first:* `architecture/spatial-and-storage.md`.
   - *Code files:* `src/store/workspace-helpers.ts` (new), `src/store/workspace-store.ts`.
   - *Consumes:* Schemas (C2-1), Layout (C2-2), APIs (C2-3).
