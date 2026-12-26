@@ -101,7 +101,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice5-tokens-demo.test.ts` (demo & deterministic workspace defaults pass `MindMapWorkspaceSchema`).
   - *Done check:* `npm run check` green + adversarial review clean.
 
-- [ ] **Slice C2-6 — Spatial Canvas (Curved Bezier Routes, 3-Tier Zoom LOD, Staged Proposal Cards, Branch-by-Question Popover & Keyboard Flow)** (`4` code files)
+- [x] **Slice C2-6 — Spatial Canvas (Curved Bezier Routes, 3-Tier Zoom LOD, Staged Proposal Cards, Branch-by-Question Popover & Keyboard Flow)** (`4` code files)
   - *Code files:* `src/components/canvas/BranchQuestionPopover.tsx` (new), `src/components/canvas/SemanticCrossEdge.tsx`, `src/components/canvas/MindMapNodeCard.tsx`, `src/components/canvas/SpatialCanvas.tsx`.
   - *Consumes:* Layout stability (C2-2), Store actions & Spotlight matcher (C2-4), Civic Transit tokens (C2-5).
   - *Produces:* Exclusive cubic Bezier (`getBezierPath`) routes (solid accepted, dashed amber proposed, `?` question pill), derived-state `useStore` Zoom LOD (`<0.55` Macro / `0.55..1.05` Standard / `>=1.05` Detail), `#FFFBF0` + `2px dashed #C87A00` Staged Proposal cards with inline Accept/Discard, 4-preset + custom (`<= 240`) Branch-by-Question popover, drag-to-pin (`onNodeDragStop`), Spotlight dimming, and editable-guarded keyboard flow (`Tab`, `Enter`, arrows, `Escape`).

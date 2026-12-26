@@ -12,64 +12,161 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  useStore,
 } from '@xyflow/react';
 import {
   computeSpatialLayout,
   SpatialFlowEdge,
   SpatialFlowNode,
+  SpatialNodeData,
 } from '@/lib/layout/spatial-engine';
-import { flattenNodesOutline, useWorkspaceStore } from '@/store/workspace-store';
+import { computeSpotlightMatches, useWorkspaceStore } from '@/store/workspace-store';
 import MindMapNodeCard from './MindMapNodeCard';
 import SemanticCrossEdge from './SemanticCrossEdge';
+import {
+  getZoomLodTier,
+  isEditableTarget,
+  isInteractiveControlTarget,
+  isNodeCardTarget,
+} from './canvas-utils';
+import { areModePositionsEqual } from '@/store/workspace-helpers';
 
 const nodeTypes = { mindmapNode: MindMapNodeCard };
 const edgeTypes = { semanticEdge: SemanticCrossEdge };
+
+function ZoomLodReadout() {
+  const zoomPct = useStore((s) => Math.round(s.transform[2] * 100));
+  const tier = useStore((s) => getZoomLodTier(s.transform[2]));
+
+  return (
+    <div
+      className="pointer-events-none absolute left-14 top-3 z-20 px-2 py-1 rounded-[4px] border-2 font-mono text-[10px] font-bold tabular-nums"
+      style={{
+        backgroundColor: 'var(--mw-card)',
+        borderColor: 'var(--mw-border-strong)',
+        color: 'var(--mw-ink)',
+      }}
+      title={`Zoom level ${zoomPct}% (${tier} detail tier)`}
+    >
+      {zoomPct}% · {tier.toUpperCase()}
+    </div>
+  );
+}
 
 interface SpatialCanvasInnerProps {
   onLayoutReady?: (nodes: SpatialFlowNode[], edges: SpatialFlowEdge[]) => void;
 }
 
 function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
-  const { workspace, collapsedIds, selectedNodeId, studyMode, selectNode } = useWorkspaceStore();
+  const workspace = useWorkspaceStore((s) => s.workspace);
+  const wsId = workspace?.id ?? null;
+  const wsLayoutMode = workspace?.layoutMode ?? null;
+  const wsRootNode = workspace?.rootNode ?? null;
+  const wsCrossLinks = workspace?.crossLinks ?? null;
+  const wsNodePositions = workspace?.nodePositions ?? null;
+
+  const collapsedIds = useWorkspaceStore((s) => s.collapsedIds);
+  const layoutNonce = useWorkspaceStore((s) => s.layoutNonce);
+  const selectedNodeId = useWorkspaceStore((s) => s.selectedNodeId);
+  const studyMode = useWorkspaceStore((s) => s.studyMode);
+  const spotlightQuery = useWorkspaceStore((s) => s.spotlightQuery);
+  const spotlightFacet = useWorkspaceStore((s) => s.spotlightFacet);
+  const spotlightSourceId = useWorkspaceStore((s) => s.spotlightSourceId);
+
+  const selectNode = useWorkspaceStore((s) => s.selectNode);
+  const commitNodeDrag = useWorkspaceStore((s) => s.commitNodeDrag);
+  const cacheLayoutPositions = useWorkspaceStore((s) => s.cacheLayoutPositions);
+  const addManualChildNode = useWorkspaceStore((s) => s.addManualChildNode);
+  const addManualSiblingNode = useWorkspaceStore((s) => s.addManualSiblingNode);
+  const clearSpotlight = useWorkspaceStore((s) => s.clearSpotlight);
+
   const { fitView, setCenter } = useReactFlow();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<SpatialFlowNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<SpatialFlowEdge>([]);
+  const workspaceRef = useRef(workspace);
   const lastWorkspaceIdRef = useRef<string | null>(null);
   const lastLayoutModeRef = useRef<string | null>(null);
+  const lastLayoutNonceRef = useRef<number>(layoutNonce);
+  const lastEmittedPositionsRef = useRef<{
+    mode: string;
+    positions: Record<string, { x: number; y: number }>;
+  } | null>(null);
 
   useEffect(() => {
-    if (!workspace) return;
+    workspaceRef.current = workspace;
+  }, [workspace]);
+
+  // Recompute layout only when structural graph, mode, collapse, pins, or Tidy nonce change
+  useEffect(() => {
+    const currentWs = workspaceRef.current;
+    if (!currentWs || !wsId || !wsLayoutMode || !wsRootNode || !wsCrossLinks) return;
+
+    const forceFullLayout = lastLayoutNonceRef.current !== layoutNonce;
+    const modePositions = wsNodePositions?.[wsLayoutMode];
+
+    // Skip self-triggered recomputation right after cacheLayoutPositions persists our own resolved positions
+    if (
+      !forceFullLayout &&
+      lastWorkspaceIdRef.current === wsId &&
+      lastLayoutModeRef.current === wsLayoutMode &&
+      lastEmittedPositionsRef.current?.mode === wsLayoutMode &&
+      areModePositionsEqual(modePositions, lastEmittedPositionsRef.current.positions, 0.01)
+    ) {
+      return;
+    }
+
     let active = true;
+    let fitTimer: ReturnType<typeof setTimeout> | null = null;
 
-    void computeSpatialLayout(workspace, collapsedIds, workspace.layoutMode).then(
-      ({ nodes: nextNodes, edges: nextEdges }) => {
-        if (!active) return;
-        setNodes(nextNodes);
-        setEdges(nextEdges);
-        onLayoutReady?.(nextNodes, nextEdges);
+    void computeSpatialLayout(currentWs, collapsedIds, wsLayoutMode, {
+      forceFullLayout,
+    }).then(({ nodes: nextNodes, edges: nextEdges, resolvedPositions }) => {
+      if (!active) return;
 
-        const isNewMapOrMode =
-          lastWorkspaceIdRef.current !== workspace.id ||
-          lastLayoutModeRef.current !== workspace.layoutMode;
+      lastLayoutNonceRef.current = layoutNonce;
+      lastEmittedPositionsRef.current = {
+        mode: wsLayoutMode,
+        positions: resolvedPositions,
+      };
+      setNodes(nextNodes);
+      setEdges(nextEdges);
+      onLayoutReady?.(nextNodes, nextEdges);
+      cacheLayoutPositions(wsLayoutMode, resolvedPositions);
 
-        if (isNewMapOrMode) {
-          lastWorkspaceIdRef.current = workspace.id;
-          lastLayoutModeRef.current = workspace.layoutMode;
-          const prefersReduced =
-            typeof window !== 'undefined' &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          setTimeout(() => {
-            void fitView({ padding: 0.18, duration: prefersReduced ? 0 : 380 });
-          }, 60);
-        }
+      const isNewMapOrMode =
+        lastWorkspaceIdRef.current !== wsId || lastLayoutModeRef.current !== wsLayoutMode;
+
+      if (isNewMapOrMode || forceFullLayout) {
+        lastWorkspaceIdRef.current = wsId;
+        lastLayoutModeRef.current = wsLayoutMode;
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        fitTimer = setTimeout(() => {
+          void fitView({ padding: 0.18, duration: prefersReduced ? 0 : 380 });
+        }, 60);
       }
-    );
+    });
 
     return () => {
       active = false;
+      if (fitTimer !== null) clearTimeout(fitTimer);
     };
-  }, [workspace, collapsedIds, setNodes, setEdges, fitView, onLayoutReady]);
+  }, [
+    wsId,
+    wsLayoutMode,
+    wsRootNode,
+    wsCrossLinks,
+    wsNodePositions,
+    collapsedIds,
+    layoutNonce,
+    setNodes,
+    setEdges,
+    fitView,
+    onLayoutReady,
+    cacheLayoutPositions,
+  ]);
 
   // Smoothly focus camera on selected node during Guided Walkthrough
   useEffect(() => {
@@ -89,26 +186,134 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
     });
   }, [selectedNodeId, studyMode, nodes, setCenter]);
 
-  const outlineIds = useMemo(() => {
-    if (!workspace) return [];
-    return flattenNodesOutline(workspace.rootNode).map((n) => n.id);
-  }, [workspace]);
+  const spotlightMatchIds = useMemo(() => {
+    if (!workspace) return null;
+    return computeSpotlightMatches(workspace, {
+      query: spotlightQuery,
+      facet: spotlightFacet,
+      sourceId: spotlightSourceId,
+    });
+  }, [workspace, spotlightQuery, spotlightFacet, spotlightSourceId]);
 
-  // Keyboard traversal across nodes
+  const displayNodes = useMemo(() => {
+    return nodes.map((n) => {
+      const isSelected = n.id === selectedNodeId;
+      const isDimmed = spotlightMatchIds !== null && !spotlightMatchIds.has(n.id);
+      return {
+        ...n,
+        selected: isSelected,
+        zIndex: isSelected ? 40 : n.data.node.proposalStatus === 'proposed' ? 10 : undefined,
+        data:
+          spotlightMatchIds === null
+            ? n.data
+            : {
+                ...n.data,
+                isSpotlightActive: true,
+                isSpotlightDimmed: isDimmed,
+              },
+      };
+    });
+  }, [nodes, selectedNodeId, spotlightMatchIds]);
+
+  const displayEdges = useMemo(() => {
+    if (spotlightMatchIds === null) return edges;
+    return edges.map((e) => ({
+      ...e,
+      data: {
+        ...e.data,
+        kind: e.data?.kind || 'hierarchy',
+        isSpotlightDimmed:
+          !spotlightMatchIds.has(e.source) || !spotlightMatchIds.has(e.target),
+      },
+    }));
+  }, [edges, spotlightMatchIds]);
+
+  const handleNodeDragStop = useCallback(
+    (_event: MouseEvent | TouchEvent, draggedNode: SpatialFlowNode) => {
+      commitNodeDrag(draggedNode.id, {
+        x: draggedNode.position.x,
+        y: draggedNode.position.y,
+      });
+    },
+    [commitNodeDrag]
+  );
+
+  // Guarded keyboard authoring & traversal
   const handleCanvasKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (outlineIds.length === 0) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft') {
+      if (isEditableTarget(e.target)) return;
+
+      if (e.key === 'Escape') {
+        if (spotlightMatchIds !== null) {
+          e.preventDefault();
+          clearSpotlight();
+        } else if (selectedNodeId) {
+          e.preventDefault();
+          selectNode(null);
+        }
         return;
       }
+
+      if (
+        e.key === 'Tab' &&
+        selectedNodeId &&
+        isNodeCardTarget(e.target) &&
+        !isInteractiveControlTarget(e.target) &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        addManualChildNode(selectedNodeId);
+        return;
+      }
+
+      if (
+        e.key === 'Enter' &&
+        selectedNodeId &&
+        selectedNodeId !== wsRootNode?.id &&
+        isNodeCardTarget(e.target) &&
+        !isInteractiveControlTarget(e.target) &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        addManualSiblingNode(selectedNodeId);
+        return;
+      }
+
+      if (
+        e.key !== 'ArrowDown' &&
+        e.key !== 'ArrowRight' &&
+        e.key !== 'ArrowUp' &&
+        e.key !== 'ArrowLeft'
+      ) {
+        return;
+      }
+
+      const visibleIds = nodes.map((n) => n.id);
+      if (visibleIds.length === 0) return;
       e.preventDefault();
-      const idx = selectedNodeId ? outlineIds.indexOf(selectedNodeId) : -1;
+      const idx = selectedNodeId ? visibleIds.indexOf(selectedNodeId) : -1;
       const delta = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
-      const nextIdx = (idx + delta + outlineIds.length) % outlineIds.length;
-      selectNode(outlineIds[nextIdx]);
+      const nextIdx = (idx + delta + visibleIds.length) % visibleIds.length;
+      selectNode(visibleIds[nextIdx]);
     },
-    [outlineIds, selectedNodeId, selectNode]
+    [
+      nodes,
+      selectedNodeId,
+      wsRootNode,
+      spotlightMatchIds,
+      selectNode,
+      clearSpotlight,
+      addManualChildNode,
+      addManualSiblingNode,
+    ]
   );
 
   if (!workspace) return null;
@@ -116,18 +321,22 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
   return (
     <div
       className="w-full h-full relative"
+      style={{ backgroundColor: 'var(--mw-bg)' }}
       onKeyDown={handleCanvasKeyDown}
       role="region"
       aria-label="Spatial Knowledge Map Canvas"
     >
       <ReactFlow
-        nodes={nodes}
-        edges={edges}
+        nodes={displayNodes}
+        edges={displayEdges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
+        onNodeDragStop={handleNodeDragStop}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onPaneClick={() => selectNode(null)}
+        disableKeyboardA11y
+        deleteKeyCode={null}
         fitView
         fitViewOptions={{ padding: 0.18 }}
         minZoom={0.18}
@@ -135,22 +344,26 @@ function SpatialCanvasInner({ onLayoutReady }: SpatialCanvasInnerProps) {
         proOptions={{ hideAttribution: true }}
       >
         <Background
-          variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.2}
-          color="var(--mw-border)"
+          variant={BackgroundVariant.Lines}
+          gap={32}
+          lineWidth={1}
+          color="var(--mw-grid-line)"
         />
         <Controls position="top-left" showInteractive={false} />
         <MiniMap
           className="!hidden sm:!block"
           pannable
           zoomable
-          nodeColor={(n) =>
-            n.id === 'root' ? 'var(--mw-primary)' : 'var(--mw-muted)'
-          }
-          maskColor="rgba(195, 215, 229, 0.35)"
+          nodeColor={(n) => {
+            if (n.id === 'root') return 'var(--mw-header)';
+            const data = n.data as Partial<SpatialNodeData> | undefined;
+            if (data?.node?.proposalStatus === 'proposed') return 'var(--mw-amber)';
+            return 'var(--mw-muted)';
+          }}
+          maskColor="rgba(20, 21, 23, 0.14)"
         />
       </ReactFlow>
+      <ZoomLodReadout />
     </div>
   );
 }

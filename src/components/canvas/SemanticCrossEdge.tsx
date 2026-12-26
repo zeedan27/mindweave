@@ -7,14 +7,11 @@ import {
   getBezierPath,
 } from '@xyflow/react';
 import type { SpatialEdgeData } from '@/lib/layout/spatial-engine';
+import { resolveSemanticEdgeStyle } from './canvas-utils';
 
-const RELATION_COLOR: Record<string, string> = {
-  contradicts: 'var(--mw-crimson)',
-  supports: 'var(--mw-emerald)',
-  causes: 'var(--mw-cite-ink)',
-  depends_on: 'var(--mw-ochre)',
-  bridges: 'var(--mw-primary)',
-};
+interface ExtendedSpatialEdgeData extends SpatialEdgeData {
+  isSpotlightDimmed?: boolean;
+}
 
 export default function SemanticCrossEdge({
   id,
@@ -26,8 +23,9 @@ export default function SemanticCrossEdge({
   targetPosition,
   data,
 }: EdgeProps) {
-  const edgeData = data as unknown as SpatialEdgeData | undefined;
-  const isCross = edgeData?.kind === 'crosslink';
+  const edgeData = data as unknown as ExtendedSpatialEdgeData | undefined;
+  const isSpotlightDimmed = Boolean(edgeData?.isSpotlightDimmed);
+  const style = resolveSemanticEdgeStyle(edgeData, isSpotlightDimmed);
 
   const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
@@ -36,12 +34,8 @@ export default function SemanticCrossEdge({
     targetX,
     targetY,
     targetPosition,
-    curvature: isCross ? 0.35 : 0.25,
+    curvature: style.curvature,
   });
-
-  const strokeColor = isCross
-    ? RELATION_COLOR[edgeData?.relation || 'bridges'] || 'var(--mw-primary)'
-    : 'var(--mw-border)';
 
   return (
     <>
@@ -49,29 +43,64 @@ export default function SemanticCrossEdge({
         id={id}
         path={edgePath}
         style={{
-          stroke: strokeColor,
-          strokeWidth: isCross ? 2 : 1.75,
-          strokeDasharray: isCross ? '6 4' : undefined,
-          opacity: isCross ? 0.9 : 0.95,
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth,
+          strokeDasharray: style.strokeDasharray,
+          strokeLinecap: style.strokeLinecap,
+          opacity: style.opacity,
         }}
       />
 
-      {isCross && edgeData?.label && (
+      {style.pillText && (
         <EdgeLabelRenderer>
-          <div
-            className="nodrag nopan pointer-events-auto px-2 py-0.5 rounded-md border font-mono text-[10px] font-medium"
-            style={{
-              position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
-              backgroundColor: 'var(--mw-card)',
-              borderColor: strokeColor,
-              color: strokeColor,
-              boxShadow: 'var(--mw-shadow-lift)',
-            }}
-            title={edgeData.rationale}
-          >
-            {edgeData.label}
-          </div>
+          {style.pillVariant === 'question' ? (
+            <div
+              className="nodrag nopan pointer-events-auto inline-flex items-center gap-1.5 max-w-[210px] px-2 py-0.5 rounded-full text-[10px] font-semibold"
+              style={{
+                position: 'absolute',
+                transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+                opacity: isSpotlightDimmed ? 0.2 : 1,
+                backgroundColor: style.isProposed ? 'var(--mw-proposal-bg)' : 'var(--mw-header)',
+                border: style.isProposed
+                  ? '2px dashed var(--mw-amber)'
+                  : '2px solid var(--mw-border-strong)',
+                color: style.isProposed ? 'var(--mw-ink)' : 'var(--mw-header-ink)',
+                boxShadow: 'var(--mw-shadow-lift)',
+              }}
+              title={edgeData?.branchQuestion}
+            >
+              <span
+                className="w-3.5 h-3.5 rounded-full font-mono text-[9px] font-bold inline-flex items-center justify-center flex-shrink-0"
+                style={{
+                  backgroundColor: style.isProposed
+                    ? 'var(--mw-ochre-bg)'
+                    : 'rgba(244, 243, 238, 0.2)',
+                  color: style.isProposed ? 'var(--mw-amber-ink)' : 'var(--mw-header-ink)',
+                }}
+              >
+                ?
+              </span>
+              <span className="truncate">{style.pillText}</span>
+            </div>
+          ) : (
+            <div
+              className="nodrag nopan pointer-events-auto px-2 py-0.5 rounded-[4px] font-mono text-[10px] font-semibold"
+              style={{
+                position: 'absolute',
+                transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+                opacity: isSpotlightDimmed ? 0.2 : 1,
+                backgroundColor: style.isProposed ? 'var(--mw-proposal-bg)' : 'var(--mw-card)',
+                border: style.isProposed
+                  ? `2px dashed ${style.stroke}`
+                  : `2px solid ${style.stroke}`,
+                color: style.pillTextColor,
+                boxShadow: 'var(--mw-shadow-lift)',
+              }}
+              title={edgeData?.rationale}
+            >
+              {style.pillText}
+            </div>
+          )}
         </EdgeLabelRenderer>
       )}
     </>
