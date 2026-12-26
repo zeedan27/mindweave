@@ -87,14 +87,17 @@ export default function CanvasSpotlightBar() {
           <Search
             className="w-4 h-4 flex-shrink-0"
             style={{ color: 'var(--mw-signal-blue)' }}
+            aria-hidden="true"
           />
           <input
             ref={inputRef}
+            name="spotlightQuery"
             type="search"
+            autoComplete="off"
             value={spotlightQuery}
             onChange={(e) => setSpotlightQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Filter nodes by topic, summary, question, or citation..."
+            placeholder="Filter nodes by topic, summary, question, or citation…"
             aria-label="Spotlight filter canvas nodes"
             className="flex-1 min-w-0 bg-transparent text-xs font-medium outline-none"
             style={{ color: 'var(--mw-ink)' }}
@@ -135,7 +138,7 @@ export default function CanvasSpotlightBar() {
             }}
             title="Reset spotlight query and facet"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Reset</span>
           </button>
         )}
@@ -152,7 +155,7 @@ export default function CanvasSpotlightBar() {
           aria-label="Close spotlight filter"
           title="Close Spotlight (Esc)"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden sm:inline font-mono text-[10px]">Esc</span>
         </button>
       </div>

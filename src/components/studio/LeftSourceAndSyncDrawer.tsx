@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Bookmark,
   BookOpen,
@@ -58,7 +59,19 @@ export default function LeftSourceAndSyncDrawer() {
     selectNode,
     syncFromMarkdown,
     syncFromMermaid,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      workspace: s.workspace,
+      leftDrawerOpen: s.leftDrawerOpen,
+      leftTab: s.leftTab,
+      selectedNodeId: s.selectedNodeId,
+      activeSourceJump: s.activeSourceJump,
+      setLeftDrawer: s.setLeftDrawer,
+      selectNode: s.selectNode,
+      syncFromMarkdown: s.syncFromMarkdown,
+      syncFromMermaid: s.syncFromMermaid,
+    }))
+  );
 
   const [manualSelection, setManualSelection] = useState<{
     sourceId: string;
@@ -171,7 +184,7 @@ export default function LeftSourceAndSyncDrawer() {
                   backgroundColor: active ? 'var(--mw-panel)' : 'transparent',
                 }}
               >
-                <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                <Icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </button>
             );
@@ -187,7 +200,7 @@ export default function LeftSourceAndSyncDrawer() {
           }}
           aria-label="Close left drawer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -266,7 +279,7 @@ export default function LeftSourceAndSyncDrawer() {
           )}
 
           {/* Source Segments List */}
-          <div className="flex-1 min-h-0 overflow-y-auto mw-scroll p-2.5 space-y-2">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain mw-scroll p-2.5 space-y-2">
             {activeSource ? (
               activeSource.segments.map((seg) => {
                 const isHighlighted = activeSourceJump?.segmentId === seg.id;
@@ -355,12 +368,15 @@ export default function LeftSourceAndSyncDrawer() {
               <Search
                 className="w-3.5 h-3.5 absolute left-2.5 pointer-events-none"
                 style={{ color: 'var(--mw-signal-blue)' }}
+                aria-hidden="true"
               />
               <input
+                name="outlineFilter"
                 type="search"
+                autoComplete="off"
                 value={outlineFilter}
                 onChange={(e) => setOutlineFilter(e.target.value)}
-                placeholder="Filter nodes by topic..."
+                placeholder="Filter nodes by topic…"
                 aria-label="Filter outline tree"
                 className="w-full h-9 pl-8 pr-2.5 rounded-[6px] border-2 text-xs font-medium"
                 style={{
@@ -381,7 +397,7 @@ export default function LeftSourceAndSyncDrawer() {
               No nodes match &ldquo;{outlineFilter}&rdquo;.
             </p>
           ) : (
-            <ul className="flex-1 min-h-0 overflow-y-auto mw-scroll p-2 space-y-1" role="tree">
+            <ul className="flex-1 min-h-0 overflow-y-auto overscroll-contain mw-scroll p-2 space-y-1" role="tree">
               {outlineItems.map((item) => {
                 const selected = selectedNodeId === item.id;
                 const dotColor =
@@ -512,8 +528,9 @@ export default function LeftSourceAndSyncDrawer() {
           <textarea
             value={editorText}
             onChange={(e) => setEditorDraft({ syncKey, text: e.target.value })}
+            spellCheck={false}
             aria-label={`Bi-directional ${syncFormat} editor`}
-            className="flex-1 w-full p-3 rounded-[6px] border-2 font-mono text-xs leading-relaxed resize-none mw-scroll"
+            className="flex-1 w-full p-3 rounded-[6px] border-2 font-mono text-xs leading-relaxed resize-none overscroll-contain mw-scroll"
             style={{
               backgroundColor: 'var(--mw-card)',
               borderColor: 'var(--mw-border-strong)',

@@ -267,9 +267,9 @@ function MindMapNodeCardInner({ id, data }: NodeProps) {
                 aria-label={isCollapsed ? `Show ${childCount} children` : `Hide ${childCount} children`}
               >
                 {isCollapsed ? (
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 ) : (
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
               </button>
             )}
@@ -379,9 +379,9 @@ function MindMapNodeCardInner({ id, data }: NodeProps) {
                   title={isCollapsed ? `Expand ${childCount} child nodes` : 'Collapse branch'}
                 >
                   {isCollapsed ? (
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                   )}
                 </button>
               )}
@@ -400,9 +400,10 @@ function MindMapNodeCardInner({ id, data }: NodeProps) {
               <form onSubmit={handleClozeSubmit} className="flex gap-1">
                 <input
                   type="text"
+                  autoComplete="off"
                   value={clozeInput}
                   onChange={(e) => setClozeInput(e.target.value)}
-                  placeholder="Type concept & reason..."
+                  placeholder="Type concept & reason…"
                   aria-label={`Recall answer for ${node.topic}`}
                   className="flex-1 min-w-0 h-8 px-2 rounded-[4px] border-2 text-xs"
                   style={{
@@ -430,7 +431,7 @@ function MindMapNodeCardInner({ id, data }: NodeProps) {
                 className="inline-flex items-center gap-1 text-[11px] font-semibold underline cursor-pointer"
                 style={{ color: cardMuted }}
               >
-                <Eye className="w-3 h-3" />
+                <Eye className="w-3 h-3" aria-hidden="true" />
                 Reveal answer
               </button>
             </div>
@@ -772,7 +773,7 @@ function MindMapNodeCardInner({ id, data }: NodeProps) {
                   aria-label={confirmDelete ? `Confirm delete ${node.topic}` : `Delete ${node.topic}`}
                   title={confirmDelete ? 'Click again to delete' : 'Delete branch'}
                 >
-                  {confirmDelete ? <Check className="w-3 h-3" /> : <Trash2 className="w-3 h-3" />}
+                  {confirmDelete ? <Check className="w-3 h-3" aria-hidden="true" /> : <Trash2 className="w-3 h-3" aria-hidden="true" />}
                 </button>
               )}
             </div>

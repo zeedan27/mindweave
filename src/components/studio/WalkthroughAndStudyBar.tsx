@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Bookmark,
   ChevronLeft,
@@ -48,7 +49,29 @@ export default function WalkthroughAndStudyBar() {
     undo,
     redo,
     resetAllCloze,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      workspace: s.workspace,
+      studyMode: s.studyMode,
+      walkthroughIndex: s.walkthroughIndex,
+      activeWalkthroughSteps: s.activeWalkthroughSteps,
+      selectedNodeId: s.selectedNodeId,
+      focusPathActive: s.focusPathActive,
+      historyPast: s.historyPast,
+      historyFuture: s.historyFuture,
+      setWalkthroughIndex: s.setWalkthroughIndex,
+      setStudyMode: s.setStudyMode,
+      setLayoutMode: s.setLayoutMode,
+      toggleGroundingMode: s.toggleGroundingMode,
+      selectNode: s.selectNode,
+      toggleExploreLater: s.toggleExploreLater,
+      toggleFocusPath: s.toggleFocusPath,
+      replayTrail: s.replayTrail,
+      undo: s.undo,
+      redo: s.redo,
+      resetAllCloze: s.resetAllCloze,
+    }))
+  );
 
   const [autoPlaySession, setAutoPlaySession] = useState<string | null>(null);
   const [laterOpen, setLaterOpen] = useState(false);
@@ -310,7 +333,7 @@ export default function WalkthroughAndStudyBar() {
 
   return (
     <div
-      className="absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 sm:w-[min(calc(100%-236px),680px)] z-20 flex flex-col gap-2"
+      className="absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 sm:w-[min(calc(100%-192px),680px)] z-20 flex flex-col gap-2"
       role="region"
       aria-label="Exploration Trail"
     >
@@ -383,7 +406,7 @@ export default function WalkthroughAndStudyBar() {
               }}
               aria-label="Undo"
             >
-              <Undo2 className="w-3.5 h-3.5" />
+              <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -396,7 +419,7 @@ export default function WalkthroughAndStudyBar() {
               }}
               aria-label="Redo"
             >
-              <Redo2 className="w-3.5 h-3.5" />
+              <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -494,7 +517,7 @@ export default function WalkthroughAndStudyBar() {
                 : 'Fold off-path sibling branches to focus on the current path'
             }
           >
-            <Crosshair className="w-3.5 h-3.5 flex-shrink-0" />
+            <Crosshair className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             <span className="hidden 2xl:inline">Focus Path</span>
           </button>
 
@@ -515,7 +538,7 @@ export default function WalkthroughAndStudyBar() {
               }}
               title="Open Explore Later bookmarks"
             >
-              <Bookmark className="w-3.5 h-3.5" />
+              <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Later</span>
               <span className="font-mono text-[10px] tabular-nums">
                 ({exploreLaterItems.length})
@@ -526,7 +549,7 @@ export default function WalkthroughAndStudyBar() {
               <div
                 role="dialog"
                 aria-label="Explore Later Bookmarks"
-                className="fixed left-3 right-3 bottom-20 sm:absolute sm:left-auto sm:right-0 sm:bottom-full sm:mb-2 sm:w-72 max-h-64 overflow-y-auto mw-scroll rounded-[6px] border-2 p-2 space-y-1.5 z-50"
+                className="fixed left-3 right-3 bottom-20 sm:absolute sm:left-auto sm:right-0 sm:bottom-full sm:mb-2 sm:w-72 max-h-64 overflow-y-auto overscroll-contain mw-scroll rounded-[6px] border-2 p-2 space-y-1.5 z-50"
                 style={{
                   backgroundColor: 'var(--mw-card)',
                   borderColor: 'var(--mw-border-strong)',
@@ -544,7 +567,7 @@ export default function WalkthroughAndStudyBar() {
                     className="p-0.5 rounded hover:bg-[var(--mw-panel)]"
                     aria-label="Close Explore Later list"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -611,7 +634,7 @@ export default function WalkthroughAndStudyBar() {
               }}
               title={trailInfo.replayTooltip}
             >
-              <Play className="w-3 h-3 flex-shrink-0" />
+              <Play className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
               <span className="hidden 2xl:inline">Replay Trail</span>
             </button>
           </span>
@@ -628,7 +651,7 @@ export default function WalkthroughAndStudyBar() {
               color: mobileToolsOpen ? 'var(--mw-primary-ink)' : 'var(--mw-header-ink)',
             }}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

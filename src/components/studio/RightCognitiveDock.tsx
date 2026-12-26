@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { useShallow } from 'zustand/react/shallow';
 import {
   AlertTriangle,
   Bookmark,
@@ -73,7 +74,37 @@ export default function RightCognitiveDock() {
     evaluateStudyAttempt,
     sendChatMessage,
     jumpToSourceAnchor,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      workspace: s.workspace,
+      rightDrawerOpen: s.rightDrawerOpen,
+      rightTab: s.rightTab,
+      selectedNodeId: s.selectedNodeId,
+      chatMode: s.chatMode,
+      isChatLoading: s.isChatLoading,
+      isScanningBlindSpots: s.isScanningBlindSpots,
+      loadingLensKey: s.loadingLensKey,
+      evaluatingNodeIds: s.evaluatingNodeIds,
+      pendingJobs: s.pendingJobs,
+      setRightDrawer: s.setRightDrawer,
+      setChatMode: s.setChatMode,
+      toggleGroundingMode: s.toggleGroundingMode,
+      toggleExploreLater: s.toggleExploreLater,
+      acceptProposalBatch: s.acceptProposalBatch,
+      acceptProposalNode: s.acceptProposalNode,
+      discardProposalBatch: s.discardProposalBatch,
+      discardProposalNode: s.discardProposalNode,
+      updateNodeDetails: s.updateNodeDetails,
+      applyNodeLens: s.applyNodeLens,
+      addCrossLink: s.addCrossLink,
+      removeCrossLink: s.removeCrossLink,
+      detectBlindSpots: s.detectBlindSpots,
+      weaveBlindSpot: s.weaveBlindSpot,
+      evaluateStudyAttempt: s.evaluateStudyAttempt,
+      sendChatMessage: s.sendChatMessage,
+      jumpToSourceAnchor: s.jumpToSourceAnchor,
+    }))
+  );
 
   const [nodeDraft, setNodeDraft] = useState<{
     nodeId: string;
@@ -219,7 +250,7 @@ export default function RightCognitiveDock() {
                   backgroundColor: active ? 'var(--mw-panel-right)' : 'transparent',
                 }}
               >
-                <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                <Icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                 <span className="truncate">{label}</span>
               </button>
             );
@@ -235,7 +266,7 @@ export default function RightCognitiveDock() {
           }}
           aria-label="Close right dock"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
@@ -273,7 +304,7 @@ export default function RightCognitiveDock() {
 
       {/* Tab 1: Inspector, Staged Proposals, 2×2 Lenses & Cross-Links */}
       {rightTab === 'inspector' && (
-        <div className="flex-1 min-h-0 overflow-y-auto mw-scroll p-3 space-y-3.5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain mw-scroll p-3 space-y-3.5">
           {/* Staged AI Proposal Review Banner */}
           {isProposedNode && (
             <div className="mw-card-proposal p-3 space-y-2.5">
@@ -684,9 +715,12 @@ export default function RightCognitiveDock() {
 
                 <input
                   type="text"
+                  name="crossLinkLabel"
+                  autoComplete="off"
+                  aria-label="Cross-link edge label"
                   value={linkLabel}
                   onChange={(e) => setLinkLabel(e.target.value)}
-                  placeholder="Edge label (optional)"
+                  placeholder="Edge label (optional)…"
                   className="h-9 px-2 rounded-[4px] border-2 text-xs"
                   style={{
                     backgroundColor: 'var(--mw-bg)',
@@ -837,7 +871,7 @@ export default function RightCognitiveDock() {
           </div>
 
           {/* Chat Messages */}
-          <div className="flex-1 min-h-0 overflow-y-auto mw-scroll p-3 space-y-3">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain mw-scroll p-3 space-y-3">
             {workspace.chatMessages.length === 0 ? (
               <div
                 className="rounded-[6px] border-2 p-4 text-xs space-y-2"
@@ -1006,8 +1040,8 @@ export default function RightCognitiveDock() {
                 />
                 <span>
                   {isEvaluatingFeynman
-                    ? 'Evaluating Feynman explanation...'
-                    : 'Synthesizing answer...'}
+                    ? 'Evaluating Feynman explanation…'
+                    : 'Synthesizing answer…'}
                 </span>
               </div>
             )}
@@ -1025,12 +1059,19 @@ export default function RightCognitiveDock() {
           >
             <input
               type="text"
+              name="chatInput"
+              autoComplete="off"
+              aria-label={
+                chatMode === 'feynman'
+                  ? `Explain ${activeNode.topic} in your own words`
+                  : `Ask a question about ${activeNode.topic}`
+              }
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               placeholder={
                 chatMode === 'feynman'
-                  ? `Explain "${activeNode.topic}" simply...`
-                  : `Ask about "${activeNode.topic}"...`
+                  ? `Explain "${activeNode.topic}" simply…`
+                  : `Ask about "${activeNode.topic}"…`
               }
               disabled={isChatLoading || isEvaluatingFeynman}
               className="flex-1 h-10 px-3 rounded-[4px] border-2 text-xs font-medium"
@@ -1050,7 +1091,7 @@ export default function RightCognitiveDock() {
               }}
               aria-label="Send message"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -1058,7 +1099,7 @@ export default function RightCognitiveDock() {
 
       {/* Tab 3: Blind Spots & Staged Proposal Weaving */}
       {rightTab === 'blindspots' && (
-        <div className="flex-1 min-h-0 overflow-y-auto mw-scroll p-3 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain mw-scroll p-3 space-y-3">
           <div
             className="rounded-[6px] border-2 p-3 flex items-center justify-between gap-2"
             style={{
