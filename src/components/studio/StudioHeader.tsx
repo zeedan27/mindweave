@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   ArrowLeft,
   ChevronDown,
@@ -77,7 +78,36 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
     tidyLayout,
     detectBlindSpots,
     showToast,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      workspace: s.workspace,
+      byokConfig: s.byokConfig,
+      serverAiReady: s.serverAiReady,
+      studyMode: s.studyMode,
+      leftDrawerOpen: s.leftDrawerOpen,
+      rightDrawerOpen: s.rightDrawerOpen,
+      isScanningBlindSpots: s.isScanningBlindSpots,
+      historyPast: s.historyPast,
+      historyFuture: s.historyFuture,
+      spotlightOpen: s.spotlightOpen,
+      spotlightQuery: s.spotlightQuery,
+      spotlightFacet: s.spotlightFacet,
+      setView: s.setView,
+      updateWorkspaceTitle: s.updateWorkspaceTitle,
+      setLayoutMode: s.setLayoutMode,
+      toggleGroundingMode: s.toggleGroundingMode,
+      setStudyMode: s.setStudyMode,
+      setLeftDrawer: s.setLeftDrawer,
+      setRightDrawer: s.setRightDrawer,
+      setByokModalOpen: s.setByokModalOpen,
+      setSpotlightOpen: s.setSpotlightOpen,
+      undo: s.undo,
+      redo: s.redo,
+      tidyLayout: s.tidyLayout,
+      detectBlindSpots: s.detectBlindSpots,
+      showToast: s.showToast,
+    }))
+  );
 
   const [exportOpen, setExportOpen] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
@@ -154,7 +184,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label="Back to launchpad"
           title="Back to Launchpad"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <button
@@ -170,7 +200,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label={leftDrawerOpen ? 'Close sources & sync drawer' : 'Open sources & sync drawer'}
           title="Toggle Sources, Outline & Markdown Sync"
         >
-          <PanelLeft className="w-4 h-4" />
+          <PanelLeft className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {editingTitle ? (
@@ -269,7 +299,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
               : 'Open Explore is ON — AI may draw beyond your sources. Click to enforce Strict Source-Only.'
           }
         >
-          <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" />
+          <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
           <span className="hidden 2xl:inline">
             {isStrictSource ? 'Source-Only ON' : 'Open Explore'}
           </span>
@@ -297,7 +327,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
             }}
             title="Toggle Active Recall Cloze Mode"
           >
-            <Eye className="w-3.5 h-3.5 flex-shrink-0" />
+            <Eye className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             <span className="hidden 2xl:inline">Recall</span>
           </button>
           <button
@@ -318,7 +348,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
             }}
             title="Toggle Guided Story Walkthrough"
           >
-            <GraduationCap className="w-3.5 h-3.5 flex-shrink-0" />
+            <GraduationCap className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             <span className="hidden 2xl:inline">Tour</span>
           </button>
         </div>
@@ -346,7 +376,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label="Open Spotlight filter"
           title="Filter canvas nodes (Ctrl+K or /)"
         >
-          <Search className="w-3.5 h-3.5" />
+          <Search className="w-3.5 h-3.5" aria-hidden="true" />
           <kbd
             className="hidden xl:inline font-mono text-[10px] font-semibold px-1 py-0.5 rounded-[3px] whitespace-nowrap"
             style={{
@@ -369,7 +399,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label="Undo"
           title={lastUndoLabel ? `Undo: ${lastUndoLabel} (Ctrl+Z)` : 'Nothing to undo (Ctrl+Z)'}
         >
-          <Undo2 className="w-4 h-4" />
+          <Undo2 className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <button
@@ -383,7 +413,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
             lastRedoLabel ? `Redo: ${lastRedoLabel} (Ctrl+Shift+Z)` : 'Nothing to redo (Ctrl+Shift+Z)'
           }
         >
-          <Redo2 className="w-4 h-4" />
+          <Redo2 className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <button
@@ -394,7 +424,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label="Tidy layout"
           title="Tidy Layout (re-run full automatic layout, undoable)"
         >
-          <LayoutGrid className="w-4 h-4" />
+          <LayoutGrid className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <button
@@ -406,7 +436,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label="Detect blind spots"
           title="Analyze graph topology for structural blind spots"
         >
-          <Radar className={`w-3.5 h-3.5 ${isScanningBlindSpots ? 'animate-spin' : ''}`} />
+          <Radar className={`w-3.5 h-3.5 ${isScanningBlindSpots ? 'animate-spin' : ''}`} aria-hidden="true" />
           <span className="hidden 2xl:inline">Gaps</span>
         </button>
 
@@ -425,9 +455,9 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
             aria-haspopup="menu"
             aria-label="Export and share menu"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Export</span>
-            <ChevronDown className="w-3 h-3" />
+            <ChevronDown className="w-3 h-3" aria-hidden="true" />
           </button>
 
           {exportOpen && (
@@ -554,14 +584,19 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                 </span>
               </button>
 
+              <div
+                role="separator"
+                className="my-1 border-t"
+                style={{ borderColor: 'var(--mw-border)' }}
+              />
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => void handleCopyShareLink()}
-                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-bold border-t-2 mt-1 pt-2 hover:bg-[var(--mw-panel)] flex items-center gap-2"
-                style={{ borderColor: 'var(--mw-border)', color: 'var(--mw-signal-blue)' }}
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-bold hover:bg-[var(--mw-panel)] flex items-center gap-2"
+                style={{ color: 'var(--mw-signal-blue)' }}
               >
-                <Share2 className="w-3.5 h-3.5" />
+                <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Copy Shareable Snapshot URL</span>
               </button>
             </div>
@@ -576,7 +611,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label={`AI settings: ${byokStatus.label}`}
           title={byokStatus.label}
         >
-          <KeyRound className="w-4 h-4" />
+          <KeyRound className="w-4 h-4" aria-hidden="true" />
           <span
             className="absolute top-1 right-1 w-2 h-2 rounded-full ring-1 ring-[#141517]"
             style={{ backgroundColor: byokStatus.dotColor }}
@@ -592,8 +627,8 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           aria-label="Toggle color theme"
           title="Toggle Light / Night Transit theme"
         >
-          <Sun className="w-4 h-4 hidden dark:block" />
-          <Moon className="w-4 h-4 block dark:hidden" />
+          <Sun className="w-4 h-4 hidden dark:block" aria-hidden="true" />
+          <Moon className="w-4 h-4 block dark:hidden" aria-hidden="true" />
         </button>
 
         <button
@@ -611,7 +646,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           }
           title="Toggle Node Inspector, Feynman Chat & Blind Spots"
         >
-          <PanelRight className="w-4 h-4" />
+          <PanelRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </header>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Archivo, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -16,10 +16,30 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F4F3EE' },
+    { media: '(prefers-color-scheme: dark)', color: '#111317' },
+  ],
+};
+
 export const metadata: Metadata = {
   title: 'MindWeave — Visual Knowledge Mapping & Spatial Learning Studio',
   description:
     'Weave research PDFs, YouTube lectures, and notes into source-grounded spatial knowledge maps with curved inquiry routes, staged AI proposals, and active recall.',
+  openGraph: {
+    title: 'MindWeave — Visual Knowledge Mapping & Spatial Learning Studio',
+    description:
+      'Weave research PDFs, YouTube lectures, and notes into source-grounded spatial knowledge maps with curved inquiry routes, staged AI proposals, and active recall.',
+    type: 'website',
+    siteName: 'MindWeave',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'MindWeave — Visual Knowledge Mapping & Spatial Learning Studio',
+    description:
+      'Weave research PDFs, YouTube lectures, and notes into source-grounded spatial knowledge maps with curved inquiry routes, staged AI proposals, and active recall.',
+  },
 };
 
 const themeInitScript = `

@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --mw-bg: #f4f3ee;
   --mw-panel: #eceae3;
   --mw-panel-right: #f9f8f4;
@@ -50,6 +51,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --mw-bg: #111317;
   --mw-panel: #191c22;
   --mw-panel-right: #16191f;
@@ -114,6 +116,14 @@ a {
   text-underline-offset: 3px;
 }
 
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
 ::selection {
   background-color: var(--mw-signal-blue);
   color: var(--mw-primary-ink);
@@ -148,6 +158,10 @@ a {
 code,
 pre {
   font-variant-numeric: tabular-nums;
+}
+
+.mw-scroll {
+  overscroll-behavior: contain;
 }
 
 .mw-scroll::-webkit-scrollbar {

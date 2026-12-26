@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import ByokSettingsModal from '@/components/ByokSettingsModal';
 import StudioLaunchpad from '@/components/StudioLaunchpad';
 import { isEditableTarget } from '@/components/canvas/canvas-utils';
@@ -52,7 +53,25 @@ export default function HomePage() {
     undo,
     redo,
     showToast,
-  } = useWorkspaceStore();
+  } = useWorkspaceStore(
+    useShallow((s) => ({
+      view: s.view,
+      workspace: s.workspace,
+      byokModalOpen: s.byokModalOpen,
+      spotlightOpen: s.spotlightOpen,
+      pendingJobs: s.pendingJobs,
+      errorMessage: s.errorMessage,
+      toastMessage: s.toastMessage,
+      initStore: s.initStore,
+      dismissError: s.dismissError,
+      setByokModalOpen: s.setByokModalOpen,
+      setSpotlightOpen: s.setSpotlightOpen,
+      clearSpotlight: s.clearSpotlight,
+      undo: s.undo,
+      redo: s.redo,
+      showToast: s.showToast,
+    }))
+  );
 
   const [flowNodes, setFlowNodes] = useState<SpatialFlowNode[]>([]);
   const [flowEdges, setFlowEdges] = useState<SpatialFlowEdge[]>([]);
@@ -188,6 +207,7 @@ export default function HomePage() {
                     <Loader2
                       className="w-3.5 h-3.5 animate-spin flex-shrink-0"
                       style={{ color: 'var(--mw-signal-blue)' }}
+                      aria-hidden="true"
                     />
                     <span className="max-w-[200px] truncate">
                       {activeWorkspaceJobs.length === 1
