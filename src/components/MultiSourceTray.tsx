@@ -261,7 +261,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
               }}
               placeholder="e.g. Memory Hierarchy & CPU Cache Coherence…"
               disabled={isWeaving}
-              className="flex-1 h-11 px-3.5 rounded-md border-2 text-sm font-medium"
+              className="w-full sm:w-auto sm:flex-1 h-11 px-3.5 rounded-md border-2 text-sm font-medium"
               style={{
                 backgroundColor: 'var(--mw-card)',
                 borderColor: 'var(--mw-border-strong)',
@@ -309,7 +309,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
               }}
               placeholder="Paste YouTube URL (extracts transcript & timestamps)…"
               disabled={isWeaving}
-              className="flex-1 h-11 px-3.5 rounded-md border-2 text-xs font-mono"
+              className="w-full sm:w-auto sm:flex-1 h-11 px-3.5 rounded-md border-2 text-xs font-mono"
               style={{
                 backgroundColor: 'var(--mw-card)',
                 borderColor: 'var(--mw-border-strong)',

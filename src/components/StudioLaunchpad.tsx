@@ -328,7 +328,7 @@ export default function StudioLaunchpad() {
                         fill="none"
                       />
                       <path
-                        d="M 122 150 C 122 206, 150 248, 210 248"
+                        d="M 118 148 C 118 222, 130 258, 178 258"
                         stroke="var(--mw-crimson)"
                         strokeWidth="2.2"
                         strokeDasharray="5 5"

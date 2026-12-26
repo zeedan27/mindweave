@@ -438,7 +438,7 @@ export default function WalkthroughAndStudyBar() {
         {/* Scrollable breadcrumb trail stops */}
         <nav
           aria-label="Exploration breadcrumb trail"
-          className="flex items-center gap-1 overflow-x-auto mw-scroll min-w-0 flex-1 pr-1"
+          className="flex items-center gap-1 overflow-x-auto mw-scroll-hidden min-w-0 flex-1 pr-1"
         >
           {trailInfo.stops.length === 0 ? (
             <span
