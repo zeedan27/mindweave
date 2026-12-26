@@ -128,7 +128,6 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
   const handleSubmit = async () => {
     if (isWeaving) return;
 
-    // Allow immediate 1-step generation directly from the active input if tray is empty
     const itemsToWeave = [...staged];
     if (itemsToWeave.length === 0) {
       if (activeTab === 'topic' && topicInput.trim()) {
@@ -189,16 +188,16 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
 
   return (
     <div
-      className="rounded-xl border p-4 space-y-3.5"
+      className="rounded-md border-2 overflow-hidden"
       style={{
         backgroundColor: 'var(--mw-card)',
-        borderColor: 'var(--mw-border)',
+        borderColor: 'var(--mw-border-strong)',
       }}
     >
-      {/* Mode Switcher */}
+      {/* Signal Blue Underlined Mode Switcher */}
       <div
-        className="grid grid-cols-4 gap-1 p-1 rounded-lg border"
-        style={{ backgroundColor: 'var(--mw-bg)', borderColor: 'var(--mw-border)' }}
+        className="grid grid-cols-4 border-b-2"
+        style={{ backgroundColor: 'var(--mw-panel)', borderColor: 'var(--mw-border-strong)' }}
         role="tablist"
         aria-label="Source input type"
       >
@@ -221,297 +220,334 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                 setActiveTab(id);
                 setLocalError(null);
               }}
-              className="flex items-center justify-center gap-1.5 h-9 px-2 rounded-md text-xs font-medium transition-colors"
+              className="flex items-center justify-center gap-1.5 h-10 px-2 text-xs font-bold transition-colors border-b-2 -mb-[2px]"
               style={{
                 backgroundColor: active ? 'var(--mw-card)' : 'transparent',
                 color: active ? 'var(--mw-ink)' : 'var(--mw-muted)',
-                border: active ? '1px solid var(--mw-border)' : '1px solid transparent',
+                borderBottomColor: active ? 'var(--mw-signal-blue)' : 'transparent',
               }}
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
+              <Icon
+                className="w-3.5 h-3.5 shrink-0"
+                style={active ? { color: 'var(--mw-signal-blue)' } : undefined}
+              />
+              <span className="truncate">{label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Topic Tab */}
-      {activeTab === 'topic' && (
-        <div className="flex gap-2">
-          <label htmlFor="mw-topic-input" className="sr-only">
-            Topic to map
-          </label>
-          <input
-            id="mw-topic-input"
-            type="text"
-            value={topicInput}
-            onChange={(e) => setTopicInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                if (staged.length > 0) handleStageTopic();
-                else void handleSubmit();
-              }
-            }}
-            placeholder="e.g. Memory Hierarchy & CPU Cache Coherence"
-            disabled={isWeaving}
-            className="flex-1 h-11 px-3.5 rounded-lg border text-sm"
-            style={{
-              backgroundColor: 'var(--mw-card)',
-              borderColor: 'var(--mw-border)',
-              color: 'var(--mw-ink)',
-            }}
-          />
-          <button
-            type="button"
-            onClick={handleStageTopic}
-            disabled={isWeaving || !topicInput.trim()}
-            className="h-11 px-3 rounded-lg border text-xs font-medium flex items-center gap-1 disabled:opacity-45"
-            style={{
-              backgroundColor: 'var(--mw-bg)',
-              borderColor: 'var(--mw-border)',
-              color: 'var(--mw-ink)',
-            }}
-            title="Stage topic to weave with additional sources"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add Source
-          </button>
-        </div>
-      )}
-
-      {/* YouTube Tab */}
-      {activeTab === 'youtube' && (
-        <div className="flex gap-2">
-          <label htmlFor="mw-yt-input" className="sr-only">
-            YouTube lecture URL
-          </label>
-          <input
-            id="mw-yt-input"
-            type="url"
-            value={youtubeInput}
-            onChange={(e) => setYoutubeInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                if (staged.length > 0) handleStageYouTube();
-                else void handleSubmit();
-              }
-            }}
-            placeholder="Paste YouTube URL (extracts transcript & timestamp chapters)"
-            disabled={isWeaving}
-            className="flex-1 h-11 px-3.5 rounded-lg border text-sm font-mono"
-            style={{
-              backgroundColor: 'var(--mw-card)',
-              borderColor: 'var(--mw-border)',
-              color: 'var(--mw-ink)',
-            }}
-          />
-          <button
-            type="button"
-            onClick={handleStageYouTube}
-            disabled={isWeaving || !youtubeInput.trim()}
-            className="h-11 px-3 rounded-lg border text-xs font-medium flex items-center gap-1 disabled:opacity-45"
-            style={{
-              backgroundColor: 'var(--mw-bg)',
-              borderColor: 'var(--mw-border)',
-              color: 'var(--mw-ink)',
-            }}
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add Video
-          </button>
-        </div>
-      )}
-
-      {/* Document Upload Tab */}
-      {activeTab === 'document' && (
-        <>
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              if (!isWeaving) setDragActive(true);
-            }}
-            onDragLeave={(e) => {
-              e.preventDefault();
-              setDragActive(false);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragActive(false);
-              if (isWeaving) return;
-              handleFiles(e.dataTransfer.files);
-            }}
-            onClick={() => {
-              if (!isWeaving) fileInputRef.current?.click();
-            }}
-            role="button"
-            tabIndex={isWeaving ? -1 : 0}
-            aria-disabled={isWeaving}
-            onKeyDown={(e) => {
-              if (isWeaving) return;
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                fileInputRef.current?.click();
-              }
-            }}
-            className={`rounded-lg border-2 border-dashed p-5 text-center transition-colors ${
-              isWeaving ? 'opacity-60 pointer-events-none cursor-not-allowed' : 'cursor-pointer'
-            }`}
-            style={{
-              borderColor: dragActive ? 'var(--mw-primary)' : 'var(--mw-border)',
-              backgroundColor: dragActive ? 'var(--mw-primary-soft)' : 'var(--mw-bg)',
-            }}
-          >
-            <Upload className="w-5 h-5 mx-auto mb-1.5" style={{ color: 'var(--mw-primary)' }} />
-            <p className="text-sm font-medium">Drop PDF, Markdown, or TXT papers (up to 20 MB)</p>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--mw-muted)' }}>
-              Extracts exact page numbers so every map node links back to source excerpts.
-            </p>
-          </div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/pdf,text/plain,text/markdown,.pdf,.txt,.md"
-            multiple
-            disabled={isWeaving}
-            className="hidden"
-            onChange={(e) => {
-              handleFiles(e.target.files);
-              e.target.value = '';
-            }}
-          />
-        </>
-      )}
-
-      {/* Notes Tab */}
-      {activeTab === 'notes' && (
-        <div className="space-y-2">
-          <input
-            type="text"
-            value={notesTitle}
-            onChange={(e) => setNotesTitle(e.target.value)}
-            placeholder="Note title (optional)"
-            className="w-full h-9 px-3 rounded-lg border text-xs"
-            style={{
-              backgroundColor: 'var(--mw-card)',
-              borderColor: 'var(--mw-border)',
-              color: 'var(--mw-ink)',
-            }}
-          />
-          <textarea
-            value={notesBody}
-            onChange={(e) => setNotesBody(e.target.value)}
-            rows={3}
-            placeholder="Paste lecture notes, Markdown outline, or paper excerpts..."
-            className="w-full p-3 rounded-lg border text-xs font-mono resize-y"
-            style={{
-              backgroundColor: 'var(--mw-card)',
-              borderColor: 'var(--mw-border)',
-              color: 'var(--mw-ink)',
-            }}
-          />
-          <div className="flex justify-end">
+      <div className="p-4 space-y-3.5">
+        {/* Topic Tab */}
+        {activeTab === 'topic' && (
+          <div className="flex flex-col sm:flex-row gap-2">
+            <label htmlFor="mw-topic-input" className="sr-only">
+              Topic to map
+            </label>
+            <input
+              id="mw-topic-input"
+              type="text"
+              value={topicInput}
+              onChange={(e) => setTopicInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (staged.length > 0) handleStageTopic();
+                  else void handleSubmit();
+                }
+              }}
+              placeholder="e.g. Memory Hierarchy & CPU Cache Coherence"
+              disabled={isWeaving}
+              className="flex-1 h-11 px-3.5 rounded-md border-2 text-sm font-medium"
+              style={{
+                backgroundColor: 'var(--mw-card)',
+                borderColor: 'var(--mw-border-strong)',
+                color: 'var(--mw-ink)',
+              }}
+            />
             <button
               type="button"
-              onClick={handleStageNotes}
-              disabled={!notesBody.trim()}
-              className="h-9 px-3 rounded-lg border text-xs font-medium flex items-center gap-1 disabled:opacity-45"
+              onClick={handleStageTopic}
+              disabled={isWeaving || !topicInput.trim()}
+              className="h-11 px-3.5 rounded-md border-2 text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 shrink-0"
               style={{
-                backgroundColor: 'var(--mw-bg)',
-                borderColor: 'var(--mw-border)',
+                backgroundColor: 'var(--mw-panel)',
+                borderColor: 'var(--mw-border-strong)',
+                color: 'var(--mw-ink)',
+              }}
+              title="Stage topic to weave with additional sources"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Source
+            </button>
+          </div>
+        )}
+
+        {/* YouTube Tab */}
+        {activeTab === 'youtube' && (
+          <div className="flex flex-col sm:flex-row gap-2">
+            <label htmlFor="mw-yt-input" className="sr-only">
+              YouTube lecture URL
+            </label>
+            <input
+              id="mw-yt-input"
+              type="url"
+              value={youtubeInput}
+              onChange={(e) => setYoutubeInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (staged.length > 0) handleStageYouTube();
+                  else void handleSubmit();
+                }
+              }}
+              placeholder="Paste YouTube URL (extracts transcript & timestamps)"
+              disabled={isWeaving}
+              className="flex-1 h-11 px-3.5 rounded-md border-2 text-xs font-mono"
+              style={{
+                backgroundColor: 'var(--mw-card)',
+                borderColor: 'var(--mw-border-strong)',
+                color: 'var(--mw-ink)',
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleStageYouTube}
+              disabled={isWeaving || !youtubeInput.trim()}
+              className="h-11 px-3.5 rounded-md border-2 text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-45 shrink-0"
+              style={{
+                backgroundColor: 'var(--mw-panel)',
+                borderColor: 'var(--mw-border-strong)',
                 color: 'var(--mw-ink)',
               }}
             >
               <Plus className="w-3.5 h-3.5" />
-              Stage Note Source
+              Add Video
             </button>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Staged Sources Queue */}
-      {staged.length > 0 && (
-        <div className="space-y-1.5 pt-1">
-          <div className="flex items-center justify-between text-xs" style={{ color: 'var(--mw-muted)' }}>
-            <span>
-              Multi-Source Synthesis Tray ({staged.length}/{MAX_SOURCES})
-            </span>
-            <button
-              type="button"
-              onClick={() => setStaged([])}
-              className="underline hover:opacity-80"
+        {/* Document Upload Tab */}
+        {activeTab === 'document' && (
+          <>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!isWeaving) setDragActive(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+                if (isWeaving) return;
+                handleFiles(e.dataTransfer.files);
+              }}
+              onClick={() => {
+                if (!isWeaving) fileInputRef.current?.click();
+              }}
+              role="button"
+              tabIndex={isWeaving ? -1 : 0}
+              aria-disabled={isWeaving}
+              onKeyDown={(e) => {
+                if (isWeaving) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              className={`rounded-md border-2 border-dashed p-5 text-center transition-colors ${
+                isWeaving ? 'opacity-60 pointer-events-none cursor-not-allowed' : 'cursor-pointer'
+              }`}
+              style={{
+                borderColor: dragActive ? 'var(--mw-signal-blue)' : 'var(--mw-border-strong)',
+                backgroundColor: dragActive ? 'var(--mw-primary-soft)' : 'var(--mw-bg)',
+              }}
             >
-              Clear tray
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {staged.map((item) => (
-              <span
-                key={item.id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono"
+              <Upload
+                className="w-5 h-5 mx-auto mb-1.5"
+                style={{ color: 'var(--mw-signal-blue)' }}
+              />
+              <p className="text-sm font-bold">Drop PDF, Markdown, or TXT papers (up to 20 MB)</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--mw-muted)' }}>
+                Extracts exact page numbers so every map node links back to source excerpts.
+              </p>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,text/plain,text/markdown,.pdf,.txt,.md"
+              multiple
+              disabled={isWeaving}
+              className="hidden"
+              onChange={(e) => {
+                handleFiles(e.target.files);
+                e.target.value = '';
+              }}
+            />
+          </>
+        )}
+
+        {/* Notes Tab */}
+        {activeTab === 'notes' && (
+          <div className="space-y-2">
+            <label htmlFor="mw-notes-title" className="sr-only">
+              Note title (optional)
+            </label>
+            <input
+              id="mw-notes-title"
+              type="text"
+              value={notesTitle}
+              onChange={(e) => setNotesTitle(e.target.value)}
+              placeholder="Note title (optional)"
+              disabled={isWeaving}
+              className="w-full h-9 px-3 rounded-md border-2 text-xs font-medium disabled:opacity-60"
+              style={{
+                backgroundColor: 'var(--mw-card)',
+                borderColor: 'var(--mw-border)',
+                color: 'var(--mw-ink)',
+              }}
+            />
+            <label htmlFor="mw-notes-body" className="sr-only">
+              Research notes content
+            </label>
+            <textarea
+              id="mw-notes-body"
+              value={notesBody}
+              onChange={(e) => setNotesBody(e.target.value)}
+              rows={3}
+              placeholder="Paste lecture notes, Markdown outline, or paper excerpts..."
+              disabled={isWeaving}
+              className="w-full p-3 rounded-md border-2 text-xs font-mono resize-y disabled:opacity-60"
+              style={{
+                backgroundColor: 'var(--mw-card)',
+                borderColor: 'var(--mw-border-strong)',
+                color: 'var(--mw-ink)',
+              }}
+            />
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleStageNotes}
+                disabled={isWeaving || !notesBody.trim()}
+                className="h-9 px-3 rounded-md border-2 text-xs font-bold flex items-center gap-1 disabled:opacity-45"
                 style={{
-                  backgroundColor: 'var(--mw-bg)',
-                  borderColor: 'var(--mw-border)',
+                  backgroundColor: 'var(--mw-panel)',
+                  borderColor: 'var(--mw-border-strong)',
                   color: 'var(--mw-ink)',
                 }}
               >
-                <span className="uppercase text-[10px] font-semibold" style={{ color: 'var(--mw-primary)' }}>
-                  {item.type}
-                </span>
-                <span className="max-w-[180px] truncate">{item.title}</span>
-                <button
-                  type="button"
-                  onClick={() => setStaged((s) => s.filter((x) => x.id !== item.id))}
-                  aria-label={`Remove ${item.title}`}
-                  className="hover:opacity-70"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            ))}
+                <Plus className="w-3.5 h-3.5" />
+                Stage Note Source
+              </button>
+            </div>
           </div>
+        )}
+
+        {/* Staged Sources Queue */}
+        {staged.length > 0 && (
+          <div className="space-y-2 pt-1">
+            <div
+              className="flex items-center justify-between text-xs"
+              style={{ color: 'var(--mw-muted)' }}
+            >
+              <span className="font-semibold">
+                Staged Sources{' '}
+                <span className="font-mono">
+                  ({staged.length}/{MAX_SOURCES})
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setStaged([])}
+                disabled={isWeaving}
+                className="font-semibold underline hover:opacity-80 disabled:opacity-45"
+              >
+                Clear tray
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {staged.map((item) => (
+                <span
+                  key={item.id}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border-2 text-xs"
+                  style={{
+                    backgroundColor: 'var(--mw-bg)',
+                    borderColor: 'var(--mw-border-strong)',
+                    color: 'var(--mw-ink)',
+                  }}
+                >
+                  <span
+                    className="uppercase font-mono text-[10px] font-bold"
+                    style={{
+                      color:
+                        item.type === 'youtube' ? 'var(--mw-crimson)' : 'var(--mw-signal-blue)',
+                    }}
+                  >
+                    {item.type}
+                  </span>
+                  <span className="max-w-[180px] truncate font-medium">{item.title}</span>
+                  <button
+                    type="button"
+                    onClick={() => setStaged((s) => s.filter((x) => x.id !== item.id))}
+                    disabled={isWeaving}
+                    aria-label={`Remove ${item.title}`}
+                    className="hover:opacity-70 disabled:opacity-45"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {localError && (
+          <p className="text-xs font-bold" style={{ color: 'var(--mw-crimson)' }} role="alert">
+            {localError}
+          </p>
+        )}
+
+        {/* Primary Action Footer */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t"
+          style={{ borderColor: 'var(--mw-border)' }}
+        >
+          <button
+            type="button"
+            onClick={loadPresetBundle}
+            disabled={isWeaving}
+            className="text-xs font-semibold underline hover:opacity-80 disabled:opacity-45"
+            style={{ color: 'var(--mw-muted)' }}
+          >
+            Stage sample multi-source bundle
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isWeaving}
+            className="h-11 px-5 rounded-md border-2 text-sm font-bold inline-flex items-center gap-2 transition-opacity hover:opacity-92 disabled:opacity-60"
+            style={{
+              backgroundColor: 'var(--mw-primary)',
+              borderColor: 'var(--mw-border-strong)',
+              color: 'var(--mw-primary-ink)',
+            }}
+          >
+            {isWeaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Weaving {staged.length || 1} source(s)...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                {staged.length > 1 ? `Weave ${staged.length} Sources` : 'Weave Knowledge Map'}
+              </>
+            )}
+          </button>
         </div>
-      )}
-
-      {localError && (
-        <p className="text-xs font-medium" style={{ color: 'var(--mw-crimson)' }} role="alert">
-          {localError}
-        </p>
-      )}
-
-      {/* Primary Action Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button
-          type="button"
-          onClick={loadPresetBundle}
-          className="text-xs font-medium underline underline-offset-2 hover:opacity-80"
-          style={{ color: 'var(--mw-muted)' }}
-        >
-          Stage sample multi-source bundle
-        </button>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={isWeaving}
-          className="h-11 px-5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 transition-transform active:scale-[0.99] disabled:opacity-60"
-          style={{
-            backgroundColor: 'var(--mw-primary)',
-            color: 'var(--mw-primary-ink)',
-          }}
-        >
-          {isWeaving ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Weaving {staged.length || 1} source(s)...
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4" />
-              {staged.length > 1 ? `Weave ${staged.length} Sources` : 'Weave Knowledge Map'}
-            </>
-          )}
-        </button>
       </div>
     </div>
   );

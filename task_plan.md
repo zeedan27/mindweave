@@ -121,7 +121,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Produces:* Warm `#ECEAE3` Left Drawer with Signal Blue tab underlines, 2px citation cards, Outline proposed/Explore-Later badges, Permanent-ID Sync editor; `#F9F8F4` Right Dock with 2×2 lens grid, pin/mastery/proposal inspector controls, Strict Source-Only refusal callout in Chat, Blind Spots staged-proposal weaving, panel-safe `pendingJobs` status readout, and Civic Transit `RichBlockRenderer`.
   - *Done check:* `npm run check` green + `/browser` check + adversarial review clean.
 
-- [ ] **Slice C2-9 — Studio Launchpad Redesign & BYOK Settings Modal (`Test Connection` + Diagnostics)** (`3` code files)
+- [x] **Slice C2-9 — Studio Launchpad Redesign & BYOK Settings Modal (`Test Connection` + Diagnostics)** (`3` code files)
   - *Code files:* `src/components/ByokSettingsModal.tsx`, `src/components/MultiSourceTray.tsx`, `src/components/StudioLaunchpad.tsx`.
   - *Consumes:* `POST /api/ai/test` (C2-3), store `loadDemoWorkspace` / `updateByokConfig` / `encodeByokHeader` (C2-4), Civic Transit tokens (C2-5).
   - *Produces:* Civic Transit Launchpad (jet-black enamel bar, warm matte-stone hero, `Archivo` 800 display heading, curved-Bezier mini-map preview, 2px-bordered Local Workspaces); BYOK modal with official provider API-key links (`rel="noopener noreferrer"`), inline **Test Connection** button + plain-English diagnostics for all error codes, explicit browser-local privacy note, explicit Ollama localhost-only note, and 1-click Demo Workspace button.
