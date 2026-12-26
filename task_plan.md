@@ -93,7 +93,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice4-store-and-helpers.test.ts` (50-step cap & zero `sources` cloning, Focus Path Sequential-Undo snapshot restore, Trail dedup & cap & walkthrough synthesis, Proposal batch accept/discard + undo, Spotlight facet/query matching, manual child/sibling authoring).
   - *Done check:* `npm run check` green + adversarial review (+ Sequential-Undo click-path trace).
 
-- [ ] **Slice C2-5 — Civic Transit Wayfinding Design System Foundation** (`4` code files)
+- [x] **Slice C2-5 — Civic Transit Wayfinding Design System Foundation** (`4` code files)
   - *SOPs first:* `architecture/ui-architecture.md` (update to Cycle 2 Civic Transit Wayfinding + `seed:0538bc1fb7b6aeff`). Read `impeccable/reference/craft-floor.md` first.
   - *Code files:* `src/app/layout.tsx` (`Archivo` 500/600/700/800 + `JetBrains_Mono`), `src/app/globals.css` (Light + Night Transit `.dark` tokens, 2px borders, stone grid, Zero-Violet, `:focus-visible`, `prefers-reduced-motion`), `src/app/error.tsx`, `src/lib/demo-workspace.ts` (`groundingMode: 'strict_source'`, `trail: ['root', 'n_qkv']`, keeping all 8 demo nodes intact).
   - *Consumes:* `DESIGN.md`, `GroundingMode` (C2-1).

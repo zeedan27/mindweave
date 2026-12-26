@@ -34,11 +34,11 @@ export default function GlobalErrorBoundary({
   return (
     <main
       id="main-workspace"
-      className="min-h-screen flex items-center justify-center p-6"
-      style={{ backgroundColor: 'var(--mw-bg)', color: 'var(--mw-ink)' }}
+      className="mw-stone-grid min-h-screen flex items-center justify-center p-6"
+      style={{ color: 'var(--mw-ink)' }}
     >
       <div
-        className="w-full max-w-md rounded-xl border p-6 space-y-4"
+        className="w-full max-w-md rounded-[6px] border-2 p-6 space-y-4"
         style={{
           backgroundColor: 'var(--mw-card)',
           borderColor: 'var(--mw-crimson)',
@@ -48,7 +48,7 @@ export default function GlobalErrorBoundary({
       >
         <div className="flex items-start gap-3">
           <div
-            className="w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0"
+            className="w-10 h-10 rounded-[4px] border-2 flex items-center justify-center flex-shrink-0"
             style={{
               backgroundColor: 'var(--mw-crimson-bg)',
               borderColor: 'var(--mw-crimson)',
@@ -58,7 +58,7 @@ export default function GlobalErrorBoundary({
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold leading-tight">
+            <h1 className="text-lg font-bold tracking-[-0.02em] leading-tight">
               Studio encountered an unexpected fault
             </h1>
             <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--mw-muted)' }}>
@@ -69,7 +69,7 @@ export default function GlobalErrorBoundary({
         </div>
 
         <div
-          className="rounded-lg border p-3 font-mono text-xs break-words"
+          className="rounded-[4px] border-2 p-3 font-mono text-xs break-words"
           style={{
             backgroundColor: 'var(--mw-bg)',
             borderColor: 'var(--mw-border)',
@@ -83,10 +83,10 @@ export default function GlobalErrorBoundary({
           <button
             type="button"
             onClick={handleEmergencyBackup}
-            className="h-10 px-3.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-10 px-3.5 rounded-[6px] border-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             style={{
               backgroundColor: 'var(--mw-bg)',
-              borderColor: 'var(--mw-border)',
+              borderColor: 'var(--mw-border-strong)',
               color: 'var(--mw-ink)',
             }}
           >
@@ -97,10 +97,11 @@ export default function GlobalErrorBoundary({
           <button
             type="button"
             onClick={reset}
-            className="h-10 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-10 px-4 rounded-[6px] border-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             style={{
-              backgroundColor: 'var(--mw-primary)',
-              color: 'var(--mw-primary-ink)',
+              backgroundColor: 'var(--mw-header)',
+              borderColor: 'var(--mw-border-strong)',
+              color: 'var(--mw-header-ink)',
             }}
           >
             <RotateCcw className="w-3.5 h-3.5" />

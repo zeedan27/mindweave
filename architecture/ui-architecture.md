@@ -1,30 +1,47 @@
-# SOP: UI Architecture & Design System Enforcement
+# SOP: UI Architecture & Design System Enforcement (Cycle 2 — v1.1)
 
-## 1. Authoritative Design Contract (`DESIGN.md` + `.impeccable/design.json`)
-- **North Star:** *"The Architectural Drafting Studio"*
-  - Light Surface: Drafting Paper (`#edf3f7`), Studio Putty (`#c3d7e5`), Panel Slate (`#d0e0eb`), Elevated Card (`#ffffff`), Carbon Ink (`#141414`), Tinted Slate (`#3f4756`), Hairline Border (`#aec3d2`), Primary Deep Petrol Teal (`#0f5257`), Citation Cobalt (`#1d4ed8`).
-  - Dark Surface (`.dark`): Midnight Blueprint (`#0a0d14`), Dark Panel (`#131824`), Dark Ink (`#e9edf3`), Cornflower Accent (`#5ab9fc`).
-  - Semantic Roles: Consensus Emerald (`#156f4c`), Unique Ochre (`#b45309`), Contradiction Crimson (`#b91c1c`).
-- **Strict Visual Bans (`craft-floor.md`):**
-  - Zero violet/purple/lavender anywhere.
+## 1. Authoritative Design Contract (`DESIGN.md`, `seed:0538bc1fb7b6aeff`, `ADR-006`)
+- **Primary Visual-World Owner:** `impeccable` (sole owner; replaces Cycle 1's discarded *Architectural Drafting Studio*).
+- **North Star:** *"Civic Transit Wayfinding"* — high-contrast enamel chrome, warm matte-stone canvas, crisp `2px` structural borders, unmistakable color-coded inquiry routes.
+- **Light Surface Palette (`:root`):**
+  - Ground `#F4F3EE`, Left Panel `#ECEAE3`, Right Dock `#F9F8F4`, Putty `#E3E0D6`, Card `#FFFFFF`, Header Enamel `#141517`, Ink `#141517`, Ink Secondary `#4B4F57`, Border Strong `#141517`, Border Subtle `#CFCBC0`, Grid Line `rgba(20, 21, 23, 0.065)`.
+  - Semantic Route Signals: Signal Blue `#0057B8` (citations, active tab underline, primary selection), Transit Emerald `#007A4D` (accepted/mastered nodes, consensus, **Source-Only ON**, **Accept Branch**), Signal Amber `#C87A00` (Staged AI Proposals on `#FFFBF0` tint with `2px dashed` border, Explore Later, partial mastery; AA small-text ink `#8A5300`), Signal Crimson `#C81E1E` (contradiction edges, YouTube timestamps, needs-review, errors).
+- **Night Transit Dark Palette (`.dark`):**
+  - Ground `#111317`, Left Panel `#191C22`, Right Dock `#16191F`, Putty `#15181E`, Card `#1E222A`, Header `#0B0D10`, Ink `#F4F3EE`, Ink Secondary `#A8ADB8`, Border `#343944`, Border Strong `#646D80`, Grid Line `rgba(244, 243, 238, 0.055)`.
+  - Semantic Route Signals: Signal Blue `#4D9BFF`, Transit Emerald `#22B573`, Signal Amber `#F5A524` (proposal tint `#262014`), Signal Crimson `#F05252`.
+- **Typography:**
+  - `Archivo` (`500, 600, 700, 800`, `--font-archivo` via `next/font/google`) for display headings, UI labels, node titles, and body prose.
+  - `JetBrains Mono` (`400, 500, 600`, `--font-jetbrains`, `tabular-nums`) strictly for citations, timestamps, Zoom LOD scale readouts, code/math blocks, Markdown/Mermaid sync source, and shortcut chips (`Ctrl+K`).
+- **User-Pinned Connector Rule (Mandatory):**
+  - All node connectors (hierarchy edges, semantic cross-links, and Staged AI Proposal branches) MUST render as smooth cubic Bezier curves (`getBezierPath`) routed cleanly via 4-side directional handles (`Top`, `Right`, `Bottom`, `Left`). Never use rigid straight or orthogonal right-angle elbows.
+- **Strict Visual Bans (`craft-floor.md` & `DESIGN.md`):**
+  - Zero violet/purple/lavender hues anywhere.
   - Zero uppercase eyebrow kickers above headings.
-  - Zero one-sided accent bars on rounded boxes (full 4-side `1px solid` borders only).
-  - Single-elevation surfaces (`1px solid` at rest; offset lift shadow on hover/selection/floating HUD).
+  - Zero one-sided accent bars on rounded boxes (full 4-side `2px solid` / `2px dashed` borders only).
+  - Zero decorative frosted glass or soft pastel SaaS washes.
+  - Zero hard offset neobrutalist block shadows (`box-shadow: 4px 4px 0`).
 
-## 2. Two-Surface Architecture & 5 UI States
+## 2. Two-Surface Architecture & Cycle 2 Controls
 1. **Studio Launchpad (`StudioLaunchpad.tsx`):**
-   - Hero-Collage composition (`6/6` desktop grid stacking text-first below `1024px` / `390px`) pairing the Multi-Source Synthesis Tray + 1-click Flagship Demo button on the left with a live miniature architectural canvas collage preview on the right.
-   - Local Workspace Library below with `.mindweave.json` file import and empty-library instructional state.
+   - Jet-black enamel top bar, warm matte-stone hero framing the Multi-Source Synthesis Tray, bold `Archivo` display title, one-click Demo Workspace launcher, and crisp 2px-bordered Local Workspaces list with `.mindweave.json` import.
 2. **3-Zone Spatial Canvas Studio (`page.tsx`):**
-   - `StudioHeader` (`52px`), collapsible `LeftSourceAndSyncDrawer` (`Sources`, `Outline`, `Markdown/Mermaid Sync`), center `SpatialCanvas` (`React Flow` + `ELK.js` + `WalkthroughAndStudyBar`), and collapsible `RightCognitiveDock` (`Inspector & Lenses`, `Chat & Feynman`, `Blind Spots`).
-3. **5 Essential States:**
-   - **Loading:** Skeleton studio placeholder / weaving progress drawer showing active source count (never hardcoded to YouTube).
-   - **Empty:** Instructional onboarding cards in Launchpad library, empty chat, and empty blind-spot panels.
-   - **Success:** Interactive spatial canvas with grounded citations and smooth controls.
-   - **Partial Error:** Inline dismissal alert banner with recovery actions (e.g., `"Open AI Settings"` or `"Continue Offline"`).
-   - **Fatal Error:** Clean boundary fallback offering workspace JSON recovery and reset.
+   - `StudioHeader` (`52px` jet-black enamel bar): editable title, 4-mode Layout segmented picker, **Strict Source-Only ON/OFF** emerald pill, `Ctrl+K` Spotlight trigger, Undo/Redo buttons, **Tidy Layout**, Export/Share menu, BYOK status dot, and Light/Night Transit theme toggle.
+   - Collapsible `LeftSourceAndSyncDrawer` (`#ECEAE3` pane with Signal Blue tab underlines): `Sources` (2px PDF/YouTube citation cards), `Outline` (accessible tree with proposed/Explore-Later badges), and permanent-ID `Sync` (Markdown/Mermaid editor).
+   - Center `SpatialCanvas` (full-bleed `.mw-stone-grid` canvas): smooth curved cubic Bezier routes, 3-tier Zoom LOD cards (`Macro < 0.55` / `Standard 0.55..1.05` / `Detail >= 1.05`), dashed-amber Staged AI Proposal cards (`Accept Branch` / `Discard`), Branch-by-Question popover (`?` pill on curved dashed edge), `Ctrl+K` `CanvasSpotlightBar` dimming non-matching nodes, and floating jet-black bottom Exploration Trail bar (`Focus Path`, `Explore Later (N)`, `Replay Trail`).
+   - Collapsible `RightCognitiveDock` (`#F9F8F4` pane): `Inspector` (2×2 cognitive lens grid, evidence/mastery/pin-mode readout), `Ask / Feynman` (with Strict Source-Only refusal callout), `Blind Spots` (staged-proposal weaving), and panel-safe in-flight job status.
+3. **BYOK Settings Modal (`ByokSettingsModal.tsx`):**
+   - Provider selector with official API-key links (`rel="noopener noreferrer"`), inline **Test Connection** button returning plain-English diagnostics, explicit browser-local privacy note, and Ollama localhost-only note.
 
-## 3. Accessibility & Motion
-- Skip link (`Skip to main workspace`) reaching interactive studio controls immediately on Tab.
-- Accessible Outline Tree mirroring every spatial node for full keyboard & screen-reader parity.
-- `prefers-reduced-motion: reduce` disables transitions and smooth camera pan animations.
+## 3. Five Essential States & Accessibility
+- **Loading:** Skeleton studio placeholder / panel-safe in-flight job status showing active source/job count (never hardcoded to YouTube).
+- **Empty:** Instructional onboarding cards in Launchpad library, empty chat, and empty blind-spot panels.
+- **Success:** Interactive spatial canvas with grounded citations, curved routes, and smooth controls.
+- **Partial Error:** Inline dismissible alert banner with recovery actions (e.g., `"Open AI Settings"` or `"Continue Offline"`).
+- **Fatal Error:** `src/app/error.tsx` boundary offering emergency `.json` local backup and workspace retry.
+- **Accessibility & Browser Surfaces:**
+  - Skip link (`Skip to workspace`) reaching `#main-workspace` immediately on Tab.
+  - WCAG 2.1 AA contrast (`>= 4.5:1` body/placeholder text, `>= 3:1` large text and UI boundaries) in both Light and Night Transit `.dark` modes.
+  - Visible `:focus-visible` ring (`--mw-focus-ring`) on all interactive controls.
+  - Browser surfaces themed from palette: `::selection`, `caret-color`, custom scrollbars (`.mw-scroll`), `text-underline-offset`, and `tabular-nums`.
+  - Accessible Outline Tree mirroring every spatial node for full keyboard & screen-reader parity.
+  - `prefers-reduced-motion: reduce` disables smooth scrolling, transitions, animations, and hover lifts.

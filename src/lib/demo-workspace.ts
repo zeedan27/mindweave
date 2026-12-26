@@ -458,6 +458,8 @@ export function createFlagshipDemoWorkspace(): MindMapWorkspace {
     title: 'Transformer Architecture & Scaling Laws',
     subtitle: 'Interactive Flagship Sample · 3 Woven Sources (PDF + YouTube + Notes)',
     layoutMode: 'balanced',
+    groundingMode: 'strict_source',
+    trail: ['root', 'n_qkv'],
     sources,
     rootNode,
     crossLinks,
@@ -652,6 +654,8 @@ export function buildDeterministicWorkspaceFromSources(
     title: rootTitle,
     subtitle: `Offline Grounded Synthesis · ${sources.length} Source${sources.length > 1 ? 's' : ''} (Configure an AI key in Settings for deep semantic expansion)`,
     layoutMode: 'balanced',
+    groundingMode: sources.some((s) => s.type !== 'topic') ? 'strict_source' : 'open_explore',
+    trail: ['root'],
     sources,
     rootNode: {
       id: 'root',

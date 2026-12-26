@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
+import { Archivo, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const schibsted = Schibsted_Grotesk({
+const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-schibsted',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-archivo',
   display: 'swap',
 });
 
@@ -17,9 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'MindWeave — Architectural Knowledge Mapping Studio',
+  title: 'MindWeave — Visual Knowledge Mapping & Spatial Learning Studio',
   description:
-    'Weave research PDFs, YouTube lectures, and notes into source-grounded spatial knowledge maps with active recall and Feynman grading.',
+    'Weave research PDFs, YouTube lectures, and notes into source-grounded spatial knowledge maps with curved inquiry routes, staged AI proposals, and active recall.',
 };
 
 const themeInitScript = `
@@ -45,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${schibsted.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
