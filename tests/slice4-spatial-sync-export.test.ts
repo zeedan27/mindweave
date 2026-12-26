@@ -71,9 +71,14 @@ describe('Slice 4: Spatial Layout Engine, Sync, URL Hash & Exporters', () => {
     expect(mermaid).toContain('flowchart LR');
     expect(mermaid).toContain('-. "stabilizes heads" .->');
 
-    const rebuiltFromMermaid = mermaidToRootNode(mermaid, ws.rootNode);
+    const { rootNode: rebuiltFromMermaid, crossLinks: rebuiltCrossLinks } = mermaidToRootNode(
+      mermaid,
+      ws.rootNode,
+      ws.crossLinks
+    );
     expect(rebuiltFromMermaid.topic).toBe(ws.rootNode.topic);
     expect(rebuiltFromMermaid.children.length).toBe(ws.rootNode.children.length);
+    expect(rebuiltCrossLinks.length).toBe(ws.crossLinks.length);
   });
 
   it('exports valid SVG, Obsidian .canvas, Anki .csv, and round-trips URL hash snapshots', async () => {

@@ -1,72 +1,143 @@
-# MindWeave — S.C.O.P.E. Task Plan (Macro Blueprint)
+# MindWeave — S.C.O.P.E. Task Plan (Cycle 2 — v1.1 Macro Blueprint)
 
-## Phase 0: Initialization (Mandatory Setup) — COMPLETE
-- [x] **Project Memory**: Initialize `task_plan.md`, `findings.md`, and `progress.md`
-- [x] **Law Documents**: Initialize `architecture/schemas.md`, `architecture/decisions.md`, and `architecture/maintenance.md`
-- [x] **Constitution**: Copy `AGENTS.template.md` to `AGENTS.md` (no YAML frontmatter)
-- [x] **Hygiene**: Run `git init`, create `.gitignore` (excluding `.env*`, `.tmp/`, `node_modules/`, `.worktrees/`, `.taste-skill/`), and create `.env.example` (keys only, zero secrets)
-- [x] **Tooling Verification**: Inventory installed vs. missing S.C.O.P.E. skills and MCP tools in `findings.md`
-- [x] **Hard Halt**: Confirm zero application code exists in `src/` or `tools/` prior to Gate 1 approval
+> **Prior Cycle Archive:** Cycle 1 (Phases 0–5, complete) is archived in [`architecture/archive/cycle-01.md`](architecture/archive/cycle-01.md).
+> **Active Track:** **Track A — Delta S.C.O.P.E.** (`v1.1`: Foundation + Branch by Question + Trail/Focus + Easy Setup + `last30days` Differentiators + **Full Visual Redesign**).
+> **Locked Tier & Stack:** T0 Local-First (`IndexedDB` + `localStorage` fallback), Next.js 16, React 19, TypeScript, Tailwind CSS v4, `@xyflow/react`, `elkjs`, Zustand, Zod v4. Zero new npm dependencies, external services, MCPs, or secrets.
 
 ---
 
-## Phase 1: S — Specification (Vision, Schemas, UI Direction & Gate 1) — COMPLETE
-Skills Loaded: `scope`, `design-taste-frontend` (`start.mjs` & `deal.mjs` executed), `impeccable` (`init.md`, `new-work.md`, `operate.md`, `craft-floor.md`, `document.md`), `tokens-bd-api`
-
-- [x] Resolve missing UI/core skill installation (`impeccable`, `verification-before-completion`, `systematic-debugging`, `web-design-guidelines`, `vercel-react-best-practices`)
-- [x] Complete structured discovery (Full 10-feature Flagship Suite, Tier T0 Local-First Workspace, Hybrid `.env` + In-App BYOK AI Gateway)
-- [x] Finalize 12-Layer Decision Table & Security Threat Sketch in `findings.md`
-- [x] Define full TypeScript/Zod domain schemas, AI BYOK header contract, REST API contracts, error envelope, and permissions matrix in `architecture/schemas.md`
-- [x] Author `PRODUCT.md` (`impeccable` schema v1), `DESIGN.md` (with dealt `swap-pastels` / `blue-black-cornflower` tokens + `Schibsted Grotesk` / `JetBrains Mono`), and `.impeccable/design.json`
-- [x] Update `AGENTS.md` Project Facts and confirm zero files exist in `src/` or `tools/`
-- [x] **Gate 1 Approval (Hard Stop)**: User approved Macro Blueprint, `PRODUCT.md`, `DESIGN.md`, `architecture/schemas.md`, and 12-Layer Decision Table
+## Delta Subphase 1A: Functional, Stack & Schema Specification — COMPLETE
+- [x] Archive Cycle 1 into `architecture/archive/cycle-01.md` and compact `progress.md`
+- [x] Lock Cycle 2 (`v1.1`) 5-pillar functional spec, measurable criteria, security threat delta, and structured Backlog (`BL-01`–`BL-13`) in `findings.md`
+- [x] Define additive `schemaVersion: 1` contracts in `architecture/schemas.md`
+- [x] Run `last30days` market-signal research (`7c60905d8852439ca3dfce7ce027ca40`) + Step 2.5 WebSearch supplements
+- [x] Log `ADR-004` & `ADR-005` in `architecture/decisions.md`
+- [x] **Phase 1A Checkpoint:** Advanced by user to Subphase 1B
 
 ---
 
-## Phase 2: C — Connections (Connectivity & Credentials) — COMPLETE
-Skills & References Loaded: `scope/references/config-templates.md`, `tokens-bd-api`
+## Delta Subphase 1B: Full Visual Redesign Specification (`impeccable`) — COMPLETE
+Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff`, `buildPath: code-led`)
 
-- [x] Configure `.agents/hooks.json`, `.agents/mcp_config.json` (keyless), and `.agents/rules/ui-components.md` (valid `trigger: glob` frontmatter)
-- [x] Verify `.gitignore` & `.env.example` secret hygiene
-- [x] Initialize `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `vitest.config.ts`, and install locked stack dependencies
-- [x] Build and run `tools/verify-connections.mjs` to verify `ELK.js` layout engine, `pdf-parse`, `KaTeX`, `Zod` schemas, secret redaction, and multi-provider AI gateway / BYOK resolution
-- [x] Verify `npx tsc --noEmit` passes with zero errors
-- [x] Record handshake proof in `progress.md` and stop at **Phase 2 Checkpoint**
+- [x] Read `impeccable` `SKILL.md`, `new-work.md`, `new-work-world.md`, `operate.md`, `mode-operate.md`, `mode-persuade.md`, and `visualize.md`
+- [x] Execute `concept-seed --scope direction --mode operate` (`seed:0538bc1fb7b6aeff`)
+- [x] Serve live 5-card visual picker (`serve-question`) with self-contained first-viewport HTML sketches
+- [x] User selected **Civic Transit Wayfinding** (`kind: "assigned"`) with explicit curved-Bezier connector override; telemetry recorded (`choice recorded`)
+- [x] Update `.impeccable/mocks/decision/assigned.html` with smooth cubic Bezier curves
+- [x] Persist 6-block `## Direction contract` in `impeccable` surface brief (`src/app/page.tsx`)
+- [x] Replace `DESIGN.md` with Cycle 2 **Civic Transit Wayfinding** seed tokens (`Archivo` + `JetBrains Mono`, curved Bezier route rule, Light + Night Transit dark palettes)
+- [x] Update `PRODUCT.md`, `.agents/rules/ui-components.md`, `AGENTS.md`, and log `ADR-006`
 
----
-
-## Phase 3: O — Organization (The 3-Layer Build) — COMPLETE
-Skills & References Loaded: `scope/references/stack-matrix.md`, `scope/references/caching-and-scaling.md`, `vercel-react-best-practices`, `systematic-debugging`, `verification-before-completion`, `design-taste-frontend`, `impeccable`
-
-- [x] **Slice 1**: Core Domain Zod Contracts, Structured Logger, Rate Limiter & Multi-Provider AI Gateway (`5` files in `src/`, SOP `architecture/security-and-ai.md`, tests)
-- [x] **Slice 2**: Multi-Source Ingestion Engine, Flagship Demo Dataset & Health/Weave APIs (`5` files in `src/`, SOP `architecture/ingestion-and-synthesis.md`, tests)
-- [x] **Slice 3**: Cognitive Graph APIs — Expand, Node Lenses, Blind Spots, Study Grader & Grounded Chat (`5` files in `src/`, SOP `architecture/cognitive-apis.md`, tests)
-- [x] **Slice 4**: Local-First Storage (`IndexedDB`), 4-Mode Spatial Engine (`ELK.js`), Bi-Directional Markdown/Mermaid Sync & Multi-Format Exporters (`5` files in `src/`, SOP `architecture/spatial-and-storage.md`, tests)
-- [x] **Slice 5**: Design System Tokens (`globals.css`), Root Layout, BYOK Settings Modal, Multi-Source Tray & Studio Launchpad (`5` files in `src/`, SOP `architecture/ui-architecture.md`)
-- [x] **Slice 6**: Spatial Canvas Studio, 4-Quadrant Node Card, KaTeX/Code/Mermaid Renderer, Semantic Cross-Edge & Studio Header (`5` files in `src/`)
-- [x] **Slice 7**: Left Source/Outline/Sync Drawer, Right Cognitive/Feynman Dock, Walkthrough HUD, Main Page (`4` files in `src/`) & Integration Tests
-- [x] **Live Browser Verification (`/browser`) & Phase 3 Checkpoint (Hard Stop)**
+### Screen-by-Screen UI Redesign Blueprint (`Civic Transit Wayfinding`)
+- **Studio Launchpad (`src/components/StudioLaunchpad.tsx`):** Jet-black enamel top bar, warm matte-stone hero framing the Multi-Source Synthesis Tray, bold `Archivo` display title, one-click Demo Workspace launcher, and crisp 2px-bordered Local Workspaces list.
+- **Top Studio Header (`src/components/studio/StudioHeader.tsx`):** 52px jet-black enamel bar with editable title, 4-mode Layout segmented picker, **Strict Source-Only ON/OFF** emerald pill, `Ctrl+K` Spotlight trigger, Undo/Redo buttons, **Tidy Layout**, Export/Share menu, BYOK status dot, and Light/Night Transit theme toggle.
+- **Left Drawer (`src/components/studio/LeftSourceAndSyncDrawer.tsx`):** Warm `#ECEAE3` pane with blue-underlined tabs (`Sources`, `Outline`, `Sync`), crisp 2px-bordered PDF/YouTube citation cards, and permanent-ID Markdown/Mermaid sync editor.
+- **Center Spatial Canvas (`src/components/canvas/SpatialCanvas.tsx`, `MindMapNodeCard.tsx`, `SemanticCrossEdge.tsx`):** Full-bleed stone grid, **curved cubic Bezier route connectors** (`getBezierPath`), 3-tier Zoom LOD cards (`Macro` / `Standard` / `Detail`), dashed-amber **Staged AI Proposal** cards (`Accept Branch` / `Discard`), Branch-by-Question popover (`?` pill on curved dashed edge), `Ctrl+K` Spotlight strip dimming non-matching nodes, and floating jet-black bottom **Exploration Trail** bar (`Focus Path`, `Explore Later (N)`, `Replay Trail`).
+- **Right Cognitive Dock (`src/components/studio/RightCognitiveDock.tsx`):** `#F9F8F4` pane with `Inspector`, `Ask / Feynman`, and `Blind Spots` tabs, 2×2 cognitive lens grid, evidence/mastery/pin-mode readout, and panel-safe in-flight job status.
+- **BYOK Settings Modal (`src/components/ByokSettingsModal.tsx`):** Provider selector with official API-key links, **Test Connection** button returning plain-English diagnostics, explicit browser-local privacy note, and Ollama-localhost-only note.
 
 ---
 
-## Phase 4: P — Polish (Refinement, UI, Accessibility & Performance) — COMPLETE
-Skills Loaded: `impeccable` (`polish.md`, `audit.md`, `craft-floor.md`), `design-taste-frontend`, `web-design-guidelines`, `vercel-react-best-practices`
-
-- [x] Configure ESLint v9 flat config (`eslint.config.mjs`) and verify `npm run lint` passes with 0 errors
-- [x] Apply `impeccable` craft-floor & audit fixes in `src/app/globals.css` (intentional `prefers-reduced-motion` preserving state feedback, `tabular-nums` on monospace metrics)
-- [x] Add Fatal Error boundary (`src/app/error.tsx`) completing all 5 UI states (Loading, Empty, Success, Partial Error, Fatal Error) with offline JSON backup recovery
-- [x] Apply `vercel-react-best-practices` (`bundle-dynamic-imports`) in `src/app/page.tsx` via `next/dynamic` for `SpatialCanvas` with drafting skeleton
-- [x] Polish responsive mobile drawers (`< 1024px` auto-collapse & single-drawer exclusivity) in `src/store/workspace-store.ts`, WCAG SC 2.5.8 target spacing in `src/components/canvas/MindMapNodeCard.tsx`, and mobile/desktop Studio HUD & toast non-overlap (`SpatialCanvas.tsx`, `WalkthroughAndStudyBar.tsx`, `src/app/page.tsx`)
-- [x] Verify client bundle secret scan, `typecheck`, `lint`, `test`, `build`, and live `/browser` check across desktop & mobile
-- [x] Record 5-Dimension Impeccable Audit Health Score in `progress.md` and stop at **Phase 4 Checkpoint**
+## Gate 1 Approval (Macro Blueprint) — APPROVED
+- [x] **Subphase 1A locked:** 5-pillar `v1.1` scope, measurable criteria, zero open clarifications, threat delta, Backlog `BL-01`–`BL-13`, additive `schemaVersion: 1` contracts, skipped Phase 2.
+- [x] **Subphase 1B locked:** Single Primary Visual-World Owner (`impeccable`), **Civic Transit Wayfinding** selected from live visual picker with curved Bezier connector override, `## Direction contract` saved, replacement seed `DESIGN.md` & `PRODUCT.md` updated.
+- [x] **User Gate 1 Approval:** Approved by user via Cycle 2 Phase 3 Plan Expansion & Consistency Audit.
 
 ---
 
-## Phase 5: E — Execution (Deployment, CI/CD & Production Gate) — COMPLETE
-Skills Loaded: `scope` (Phase 5, `references/caching-and-scaling.md`, `references/skills-and-safety.md`), `verification-before-completion`, `impeccable` (`reference/operate.md`)
+## Phase 2: Connections — SKIPPED
+*Zero new external services, webhooks, MCP servers, or secrets introduced in Cycle 2 (`v1.1`).*
 
-- [x] Create GitHub Actions CI pipeline (`.github/workflows/ci.yml`) running `verify:connections`, `typecheck`, `lint`, `test`, `build`, `verify:gate2`, and `npm audit --omit=dev`
-- [x] Create automated Gate 2 verification script (`tools/verify-gate2.mjs`) and register `npm run verify:gate2` in `package.json`
-- [x] Finalize operational runbook (`architecture/maintenance.md`) covering environment variables, health probes (`/api/healthz/live`, `/api/healthz/ready`), rollback procedures, secret rotation guides, and 12-layer revisit triggers
-- [x] Remediate production dependency advisories (`zod@^4.6.7`, `katex@^0.19.1`), run full Gate 2 verification suite (`verify:connections`, `typecheck`, `lint`, `test`, `build`, `verify:gate2`, `npm audit --omit=dev`), and run live `/browser` production smoke test (`/`, `/api/healthz/live`, `/api/healthz/ready`)
-- [x] Record the 13-point Gate 2 checklist with fresh terminal & browser proof in `progress.md` and commit cleanly
+---
+
+## Phase 3: Organization (3-Layer Vertical Slices) — PLAN EXPANDED (READY FOR SLICE C2-1)
+
+### Cross-Slice Seam Contracts & Dependency Order
+- **Single Canonical Schema Source:** `src/lib/schemas.ts` (Zod v4 — use `z.partialRecord(LayoutModeSchema, z.record(z.string(), NodePositionSchema))` for `LayoutNodePositionsSchema`, NOT `z.record(enumSchema, ...)` which requires all enum keys in Zod v4).
+- **Dependency DAG:** `C2-1 (Schemas + Sync)` → `{ C2-2 (Layout Stability), C2-3 (API Routes) }` → `C2-4 (Store State Machine)`; `C2-5 (Civic Transit Tokens/Fonts)` + `C2-4` → `{ C2-6 (Canvas), C2-7 (Header/Trail/Spotlight), C2-8 (Drawers), C2-9 (Launchpad/BYOK) }`.
+- **Merge vs. Deploy Posture:** Every Cycle 2 schema extension is strictly additive under `schemaVersion: 1`. Every slice keeps `npm run check` (`lint && typecheck && test && build`) green independently with zero feature flags or breaking IndexedDB migrations.
+- **Batch Cadence (`1–2` slices per batch):** Batch 1 (`C2-1`, `C2-2`), Batch 2 (`C2-3`), Batch 3 (`C2-4` — heavy/stateful), Batch 4 (`C2-5`), Batch 5 (`C2-6` — heavy/UI), Batch 6 (`C2-7`), Batch 7 (`C2-8`), Batch 8 (`C2-9`), then append-only **Convergence Audit** before Phase 3 Checkpoint.
+- **Per-Slice Workflow Mandate (applies to every slice):** Update SOP before code → TDD (`write failing test → verify fail → implement minimal code → verify pass`) → `npm run check` → Guard the Bar + fresh read-only adversarial review (`references/review-and-quality.md`) → check off `[x]` in `task_plan.md` + append concise proof in `progress.md` + stage named slice files only + Conventional Commit before starting the next slice. For UI slices (`C2-5`–`C2-9`), read `C:\Users\Zeedan\.gemini\config\skills\impeccable\reference\craft-floor.md` immediately before editing UI files.
+
+### Vertical Feature Slices (`C2-1`–`C2-9`, each `<= 5` code files)
+
+- [x] **Slice C2-1 — Additive `schemaVersion: 1` Contracts & Permanent-ID Sync** (`3` code files)
+  - *SOPs first:* `architecture/schemas.md` (Locked), `architecture/spatial-and-storage.md` (§3).
+  - *Code files:* `src/lib/schemas.ts`, `src/lib/sync/markdown-mermaid.ts`, `src/store/workspace-store.ts` (`syncFromMermaid` caller destructuring `{ rootNode, crossLinks }`).
+  - *Consumes:* v1.0 `MindMapWorkspace` contract.
+  - *Produces:* `ProposalStatusSchema`, `GroundingModeSchema`, `NodePositionSchema`, `LayoutNodePositionsSchema` (`z.partialRecord`), `WorkspaceHistoryEntry`, additive optional fields on `MindMapNode`/`CrossLink`/`MindMapWorkspace`, `ApiErrorCodeSchema` (`AI_AUTH_FAILED`, `AI_MODEL_NOT_FOUND`, `AI_LOCAL_UNREACHABLE`), `ExpandNodeRequestSchema` (`question`, `strictSourceOnly`), `ChatRequestSchema` (`strictSourceOnly`), `AITestRequestSchema`/`AITestResponseData`; Markdown `<!-- id:<nodeId> -->` export + ID-first parser; Mermaid ID-first parser returning `{ rootNode, crossLinks }` preserving dashed cross-links & metadata.
+  - *Tests:* `tests/c2-slice1-schemas-sync.test.ts` (v1.0 backward compat, Cycle 2 bounds rejections, Markdown rename-with-ID preservation, Mermaid rename-with-ID + dashed cross-link preservation) + update `mermaidToRootNode` assertion in `tests/slice4-spatial-sync-export.test.ts`.
+  - *Done check:* `npm run check` green + adversarial read-only review clean.
+
+- [ ] **Slice C2-2 — Layout Stability (Pinned Positions & Local AABB Placement)** (`2` code files)
+  - *SOPs first:* `architecture/spatial-and-storage.md` (§2).
+  - *Code files:* `src/lib/layout/local-placement.ts` (new), `src/lib/layout/spatial-engine.ts`.
+  - *Consumes:* `NodePosition`, `LayoutNodePositions`, `MindMapNode.{branchQuestion, proposalStatus, proposalBatchId}`, `CrossLink.{proposalStatus, proposalBatchId}` (C2-1).
+  - *Produces:* Deterministic direction-aware local placement with AABB collision nudging (`>= 24px` gap) preserving existing pinned coordinates; `computeSpatialLayout(..., { forceFullLayout })` returning `{ nodes, edges, resolvedPositions }` with `SpatialEdgeData` carrying `branchQuestion`, `proposalStatus`, `proposalBatchId`.
+  - *Tests:* `tests/c2-slice2-layout-stability.test.ts` (pinned coords unchanged on branch add; zero AABB overlap & `>= 24px` gap in all 4 modes; `forceFullLayout: true` runs full ELK; edge data carries `branchQuestion` & `proposalStatus`).
+  - *Done check:* `npm run check` green + adversarial review clean.
+
+- [ ] **Slice C2-3 — Backend AI Probe (`POST /api/ai/test`), Branch-by-Question & Strict Source-Only Guardrails** (`4` code files)
+  - *SOPs first:* `architecture/security-and-ai.md`, `architecture/cognitive-apis.md` (explicitly documenting intentional `strictSourceOnly` refusal as non-bug policy context per `references/ai-and-agents.md`).
+  - *Code files:* `src/lib/ai/gateway.ts`, `src/app/api/ai/test/route.ts` (new), `src/app/api/expand/route.ts`, `src/app/api/chat/route.ts`.
+  - *Consumes:* Updated Zod request/error contracts (C2-1), `rankRelevantSegments`, `isAllowedAiBaseUrl`, `checkRateLimit`, `logger`.
+  - *Produces:* `timeoutMs` support + `classifyAiProviderError` + `resolveConfigSource` in `gateway.ts`; `POST /api/ai/test` (`15 req/min`, `10s` timeout, `maxTokens: 16`, `[REDACTED]` logs, zero key echo, plain-English error codes); `POST /api/expand` with `question` (`<= 240`, untrusted-data prompt framing, `branchQuestion <= 160` on children) and `strictSourceOnly` refusal (`insufficientSource: true`); `POST /api/chat` with `strictSourceOnly` refusal (`insufficientSource: true`, *"Not answered in your sources"*).
+  - *Tests:* `tests/c2-slice3-ai-test-and-guardrails.test.ts` (rate limit 16th call -> 429, SSRF block, error-code classification, no key echo, Branch-by-Question `branchQuestion` propagation & `> 240` rejection, `strictSourceOnly` refusal vs grounded answer on both `/api/expand` and `/api/chat`).
+  - *Done check:* `npm run check` green + adversarial review (+ blind pass on `/api/ai/test` security boundary).
+
+- [ ] **Slice C2-4 — Store State Machine (Undo/Redo, Staged Proposals, Trail/Focus, Pins, Spotlight & Panel-Safe Jobs)** (`2` code files)
+  - *SOPs first:* `architecture/spatial-and-storage.md`.
+  - *Code files:* `src/store/workspace-helpers.ts` (new), `src/store/workspace-store.ts`.
+  - *Consumes:* Schemas (C2-1), Layout (C2-2), APIs (C2-3).
+  - *Produces:* 50-step Undo/Redo ring buffer (excluding immutable `sources[]`), `commitNodeDrag`/`cacheLayoutPositions`/`tidyLayout`/`layoutNonce`, Staged Proposal tagging + undoable `acceptProposalBatch`/`acceptProposalNode`/`discardProposalBatch`/`discardProposalNode`, `groundingMode` default & toggle, `trail` (`<= 40` deduped) + `toggleExploreLater` + `toggleFocusPath` (with `preFocusCollapsedIds` snapshot restore preventing Sequential Undo) + `replayTrail`, Spotlight filter state + `computeSpotlightMatches`, `addManualChildNode`/`addManualSiblingNode`, and `pendingJobs` panel-safe async tracker.
+  - *Tests:* `tests/c2-slice4-store-and-helpers.test.ts` (50-step cap & zero `sources` cloning, Focus Path Sequential-Undo snapshot restore, Trail dedup & cap & walkthrough synthesis, Proposal batch accept/discard + undo, Spotlight facet/query matching, manual child/sibling authoring).
+  - *Done check:* `npm run check` green + adversarial review (+ Sequential-Undo click-path trace).
+
+- [ ] **Slice C2-5 — Civic Transit Wayfinding Design System Foundation** (`4` code files)
+  - *SOPs first:* `architecture/ui-architecture.md` (update to Cycle 2 Civic Transit Wayfinding + `seed:0538bc1fb7b6aeff`). Read `impeccable/reference/craft-floor.md` first.
+  - *Code files:* `src/app/layout.tsx` (`Archivo` 500/600/700/800 + `JetBrains_Mono`), `src/app/globals.css` (Light + Night Transit `.dark` tokens, 2px borders, stone grid, Zero-Violet, `:focus-visible`, `prefers-reduced-motion`), `src/app/error.tsx`, `src/lib/demo-workspace.ts` (`groundingMode: 'strict_source'`, `trail: ['root', 'n_qkv']`, keeping all 8 demo nodes intact).
+  - *Consumes:* `DESIGN.md`, `GroundingMode` (C2-1).
+  - *Produces:* Authoritative `--mw-*` Civic Transit CSS tokens and fonts for all UI slices.
+  - *Tests:* `tests/c2-slice5-tokens-demo.test.ts` (demo & deterministic workspace defaults pass `MindMapWorkspaceSchema`).
+  - *Done check:* `npm run check` green + adversarial review clean.
+
+- [ ] **Slice C2-6 — Spatial Canvas (Curved Bezier Routes, 3-Tier Zoom LOD, Staged Proposal Cards, Branch-by-Question Popover & Keyboard Flow)** (`4` code files)
+  - *Code files:* `src/components/canvas/BranchQuestionPopover.tsx` (new), `src/components/canvas/SemanticCrossEdge.tsx`, `src/components/canvas/MindMapNodeCard.tsx`, `src/components/canvas/SpatialCanvas.tsx`.
+  - *Consumes:* Layout stability (C2-2), Store actions & Spotlight matcher (C2-4), Civic Transit tokens (C2-5).
+  - *Produces:* Exclusive cubic Bezier (`getBezierPath`) routes (solid accepted, dashed amber proposed, `?` question pill), derived-state `useStore` Zoom LOD (`<0.55` Macro / `0.55..1.05` Standard / `>=1.05` Detail), `#FFFBF0` + `2px dashed #C87A00` Staged Proposal cards with inline Accept/Discard, 4-preset + custom (`<= 240`) Branch-by-Question popover, drag-to-pin (`onNodeDragStop`), Spotlight dimming, and editable-guarded keyboard flow (`Tab`, `Enter`, arrows, `Escape`).
+  - *Tests:* `tests/c2-slice6-canvas-shortcuts.test.ts` (LOD tier boundaries, `isEditableTarget` guard, edge styling helpers).
+  - *Done check:* `npm run check` green + `/browser` desktop/mobile check + adversarial review clean.
+
+- [ ] **Slice C2-7 — Jet-Black Studio Header, Floating Exploration Trail Bar, `Ctrl+K` Spotlight Bar & Studio Shell** (`4` code files)
+  - *Code files:* `src/components/studio/CanvasSpotlightBar.tsx` (new), `src/components/studio/StudioHeader.tsx`, `src/components/studio/WalkthroughAndStudyBar.tsx`, `src/app/page.tsx`.
+  - *Consumes:* Store history, trail, focus, groundingMode, spotlight, tidyLayout, pendingJobs (C2-4); Civic Transit tokens (C2-5); SpatialCanvas (C2-6).
+  - *Produces:* 52px jet-black enamel `StudioHeader` (Source-Only emerald pill, `Ctrl+K` trigger, Undo/Redo, Tidy Layout, BYOK dot, theme toggle), `CanvasSpotlightBar` (query + 1-click facets), floating jet-black bottom Exploration Trail bar (`Focus Path`, `Explore Later (N)` jump list, `Replay Trail` disabled with tooltip when `trail.length < 2`), and global guarded keyboard shortcuts (`Ctrl/Cmd+K`, `/`, `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` / `Ctrl+Y`).
+  - *Tests:* `tests/c2-slice7-trail-spotlight-ui.test.ts` (Replay Trail boundary `< 2` vs `>= 2`, Spotlight facet builder).
+  - *Done check:* `npm run check` green + `/browser` check + adversarial review clean.
+
+- [ ] **Slice C2-8 — Left Sources/Outline/Sync Drawer & Right Cognitive Dock Redesign + Panel-Safe Job Status** (`3` code files)
+  - *Code files:* `src/components/studio/LeftSourceAndSyncDrawer.tsx`, `src/components/studio/RightCognitiveDock.tsx`, `src/components/canvas/RichBlockRenderer.tsx`.
+  - *Consumes:* Store actions (`toggleExploreLater`, `acceptProposal*`, `discardProposal*`, `pendingJobs`, `groundingMode`, `nodePositions`) from C2-4; Civic Transit tokens (C2-5).
+  - *Produces:* Warm `#ECEAE3` Left Drawer with Signal Blue tab underlines, 2px citation cards, Outline proposed/Explore-Later badges, Permanent-ID Sync editor; `#F9F8F4` Right Dock with 2×2 lens grid, pin/mastery/proposal inspector controls, Strict Source-Only refusal callout in Chat, Blind Spots staged-proposal weaving, panel-safe `pendingJobs` status readout, and Civic Transit `RichBlockRenderer`.
+  - *Done check:* `npm run check` green + `/browser` check + adversarial review clean.
+
+- [ ] **Slice C2-9 — Studio Launchpad Redesign & BYOK Settings Modal (`Test Connection` + Diagnostics)** (`3` code files)
+  - *Code files:* `src/components/ByokSettingsModal.tsx`, `src/components/MultiSourceTray.tsx`, `src/components/StudioLaunchpad.tsx`.
+  - *Consumes:* `POST /api/ai/test` (C2-3), store `loadDemoWorkspace` / `updateByokConfig` / `encodeByokHeader` (C2-4), Civic Transit tokens (C2-5).
+  - *Produces:* Civic Transit Launchpad (jet-black enamel bar, warm matte-stone hero, `Archivo` 800 display heading, curved-Bezier mini-map preview, 2px-bordered Local Workspaces); BYOK modal with official provider API-key links (`rel="noopener noreferrer"`), inline **Test Connection** button + plain-English diagnostics for all error codes, explicit browser-local privacy note, explicit Ollama localhost-only note, and 1-click Demo Workspace button.
+  - *Tests:* `tests/c2-slice9-e2e-lifecycle.test.ts` (end-to-end Cycle 2 seam integration: v1.0/v1.1 schema → Branch-by-Question → Strict Source-Only refusal → `/api/ai/test` matrix → pinned AABB layout → Permanent-ID Markdown/Mermaid round-trip → Focus Path restore → Undo/Redo).
+  - *Done check:* `npm run check` green + `npm run verify:gate2` + `/browser` full Launchpad + Studio smoke check + adversarial review clean.
+
+### Phase 3 Exit Gates
+- [ ] **Pre-Checkpoint Convergence Audit (Append-Only):** Compare live codebase against `AGENTS.md`, `findings.md`, `architecture/schemas.md`, `PRODUCT.md`, `DESIGN.md`, and `task_plan.md` (append `### Phase 3 Convergence Slices` if any `CRITICAL`/`HIGH` gaps remain).
+- [ ] **Phase 3 Checkpoint — User Sign-Off:** Record `Converged` in `progress.md` and stop before reading Phase 4 skills and planning Phase 4.
+
+---
+
+## Phase 4: Polish (Touched Views & Real Visual Finish Gate) — PENDING
+*Placeholder — run `impeccable` finish reviewer + `impeccable-documenter` (regenerating final token-bearing `DESIGN.md` + `.impeccable/design.json`), `web-design-guidelines`, and `vercel-react-best-practices` after Phase 3 Convergence Audit.*
+
+---
+
+## Phase 5: Execution (Gate 2 Verification & Release) — PENDING
+*Placeholder — run canonical `npm run check`, `verify:connections`, `verify:gate2`, live `/browser` smoke test, and Gate 2 update.*

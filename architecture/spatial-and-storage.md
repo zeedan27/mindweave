@@ -12,8 +12,10 @@
 - Emits both structural hierarchy edges and dashed semantic `CrossLink` edges.
 
 ## 3. Bi-Directional Markdown & Mermaid Sync (`src/lib/sync/markdown-mermaid.ts`)
-- `workspaceToMarkdown()` and `markdownToRootNode()` synchronize `#`/`##` headings and indented bullet hierarchies while preserving existing node IDs, `anchors`, `lenses`, and `mastery` state matched by normalized topic.
-- `workspaceToMermaid()` and `mermaidToRootNode()` synchronize `flowchart LR` definitions and `-->` edges while preserving cross-links and node metadata.
+- `workspaceToMarkdown()` appends trailing `<!-- id:<nodeId> -->` comments on headings (`#`, `##`) and bullets (`- **...**`), keeping outlines human-readable while preserving permanent node identities.
+- `markdownToRootNode()` strips trailing `<!-- id:<nodeId> -->` comments before parsing titles/bullets, resolves existing nodes by ID first (falling back to normalized topic only when no ID comment is present), deduplicates pasted duplicate IDs, allows branch summary paragraphs to update existing summaries, and preserves `anchors`, `lenses`, `mastery`, `masteryScore`, `masteryFeedback`, `detailedNotes`, `isCollapsed`, `isClozeMasked`, `branchQuestion`, `exploreLater`, `proposalStatus`, and `proposalBatchId`.
+- `workspaceToMermaid()` emits `flowchart LR` definitions with stable sanitized node IDs, solid `-->` hierarchy edges, and dashed `-. "label" .->` cross-links.
+- `mermaidToRootNode(mermaidText, existingRoot, existingCrossLinks?)` parses dashed cross-links (`-. "label" .->` and `-.->`) separately from hierarchy edges, resolves existing nodes by ID first (normalized topic fallback), preserves all node and cross-link metadata (`id`, `relation`, `rationale`, `isAiSuggested`, `proposalStatus`, `proposalBatchId`), and returns `{ rootNode, crossLinks }`.
 
 ## 4. Client-Side Multi-Format Exporters (`src/lib/export/exporters.ts`)
 - **SVG Vector:** Deterministic standalone SVG document with wrapped labels, citation tags, semantic colors, and cubic Bezier paths.

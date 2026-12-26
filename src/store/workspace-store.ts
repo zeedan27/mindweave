@@ -994,8 +994,17 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
     syncFromMermaid: (mermaid) => {
       const { workspace } = get();
       if (!workspace) return;
-      const nextRoot = mermaidToRootNode(mermaid, workspace.rootNode);
-      persistCurrent({ ...workspace, title: nextRoot.topic, rootNode: nextRoot });
+      const { rootNode: nextRoot, crossLinks: nextCrossLinks } = mermaidToRootNode(
+        mermaid,
+        workspace.rootNode,
+        workspace.crossLinks
+      );
+      persistCurrent({
+        ...workspace,
+        title: nextRoot.topic,
+        rootNode: nextRoot,
+        crossLinks: nextCrossLinks,
+      });
       set({ toastMessage: 'Canvas synced from Mermaid graph' });
     },
   };

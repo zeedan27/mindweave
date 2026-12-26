@@ -76,6 +76,12 @@ export const NodeMasteryStateSchema = z.enum([
 ]);
 export type NodeMasteryState = z.infer<typeof NodeMasteryStateSchema>;
 
+export const ProposalStatusSchema = z.enum(['accepted', 'proposed']);
+export type ProposalStatus = z.infer<typeof ProposalStatusSchema>;
+
+export const GroundingModeSchema = z.enum(['strict_source', 'open_explore']);
+export type GroundingMode = z.infer<typeof GroundingModeSchema>;
+
 export interface MindMapNode {
   id: string;
   parentId: string | null;
@@ -91,6 +97,10 @@ export interface MindMapNode {
   masteryFeedback?: string;
   isCollapsed?: boolean;
   isClozeMasked?: boolean;
+  branchQuestion?: string;
+  exploreLater?: boolean;
+  proposalStatus?: ProposalStatus;
+  proposalBatchId?: string;
 }
 
 export const MindMapNodeSchema: z.ZodType<MindMapNode> = z.lazy(() =>
@@ -109,11 +119,27 @@ export const MindMapNodeSchema: z.ZodType<MindMapNode> = z.lazy(() =>
     masteryFeedback: z.string().max(2500).optional(),
     isCollapsed: z.boolean().optional(),
     isClozeMasked: z.boolean().optional(),
+    branchQuestion: z.string().min(1).max(160).optional(),
+    exploreLater: z.boolean().optional(),
+    proposalStatus: ProposalStatusSchema.optional(),
+    proposalBatchId: z.string().min(1).max(64).optional(),
   })
 );
 
 export const LayoutModeSchema = z.enum(['balanced', 'logic_tree', 'radial', 'flowchart']);
 export type LayoutMode = z.infer<typeof LayoutModeSchema>;
+
+export const NodePositionSchema = z.object({
+  x: z.number().finite(),
+  y: z.number().finite(),
+});
+export type NodePosition = z.infer<typeof NodePositionSchema>;
+
+export const LayoutNodePositionsSchema = z.partialRecord(
+  LayoutModeSchema,
+  z.record(z.string().min(1), NodePositionSchema)
+);
+export type LayoutNodePositions = z.infer<typeof LayoutNodePositionsSchema>;
 
 export const CrossLinkRelationSchema = z.enum([
   'causes',
@@ -132,6 +158,8 @@ export const CrossLinkSchema = z.object({
   label: z.string().min(1).max(60),
   rationale: z.string().min(1).max(800),
   isAiSuggested: z.boolean().optional(),
+  proposalStatus: ProposalStatusSchema.optional(),
+  proposalBatchId: z.string().min(1).max(64).optional(),
 });
 export type CrossLink = z.infer<typeof CrossLinkSchema>;
 
@@ -187,10 +215,22 @@ export const MindMapWorkspaceSchema = z.object({
   blindSpots: z.array(BlindSpotInsightSchema),
   walkthrough: z.array(WalkthroughStepSchema),
   chatMessages: z.array(ChatMessageSchema),
+  nodePositions: LayoutNodePositionsSchema.optional(),
+  trail: z.array(z.string().min(1)).max(40).optional(),
+  groundingMode: GroundingModeSchema.optional(),
   createdAt: z.number().int().nonnegative(),
   updatedAt: z.number().int().nonnegative(),
 });
 export type MindMapWorkspace = z.infer<typeof MindMapWorkspaceSchema>;
+
+export interface WorkspaceHistoryEntry {
+  label: string;
+  timestamp: number;
+  rootNode: MindMapNode;
+  crossLinks: CrossLink[];
+  blindSpots: BlindSpotInsight[];
+  nodePositions?: LayoutNodePositions;
+}
 
 export const AIProviderIdSchema = z.enum([
   'openai',
@@ -250,6 +290,9 @@ export type RuntimeAIConfig = z.infer<typeof RuntimeAIConfigSchema>;
 export const ApiErrorCodeSchema = z.enum([
   'VALIDATION_ERROR',
   'AI_KEY_MISSING',
+  'AI_AUTH_FAILED',
+  'AI_MODEL_NOT_FOUND',
+  'AI_LOCAL_UNREACHABLE',
   'AI_UPSTREAM_ERROR',
   'AI_SCHEMA_INVALID',
   'SOURCE_EXTRACTION_FAILED',
@@ -259,6 +302,16 @@ export const ApiErrorCodeSchema = z.enum([
   'INTERNAL_ERROR',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
+
+export const AITestRequestSchema = z.object({});
+
+export const AITestResponseDataSchema = z.object({
+  provider: AIProviderIdSchema,
+  model: z.string().min(1).max(160),
+  latencyMs: z.number().nonnegative(),
+  source: z.enum(['byok', 'server_env']),
+});
+export type AITestResponseData = z.infer<typeof AITestResponseDataSchema>;
 
 export const WeaveSourceInputSchema = z.object({
   type: z.enum(['topic', 'youtube', 'text']),
@@ -281,6 +334,8 @@ export const ExpandNodeRequestSchema = z.object({
   siblingTopics: z.array(z.string().max(180)).max(30).default([]),
   ancestorTopics: z.array(z.string().max(180)).max(20).default([]),
   sourceSegments: z.array(SourceSegmentSchema).max(40).optional(),
+  question: z.string().trim().min(1).max(240).optional(),
+  strictSourceOnly: z.boolean().optional(),
 });
 
 export const NodeLensRequestSchema = z.object({
@@ -354,4 +409,5 @@ export const ChatRequestSchema = z.object({
     })
     .optional(),
   sourceSegments: z.array(SourceSegmentSchema).max(40).optional(),
+  strictSourceOnly: z.boolean().optional(),
 });
