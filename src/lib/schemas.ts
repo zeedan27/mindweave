@@ -248,13 +248,42 @@ export type AIProviderId = z.infer<typeof AIProviderIdSchema>;
 export function isAllowedAiBaseUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
+    if (parsed.username || parsed.password) {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    const bare = (
+      host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
+    ).replace(/\.+$/, '');
     if (parsed.protocol === 'https:') {
-      const host = parsed.hostname.toLowerCase();
       if (
-        host === '169.254.169.254' ||
-        host.startsWith('10.') ||
-        host.startsWith('192.168.') ||
-        /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+        bare === 'localhost' ||
+        bare.endsWith('.localhost') ||
+        bare === '0.0.0.0' ||
+        bare === 'metadata.google.internal' ||
+        bare.endsWith('.internal') ||
+        bare === '::1' ||
+        bare === '::'
+      ) {
+        return false;
+      }
+      if (
+        bare.includes(':') &&
+        (bare.startsWith('fc') ||
+          bare.startsWith('fd') ||
+          /^fe[89ab][0-9a-f]:/i.test(bare) ||
+          bare.startsWith('::ffff:'))
+      ) {
+        return false;
+      }
+      if (
+        bare.startsWith('0.') ||
+        bare.startsWith('127.') ||
+        bare.startsWith('169.254.') ||
+        bare.startsWith('10.') ||
+        bare.startsWith('192.168.') ||
+        /^172\.(1[6-9]|2\d|3[01])\./.test(bare) ||
+        /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(bare)
       ) {
         return false;
       }
@@ -262,7 +291,7 @@ export function isAllowedAiBaseUrl(rawUrl: string): boolean {
     }
     if (
       parsed.protocol === 'http:' &&
-      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+      (host === 'localhost' || host === '127.0.0.1' || host === '[::1]')
     ) {
       return true;
     }
@@ -279,7 +308,8 @@ export const RuntimeAIConfigSchema = z.object({
     .string()
     .url()
     .refine(isAllowedAiBaseUrl, {
-      message: 'Custom AI baseUrl must use https:// or http://localhost / http://127.0.0.1',
+      message:
+        'Custom AI baseUrl must use a public https:// endpoint or http://localhost / http://127.0.0.1 / http://[::1] without embedded credentials',
     })
     .optional(),
   model: z.string().max(160).optional(),
@@ -303,7 +333,7 @@ export const ApiErrorCodeSchema = z.enum([
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
 
-export const AITestRequestSchema = z.object({});
+export const AITestRequestSchema = z.object({}).strict();
 
 export const AITestResponseDataSchema = z.object({
   provider: AIProviderIdSchema,

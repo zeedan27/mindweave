@@ -13,6 +13,7 @@ import {
   MindMapWorkspaceSchema,
   NodePositionSchema,
   ProposalStatusSchema,
+  isAllowedAiBaseUrl,
 } from '@/lib/schemas';
 import {
   markdownToRootNode,
@@ -272,5 +273,53 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
     const safeEmpty = mermaidToRootNode('', ws.rootNode, ws.crossLinks);
     expect(safeEmpty.rootNode).toBe(ws.rootNode);
     expect(safeEmpty.crossLinks).toEqual(ws.crossLinks);
+  });
+
+  it('hardens isAllowedAiBaseUrl against loopback/IPv6/CGNAT/internal/credentials and enforces AITestRequestSchema.strict()', () => {
+    const blockedUrls = [
+      'https://127.0.0.1/v1',
+      'https://0.0.0.0/v1',
+      'https://0.1.2.3/v1',
+      'https://localhost/v1',
+      'https://localhost./v1',
+      'https://sub.localhost/v1',
+      'https://[::1]/v1',
+      'https://[::]/v1',
+      'https://100.64.0.1/v1',
+      'https://169.254.1.1/v1',
+      'https://169.254.169.254/latest',
+      'https://[fc00::1]/v1',
+      'https://[fd12::1]/v1',
+      'https://[fe80::1]/v1',
+      'https://[fe81::1]/v1',
+      'https://[febf::1]/v1',
+      'https://[::ffff:127.0.0.1]/v1',
+      'https://metadata.google.internal/v1',
+      'https://metadata.google.internal./v1',
+      'https://api.internal/v1',
+      'https://api.internal./v1',
+      'https://user:pass@api.openai.com/v1',
+      'http://user:pass@localhost:11434/v1',
+      'http://0.0.0.0:11434/v1',
+      'http://10.0.0.1:11434/v1',
+    ];
+    for (const url of blockedUrls) {
+      expect(isAllowedAiBaseUrl(url), `expected blocked: ${url}`).toBe(false);
+    }
+
+    const allowedUrls = [
+      'https://api.openai.com/v1',
+      'https://tokens.bd/v1',
+      'https://fcloud.example.com/v1',
+      'http://localhost:11434/v1',
+      'http://127.0.0.1:11434/v1',
+      'http://[::1]:11434/v1',
+    ];
+    for (const url of allowedUrls) {
+      expect(isAllowedAiBaseUrl(url), `expected allowed: ${url}`).toBe(true);
+    }
+
+    expect(AITestRequestSchema.safeParse({}).success).toBe(true);
+    expect(AITestRequestSchema.safeParse({ extra: 'nope' }).success).toBe(false);
   });
 });

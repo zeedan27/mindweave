@@ -32,13 +32,53 @@ function wrapText(text: string, maxChars: number, maxLines: number): string[] {
   return lines;
 }
 
+const CIVIC_SVG_COLORS = {
+  ground: '#F4F3EE',
+  enamel: '#141517',
+  enamelInk: '#F4F3EE',
+  enamelMuted: '#D0D3DB',
+  card: '#FFFFFF',
+  ink: '#141517',
+  secondaryInk: '#4B4F57',
+  signalBlue: '#0057B8',
+  transitEmerald: '#007A4D',
+  signalAmber: '#C87A00',
+  amberInk: '#8A5200',
+  proposalFill: '#FFFBF0',
+  signalCrimson: '#C81E1E',
+} as const;
+
+const SVG_RELATION_STROKE: Record<string, string> = {
+  contradicts: CIVIC_SVG_COLORS.signalCrimson,
+  supports: CIVIC_SVG_COLORS.transitEmerald,
+  causes: CIVIC_SVG_COLORS.signalBlue,
+  depends_on: CIVIC_SVG_COLORS.signalAmber,
+  bridges: CIVIC_SVG_COLORS.signalBlue,
+};
+
+const SVG_RELATION_TEXT: Record<string, string> = {
+  contradicts: CIVIC_SVG_COLORS.signalCrimson,
+  supports: CIVIC_SVG_COLORS.transitEmerald,
+  causes: CIVIC_SVG_COLORS.signalBlue,
+  depends_on: CIVIC_SVG_COLORS.amberInk,
+  bridges: CIVIC_SVG_COLORS.signalBlue,
+};
+
+const SVG_MAX_QUESTION_PILL = 42;
+
+function truncatePill(text: string, maxLength = SVG_MAX_QUESTION_PILL): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxLength) return trimmed;
+  return `${trimmed.slice(0, maxLength - 3).trimEnd()}...`;
+}
+
 export function exportToSvgString(
   workspace: MindMapWorkspace,
   flowNodes: SpatialFlowNode[],
   flowEdges: SpatialFlowEdge[]
 ): string {
   if (flowNodes.length === 0) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"></svg>';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="${CIVIC_SVG_COLORS.ground}" /></svg>`;
   }
 
   const padding = 72;
@@ -75,15 +115,45 @@ export function exportToSvgString(
       const ty = t.y + t.h / 2 + offsetY;
       const cx = (sx + tx) / 2;
       const isCross = edge.data?.kind === 'crosslink';
-      const stroke = isCross ? '#1d4ed8' : '#7490a3';
-      const dash = isCross ? ' stroke-dasharray="6 4"' : '';
+      const isProposed = edge.data?.proposalStatus === 'proposed';
+      const relation = edge.data?.relation || 'bridges';
+      const branchQuestion = edge.data?.branchQuestion?.trim() || '';
+      const crossLabel = edge.data?.label?.trim() || '';
 
-      const path = `<path d="M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ty}, ${tx} ${ty}" fill="none" stroke="${stroke}" stroke-width="${isCross ? 1.8 : 2}"${dash} opacity="0.82" />`;
-      if (isCross && edge.data?.label) {
-        const lx = (sx + tx) / 2;
-        const ly = (sy + ty) / 2 - 6;
-        return `${path}<text x="${lx}" y="${ly}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#1d4ed8">${escapeXml(edge.data.label)}</text>`;
+      const stroke = isProposed
+        ? CIVIC_SVG_COLORS.signalAmber
+        : isCross
+          ? SVG_RELATION_STROKE[relation] || CIVIC_SVG_COLORS.signalBlue
+          : CIVIC_SVG_COLORS.enamel;
+      const strokeWidth = isCross || isProposed || Boolean(branchQuestion) ? 2.2 : 2;
+      const dash = isCross || isProposed ? ' stroke-dasharray="6 4"' : '';
+      const opacity = isCross || isProposed ? '0.92' : '0.85';
+
+      const path = `<path d="M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ty}, ${tx} ${ty}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"${dash} opacity="${opacity}" />`;
+
+      const lx = (sx + tx) / 2;
+      const ly = (sy + ty) / 2;
+
+      if (branchQuestion) {
+        const label = `? · ${truncatePill(branchQuestion)}`;
+        const pillW = Math.max(56, Math.round(label.length * 6.8 + 16));
+        const pillH = 20;
+        const pillFill = isProposed ? CIVIC_SVG_COLORS.proposalFill : CIVIC_SVG_COLORS.enamel;
+        const pillStroke = isProposed ? CIVIC_SVG_COLORS.signalAmber : CIVIC_SVG_COLORS.enamel;
+        const pillTextFill = isProposed ? CIVIC_SVG_COLORS.amberInk : CIVIC_SVG_COLORS.enamelInk;
+        return `${path}<rect x="${lx - pillW / 2}" y="${ly - pillH / 2}" width="${pillW}" height="${pillH}" rx="4" fill="${pillFill}" stroke="${pillStroke}" stroke-width="1.5" /><text x="${lx}" y="${ly + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${pillTextFill}">${escapeXml(label)}</text>`;
       }
+
+      if (isCross && crossLabel) {
+        const pillW = Math.max(52, Math.round(crossLabel.length * 6.8 + 16));
+        const pillH = 20;
+        const pillFill = isProposed ? CIVIC_SVG_COLORS.proposalFill : CIVIC_SVG_COLORS.card;
+        const pillTextFill = isProposed
+          ? CIVIC_SVG_COLORS.amberInk
+          : SVG_RELATION_TEXT[relation] || CIVIC_SVG_COLORS.signalBlue;
+        return `${path}<rect x="${lx - pillW / 2}" y="${ly - pillH / 2}" width="${pillW}" height="${pillH}" rx="4" fill="${pillFill}" stroke="${stroke}" stroke-width="1.5" /><text x="${lx}" y="${ly + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="${pillTextFill}">${escapeXml(crossLabel)}</text>`;
+      }
+
       return path;
     })
     .join('\n');
@@ -94,10 +164,20 @@ export function exportToSvgString(
       const x = box.x + offsetX;
       const y = box.y + offsetY;
       const isRoot = fn.data.isRoot;
-      const fill = isRoot ? '#0f5257' : '#ffffff';
-      const stroke = isRoot ? '#0f5257' : '#aec3d2';
-      const titleFill = isRoot ? '#ffffff' : '#141414';
-      const bodyFill = isRoot ? '#d9ecef' : '#3f4756';
+      const isProposed = fn.data.node.proposalStatus === 'proposed';
+      const fill = isRoot
+        ? CIVIC_SVG_COLORS.enamel
+        : isProposed
+          ? CIVIC_SVG_COLORS.proposalFill
+          : CIVIC_SVG_COLORS.card;
+      const stroke = isRoot
+        ? CIVIC_SVG_COLORS.enamel
+        : isProposed
+          ? CIVIC_SVG_COLORS.signalAmber
+          : CIVIC_SVG_COLORS.enamel;
+      const strokeDash = isProposed ? ' stroke-dasharray="6 4"' : '';
+      const titleFill = isRoot ? CIVIC_SVG_COLORS.enamelInk : CIVIC_SVG_COLORS.ink;
+      const bodyFill = isRoot ? CIVIC_SVG_COLORS.enamelMuted : CIVIC_SVG_COLORS.secondaryInk;
 
       const titleLines = wrapText(fn.data.node.topic, 26, 2);
       const summaryLines = wrapText(fn.data.node.summary || '', 34, 3);
@@ -105,7 +185,7 @@ export function exportToSvgString(
       const titleSvg = titleLines
         .map(
           (line, idx) =>
-            `<text x="${x + 14}" y="${y + 24 + idx * 17}" font-family="Schibsted Grotesk, sans-serif" font-size="14" font-weight="600" fill="${titleFill}">${escapeXml(line)}</text>`
+            `<text x="${x + 14}" y="${y + 24 + idx * 17}" font-family="Archivo, system-ui, sans-serif" font-size="14" font-weight="700" fill="${titleFill}">${escapeXml(line)}</text>`
         )
         .join('');
 
@@ -113,23 +193,32 @@ export function exportToSvgString(
       const summarySvg = summaryLines
         .map(
           (line, idx) =>
-            `<text x="${x + 14}" y="${summaryStartY + idx * 15}" font-family="Schibsted Grotesk, sans-serif" font-size="11.5" fill="${bodyFill}">${escapeXml(line)}</text>`
+            `<text x="${x + 14}" y="${summaryStartY + idx * 15}" font-family="Archivo, system-ui, sans-serif" font-size="11.5" font-weight="500" fill="${bodyFill}">${escapeXml(line)}</text>`
         )
         .join('');
 
+      const proposedBadgeY = Math.min(
+        y + box.h - 10,
+        Math.max(y + box.h - 14, summaryStartY + summaryLines.length * 15 + 2)
+      );
+      const proposedBadge = isProposed
+        ? `<text x="${x + 14}" y="${proposedBadgeY}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${CIVIC_SVG_COLORS.amberInk}">PROPOSED</text>`
+        : '';
+
       return `<g>
-        <rect x="${x}" y="${y}" width="${box.w}" height="${box.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+        <rect x="${x}" y="${y}" width="${box.w}" height="${box.h}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="2"${strokeDash} />
         ${titleSvg}
         ${summarySvg}
+        ${proposedBadge}
       </g>`;
     })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="${width}" height="${height}" fill="#edf3f7" />
-  <text x="24" y="34" font-family="Schibsted Grotesk, sans-serif" font-size="18" font-weight="600" fill="#141414">${escapeXml(workspace.title)}</text>
-  <text x="24" y="54" font-family="JetBrains Mono, monospace" font-size="11" fill="#3f4756">MindWeave · ${workspace.sources.length} source(s) · ${workspace.layoutMode} layout</text>
+  <rect width="${width}" height="${height}" fill="${CIVIC_SVG_COLORS.ground}" />
+  <text x="24" y="34" font-family="Archivo, system-ui, sans-serif" font-size="18" font-weight="800" fill="${CIVIC_SVG_COLORS.ink}">${escapeXml(workspace.title)}</text>
+  <text x="24" y="54" font-family="JetBrains Mono, monospace" font-size="11" fill="${CIVIC_SVG_COLORS.secondaryInk}">MindWeave · ${workspace.sources.length} source(s) · ${workspace.layoutMode} layout</text>
   ${edgeSvgs}
   ${nodeSvgs}
 </svg>`;
@@ -261,7 +350,7 @@ export async function downloadRetinaPng(
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-    ctx.fillStyle = '#edf3f7';
+    ctx.fillStyle = CIVIC_SVG_COLORS.ground;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 

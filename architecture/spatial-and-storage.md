@@ -21,8 +21,8 @@
 - `mermaidToRootNode(mermaidText, existingRoot, existingCrossLinks?)` parses dashed cross-links (`-. "label" .->` and `-.->`) separately from hierarchy edges, resolves existing nodes by ID first (normalized topic fallback), preserves all node and cross-link metadata (`id`, `relation`, `rationale`, `isAiSuggested`, `proposalStatus`, `proposalBatchId`), and returns `{ rootNode, crossLinks }`.
 
 ## 4. Client-Side Multi-Format Exporters (`src/lib/export/exporters.ts`)
-- **SVG Vector:** Deterministic standalone SVG document with wrapped labels, citation tags, semantic colors, and cubic Bezier paths.
-- **4x Retina PNG:** Rasterizes the exported SVG onto an offscreen HTML `<canvas>` scaled `4x`.
+- **SVG Vector:** Deterministic standalone SVG document styled with Civic Transit Wayfinding tokens (`#F4F3EE` stone background, `#141517` enamel root and `2px` borders, `Archivo` + `JetBrains Mono` typography, `rx="6"`, curved cubic Bezier paths with `stroke-linecap="round"`, dashed amber `#C87A00`/`#FFFBF0` Staged AI Proposals, semantic cross-link colors including `#C81E1E` contradictions, and `branchQuestion` pill labels).
+- **4x Retina PNG:** Rasterizes the exported SVG onto an offscreen HTML `<canvas>` scaled `4x` on `#F4F3EE` ground.
 - **Obsidian Canvas (`.canvas`):** JSON Canvas 1.0 schema (`nodes[]` + `edges[]`) with color mapping.
 - **Anki Flashcard Deck (`.csv`):** Escaped CSV rows pairing hierarchical topic paths with summaries, citations, and applied lenses.
 

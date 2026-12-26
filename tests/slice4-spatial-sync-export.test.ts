@@ -103,4 +103,74 @@ describe('Slice 4: Spatial Layout Engine, Sync, URL Hash & Exporters', () => {
     expect(decoded?.title).toBe(ws.title);
     expect(decoded?.sources.length).toBe(3);
   });
+
+  it('exports SVG styled with Civic Transit Wayfinding tokens and excludes Cycle 1 palette', async () => {
+    const base = createFlagshipDemoWorkspace();
+    const qkv = base.rootNode.children.find((c) => c.id === 'n_qkv')!;
+    const ws = {
+      ...base,
+      rootNode: {
+        ...base.rootNode,
+        children: base.rootNode.children.map((c) =>
+          c.id === 'n_qkv'
+            ? {
+                ...qkv,
+                children: [
+                  ...qkv.children,
+                  {
+                    id: 'n_prop_svg',
+                    parentId: 'n_qkv',
+                    topic: 'Proposed Follow-up',
+                    summary: 'Staged AI proposal card for SVG export.',
+                    level: 2,
+                    children: [],
+                    anchors: [],
+                    lenses: [],
+                    mastery: 'untested' as const,
+                    branchQuestion: 'Why divide by sqrt(d_k)?',
+                    proposalStatus: 'proposed' as const,
+                    proposalBatchId: 'batch_svg',
+                  },
+                ],
+              }
+            : c
+        ),
+      },
+      crossLinks: [
+        ...base.crossLinks,
+        {
+          id: 'xl_contra_svg',
+          sourceNodeId: 'n_mha',
+          targetNodeId: 'n_complexity',
+          relation: 'contradicts' as const,
+          label: 'clashes',
+          rationale: 'Tension between capacity and quadratic cost.',
+        },
+      ],
+    };
+
+    const { nodes, edges } = await computeSpatialLayout(ws, new Set(), 'balanced');
+    const svg = exportToSvgString(ws, nodes, edges);
+
+    // Civic Transit Wayfinding tokens present
+    expect(svg).toContain('#F4F3EE');
+    expect(svg).toContain('#141517');
+    expect(svg).toContain('Archivo');
+    expect(svg).toContain('rx="6"');
+    expect(svg).toContain('stroke-width="2"');
+    expect(svg).toContain('stroke-linecap="round"');
+    expect(svg).toContain('#C81E1E');
+    expect(svg).toContain('#FFFBF0');
+    expect(svg).toContain('#C87A00');
+    expect(svg).toContain('stroke-dasharray="6 4"');
+    expect(svg).toContain('PROPOSED');
+    expect(svg).toContain('Why divide by sqrt(d_k)?');
+
+    // Discarded Cycle 1 tokens absent
+    expect(svg).not.toContain('#0f5257');
+    expect(svg).not.toContain('#edf3f7');
+    expect(svg).not.toContain('#aec3d2');
+    expect(svg).not.toContain('#7490a3');
+    expect(svg).not.toContain('Schibsted Grotesk');
+  });
 });

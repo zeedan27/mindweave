@@ -2,13 +2,13 @@
 
 ## 1. Boundary Validation & Contracts
 - All API route inputs (`POST /api/weave`, `/api/expand`, `/api/lens`, `/api/blindspots`, `/api/study/evaluate`, `/api/chat`, `/api/ai/test`) must validate payloads via Zod schemas in `src/lib/schemas.ts`.
-- `POST /api/ai/test` validates against `AITestRequestSchema` and accepts either an empty request body or `{}`.
+- `POST /api/ai/test` validates against `AITestRequestSchema` (`.strict()`, rejecting unknown keys) and accepts either an empty request body or `{}`.
 - Invalid requests fail fast with HTTP `400`, `VALIDATION_ERROR`, machine-readable `details`, and `x-request-id`.
 
 ## 2. Secret Hygiene & SSRF Prevention
 - Client BYOK configuration is supplied via `x-mindweave-ai-config` (Base64-encoded UTF-8 JSON) and validated strictly against `RuntimeAIConfigSchema`.
 - `resolveRuntimeAIConfigWithSource()` rejects malformed, credential-bearing (`username`/`password`), or SSRF-violating `x-mindweave-ai-config` headers with `invalidByokHeader: true` so `POST /api/ai/test` returns HTTP `400 VALIDATION_ERROR` instead of silently falling back to `server_env`.
-- `isAllowedAiBaseUrl()` allows only `https://` remote URLs or explicit local loopback `http://localhost` / `http://127.0.0.1` (for local Ollama). Private link-local/metadata IPs (`169.254.*`, `10.*`, `192.168.*`, non-HTTPS remote HTTP) and URLs with embedded credentials are rejected.
+- `isAllowedAiBaseUrl()` rejects embedded credentials (`username`/`password`), blocks private/loopback/link-local/RFC1918/CGNAT/IPv6-ULA/IPv6-link-local/IPv6-mapped/`*.internal` hosts on `https://`, and permits `http://` only on explicit loopback (`localhost`, `127.0.0.1`, `[::1]`) without credentials.
 - `src/lib/logger.ts` recursively scrubs `apiKey`, `api_key`, `authorization`, `token`, and `x-mindweave-ai-config` to `[REDACTED]` before printing structured JSON logs.
 - `scrubSecretFromMessage()` strips any configured `apiKey` value and `Bearer ...` tokens from error text before structured logging, and `classifyAiProviderError()` never echoes raw upstream error bodies or API keys back to clients.
 - All API JSON responses emit `Cache-Control: private, no-store`.

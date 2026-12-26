@@ -348,7 +348,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
         >
           <Search className="w-3.5 h-3.5" />
           <kbd
-            className="hidden xl:inline font-mono text-[10px] font-semibold px-1 py-0.2 rounded-[3px] whitespace-nowrap"
+            className="hidden xl:inline font-mono text-[10px] font-semibold px-1 py-0.5 rounded-[3px] whitespace-nowrap"
             style={{
               backgroundColor:
                 spotlightOpen || isSpotlightActive
