@@ -108,7 +108,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice6-canvas-shortcuts.test.ts` (LOD tier boundaries, `isEditableTarget` guard, edge styling helpers).
   - *Done check:* `npm run check` green + `/browser` desktop/mobile check + adversarial review clean.
 
-- [ ] **Slice C2-7 — Jet-Black Studio Header, Floating Exploration Trail Bar, `Ctrl+K` Spotlight Bar & Studio Shell** (`4` code files)
+- [x] **Slice C2-7 — Jet-Black Studio Header, Floating Exploration Trail Bar, `Ctrl+K` Spotlight Bar & Studio Shell** (`5` code files)
   - *Code files:* `src/components/studio/CanvasSpotlightBar.tsx` (new), `src/components/studio/StudioHeader.tsx`, `src/components/studio/WalkthroughAndStudyBar.tsx`, `src/app/page.tsx`.
   - *Consumes:* Store history, trail, focus, groundingMode, spotlight, tidyLayout, pendingJobs (C2-4); Civic Transit tokens (C2-5); SpatialCanvas (C2-6).
   - *Produces:* 52px jet-black enamel `StudioHeader` (Source-Only emerald pill, `Ctrl+K` trigger, Undo/Redo, Tidy Layout, BYOK dot, theme toggle), `CanvasSpotlightBar` (query + 1-click facets), floating jet-black bottom Exploration Trail bar (`Focus Path`, `Explore Later (N)` jump list, `Replay Trail` disabled with tooltip when `trail.length < 2`), and global guarded keyboard shortcuts (`Ctrl/Cmd+K`, `/`, `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z` / `Ctrl+Y`).

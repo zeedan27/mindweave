@@ -4,17 +4,21 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
-  Compass,
   Download,
   Eye,
   GraduationCap,
   KeyRound,
+  LayoutGrid,
   Moon,
   PanelLeft,
   PanelRight,
   Radar,
+  Redo2,
+  Search,
   Share2,
+  ShieldCheck,
   Sun,
+  Undo2,
 } from 'lucide-react';
 import {
   downloadRetinaPng,
@@ -27,7 +31,11 @@ import type { SpatialFlowEdge, SpatialFlowNode } from '@/lib/layout/spatial-engi
 import type { LayoutMode } from '@/lib/schemas';
 import { encodeWorkspaceHash } from '@/lib/storage/workspace-db';
 import { workspaceToMarkdown } from '@/lib/sync/markdown-mermaid';
-import { StudyMode, useWorkspaceStore } from '@/store/workspace-store';
+import {
+  resolveDefaultGroundingMode,
+  useWorkspaceStore,
+} from '@/store/workspace-store';
+import { resolveByokStatus } from './studio-ui-helpers';
 
 interface StudioHeaderProps {
   flowNodes: SpatialFlowNode[];
@@ -41,26 +49,32 @@ const LAYOUT_MODES: Array<{ id: LayoutMode; label: string }> = [
   { id: 'flowchart', label: 'Flowchart' },
 ];
 
-const STUDY_MODES: Array<{ id: StudyMode; label: string; Icon: typeof Compass }> = [
-  { id: 'explore', label: 'Explore', Icon: Compass },
-  { id: 'cloze', label: 'Active Recall', Icon: Eye },
-  { id: 'walkthrough', label: 'Walkthrough', Icon: GraduationCap },
-];
-
 export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps) {
   const {
     workspace,
+    byokConfig,
+    serverAiReady,
     studyMode,
     leftDrawerOpen,
     rightDrawerOpen,
     isScanningBlindSpots,
+    historyPast,
+    historyFuture,
+    spotlightOpen,
+    spotlightQuery,
+    spotlightFacet,
     setView,
     updateWorkspaceTitle,
     setLayoutMode,
+    toggleGroundingMode,
     setStudyMode,
     setLeftDrawer,
     setRightDrawer,
     setByokModalOpen,
+    setSpotlightOpen,
+    undo,
+    redo,
+    tidyLayout,
     detectBlindSpots,
     showToast,
   } = useWorkspaceStore();
@@ -77,11 +91,25 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
         setExportOpen(false);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExportOpen(false);
+    };
     window.addEventListener('mousedown', onOutside);
-    return () => window.removeEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [exportOpen]);
 
   if (!workspace) return null;
+
+  const groundingMode = resolveDefaultGroundingMode(workspace);
+  const isStrictSource = groundingMode === 'strict_source';
+  const isSpotlightActive = spotlightQuery.trim().length > 0 || spotlightFacet !== 'all';
+  const byokStatus = resolveByokStatus(byokConfig, serverAiReady);
+  const lastUndoLabel = historyPast[historyPast.length - 1]?.label;
+  const lastRedoLabel = historyFuture[historyFuture.length - 1]?.label;
 
   const toggleTheme = () => {
     const nextDark = !document.documentElement.classList.contains('dark');
@@ -101,18 +129,28 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
     showToast('Copied compressed shareable snapshot URL to clipboard');
   };
 
+  const enamelBtnStyle = {
+    borderColor: 'var(--mw-header-border)',
+    backgroundColor: 'transparent',
+    color: 'var(--mw-header-ink)',
+  };
+
   return (
     <header
-      className="h-[52px] px-3 flex items-center justify-between gap-2 border-b flex-shrink-0 z-30"
-      style={{ backgroundColor: 'var(--mw-card)', borderColor: 'var(--mw-border)' }}
+      className="h-[52px] px-2 sm:px-2.5 flex items-center justify-between gap-1.5 border-b-2 flex-shrink-0 z-30 overflow-hidden"
+      style={{
+        backgroundColor: 'var(--mw-header)',
+        borderColor: 'var(--mw-header-border)',
+        color: 'var(--mw-header-ink)',
+      }}
     >
-      {/* Left: Back, Editable Title, Source Count, Left Drawer Toggle */}
-      <div className="flex items-center gap-2 min-w-0">
+      {/* Left: Back, Left Drawer, Editable Title, Source Count */}
+      <div className="flex items-center gap-1.5 min-w-0 flex-1 max-w-[300px]">
         <button
           type="button"
           onClick={() => setView('launchpad')}
-          className="w-8 h-8 rounded-lg border flex items-center justify-center flex-shrink-0"
-          style={{ borderColor: 'var(--mw-border)', color: 'var(--mw-ink)' }}
+          className="w-8 h-8 rounded-[4px] border flex items-center justify-center flex-shrink-0 hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
           aria-label="Back to launchpad"
           title="Back to Launchpad"
         >
@@ -122,11 +160,12 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
         <button
           type="button"
           onClick={() => setLeftDrawer(!leftDrawerOpen)}
-          className="w-8 h-8 rounded-lg border flex items-center justify-center flex-shrink-0"
+          aria-pressed={leftDrawerOpen}
+          className="w-8 h-8 rounded-[4px] border flex items-center justify-center flex-shrink-0 transition-colors"
           style={{
-            borderColor: 'var(--mw-border)',
-            backgroundColor: leftDrawerOpen ? 'var(--mw-primary-soft)' : 'transparent',
-            color: leftDrawerOpen ? 'var(--mw-primary)' : 'var(--mw-muted)',
+            borderColor: leftDrawerOpen ? 'var(--mw-signal-blue)' : 'var(--mw-header-border)',
+            backgroundColor: leftDrawerOpen ? 'var(--mw-signal-blue)' : 'transparent',
+            color: leftDrawerOpen ? 'var(--mw-primary-ink)' : 'var(--mw-header-ink)',
           }}
           aria-label={leftDrawerOpen ? 'Close sources & sync drawer' : 'Open sources & sync drawer'}
           title="Toggle Sources, Outline & Markdown Sync"
@@ -148,12 +187,15 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
               if (e.key === 'Enter') {
                 updateWorkspaceTitle(titleDraft);
                 setEditingTitle(false);
+              } else if (e.key === 'Escape') {
+                setEditingTitle(false);
               }
             }}
-            className="h-8 px-2 rounded-md border text-sm font-semibold w-52"
+            aria-label="Workspace title"
+            className="h-8 px-2 rounded-[4px] border-2 text-sm font-bold w-40 sm:w-52 outline-none"
             style={{
-              backgroundColor: 'var(--mw-bg)',
-              borderColor: 'var(--mw-primary)',
+              backgroundColor: 'var(--mw-card)',
+              borderColor: 'var(--mw-signal-blue)',
               color: 'var(--mw-ink)',
             }}
           />
@@ -164,30 +206,30 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
               setTitleDraft(workspace.title);
               setEditingTitle(true);
             }}
-            className="text-sm font-semibold truncate max-w-[160px] sm:max-w-[240px] text-left hover:underline"
-            title="Click to rename workspace"
+            className="text-sm font-bold truncate max-w-[116px] sm:max-w-[160px] xl:max-w-[190px] 2xl:max-w-[240px] text-left hover:underline"
+            style={{ color: 'var(--mw-header-ink)' }}
+            title={`Rename workspace: ${workspace.title}`}
           >
             {workspace.title}
           </button>
         )}
 
         <span
-          className="hidden md:inline-flex font-mono text-[11px] px-2 py-0.5 rounded border"
+          className="hidden 2xl:inline-flex font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-[4px] border tabular-nums flex-shrink-0"
           style={{
-            backgroundColor: 'var(--mw-bg)',
-            borderColor: 'var(--mw-border)',
-            color: 'var(--mw-muted)',
+            borderColor: 'var(--mw-header-border)',
+            color: 'var(--mw-header-muted)',
           }}
         >
           {workspace.sources.length} src
         </span>
       </div>
 
-      {/* Center: Layout Mode & Study Mode Segmented Controls */}
-      <div className="hidden lg:flex items-center gap-2">
+      {/* Center: Layout Modes, Source-Only Guardrail, Compact Study Toggles */}
+      <div className="hidden lg:flex items-center gap-1.5 flex-shrink-0">
         <div
-          className="flex items-center p-0.5 rounded-lg border"
-          style={{ backgroundColor: 'var(--mw-bg)', borderColor: 'var(--mw-border)' }}
+          className="flex items-center p-0.5 rounded-[4px] border"
+          style={{ borderColor: 'var(--mw-header-border)', backgroundColor: '#202329' }}
           role="group"
           aria-label="Spatial layout algorithm"
         >
@@ -198,11 +240,11 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                 key={m.id}
                 type="button"
                 onClick={() => setLayoutMode(m.id)}
-                className="h-7 px-2.5 rounded-md text-xs font-medium transition-colors"
+                aria-pressed={active}
+                className="h-7 px-1.5 2xl:px-2 rounded-[3px] text-[11px] font-bold whitespace-nowrap transition-colors"
                 style={{
-                  backgroundColor: active ? 'var(--mw-card)' : 'transparent',
-                  color: active ? 'var(--mw-ink)' : 'var(--mw-muted)',
-                  border: active ? '1px solid var(--mw-border)' : '1px solid transparent',
+                  backgroundColor: active ? 'var(--mw-header-ink)' : 'transparent',
+                  color: active ? '#141517' : 'var(--mw-header-muted)',
                 }}
               >
                 {m.label}
@@ -211,49 +253,161 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           })}
         </div>
 
-        <div
-          className="flex items-center p-0.5 rounded-lg border"
-          style={{ backgroundColor: 'var(--mw-bg)', borderColor: 'var(--mw-border)' }}
-          role="group"
-          aria-label="Learning mode"
+        <button
+          type="button"
+          onClick={toggleGroundingMode}
+          aria-pressed={isStrictSource}
+          className="h-8 px-2 2xl:px-2.5 rounded-full border text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap flex-shrink-0 transition-colors"
+          style={{
+            backgroundColor: isStrictSource ? 'var(--mw-emerald)' : '#202329',
+            borderColor: isStrictSource ? 'var(--mw-emerald)' : 'var(--mw-header-border)',
+            color: isStrictSource ? 'var(--mw-primary-ink)' : 'var(--mw-header-muted)',
+          }}
+          title={
+            isStrictSource
+              ? 'Strict Source-Only is ON — AI refuses claims unsupported by your sources. Click to allow Open Explore.'
+              : 'Open Explore is ON — AI may draw beyond your sources. Click to enforce Strict Source-Only.'
+          }
         >
-          {STUDY_MODES.map(({ id, label, Icon }) => {
-            const active = studyMode === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setStudyMode(id)}
-                className="h-7 px-2.5 rounded-md text-xs font-medium inline-flex items-center gap-1 transition-colors"
-                style={{
-                  backgroundColor: active ? 'var(--mw-primary)' : 'transparent',
-                  color: active ? 'var(--mw-primary-ink)' : 'var(--mw-muted)',
-                }}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+          <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="hidden 2xl:inline">
+            {isStrictSource ? 'Source-Only ON' : 'Open Explore'}
+          </span>
+          <span className="2xl:hidden">
+            {isStrictSource ? 'Source-Only' : 'Open'}
+          </span>
+        </button>
+
+        <div
+          className="flex items-center p-0.5 rounded-[4px] border"
+          style={{ borderColor: 'var(--mw-header-border)', backgroundColor: '#202329' }}
+          role="group"
+          aria-label="Study mode toggles"
+        >
+          <button
+            type="button"
+            onClick={() => setStudyMode(studyMode === 'cloze' ? 'explore' : 'cloze')}
+            aria-pressed={studyMode === 'cloze'}
+            aria-label="Toggle Active Recall Cloze Mode"
+            className="h-7 px-1.5 2xl:px-2 rounded-[3px] text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            style={{
+              backgroundColor: studyMode === 'cloze' ? 'var(--mw-signal-blue)' : 'transparent',
+              color:
+                studyMode === 'cloze' ? 'var(--mw-primary-ink)' : 'var(--mw-header-muted)',
+            }}
+            title="Toggle Active Recall Cloze Mode"
+          >
+            <Eye className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="hidden 2xl:inline">Recall</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setStudyMode(studyMode === 'walkthrough' ? 'explore' : 'walkthrough')
+            }
+            aria-pressed={studyMode === 'walkthrough'}
+            aria-label="Toggle Guided Story Walkthrough"
+            className="h-7 px-1.5 2xl:px-2 rounded-[3px] text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+            style={{
+              backgroundColor:
+                studyMode === 'walkthrough' ? 'var(--mw-signal-blue)' : 'transparent',
+              color:
+                studyMode === 'walkthrough'
+                  ? 'var(--mw-primary-ink)'
+                  : 'var(--mw-header-muted)',
+            }}
+            title="Toggle Guided Story Walkthrough"
+          >
+            <GraduationCap className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="hidden 2xl:inline">Tour</span>
+          </button>
         </div>
       </div>
 
-      {/* Right: Blind Spots, Export Menu, Settings, Theme, Right Dock Toggle */}
-      <div className="flex items-center gap-1.5">
+      {/* Right: Spotlight, Undo/Redo, Tidy, Blind Spots, Export, BYOK, Theme, Right Dock */}
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => setSpotlightOpen(!spotlightOpen)}
+          aria-pressed={spotlightOpen}
+          className="h-8 px-2 rounded-[4px] border text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors flex-shrink-0"
+          style={{
+            borderColor:
+              spotlightOpen || isSpotlightActive
+                ? 'var(--mw-signal-blue)'
+                : 'var(--mw-header-border)',
+            backgroundColor:
+              spotlightOpen || isSpotlightActive ? 'var(--mw-signal-blue)' : '#202329',
+            color:
+              spotlightOpen || isSpotlightActive
+                ? 'var(--mw-primary-ink)'
+                : 'var(--mw-header-ink)',
+          }}
+          aria-label="Open Spotlight filter"
+          title="Filter canvas nodes (Ctrl+K or /)"
+        >
+          <Search className="w-3.5 h-3.5" />
+          <kbd
+            className="hidden xl:inline font-mono text-[10px] font-semibold px-1 py-0.2 rounded-[3px] whitespace-nowrap"
+            style={{
+              backgroundColor:
+                spotlightOpen || isSpotlightActive
+                  ? 'rgba(0,0,0,0.22)'
+                  : 'rgba(255,255,255,0.1)',
+            }}
+          >
+            Ctrl+K
+          </kbd>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => undo()}
+          disabled={historyPast.length === 0}
+          className="hidden md:flex w-8 h-8 rounded-[4px] border items-center justify-center disabled:opacity-35 hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
+          aria-label="Undo"
+          title={lastUndoLabel ? `Undo: ${lastUndoLabel} (Ctrl+Z)` : 'Nothing to undo (Ctrl+Z)'}
+        >
+          <Undo2 className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => redo()}
+          disabled={historyFuture.length === 0}
+          className="hidden md:flex w-8 h-8 rounded-[4px] border items-center justify-center disabled:opacity-35 hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
+          aria-label="Redo"
+          title={
+            lastRedoLabel ? `Redo: ${lastRedoLabel} (Ctrl+Shift+Z)` : 'Nothing to redo (Ctrl+Shift+Z)'
+          }
+        >
+          <Redo2 className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={tidyLayout}
+          className="hidden sm:flex w-8 h-8 rounded-[4px] border items-center justify-center hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
+          aria-label="Tidy layout"
+          title="Tidy Layout (re-run full automatic layout, undoable)"
+        >
+          <LayoutGrid className="w-4 h-4" />
+        </button>
+
         <button
           type="button"
           onClick={() => void detectBlindSpots()}
           disabled={isScanningBlindSpots}
-          className="h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-55"
-          style={{
-            backgroundColor: 'var(--mw-bg)',
-            borderColor: 'var(--mw-border)',
-            color: 'var(--mw-ink)',
-          }}
+          className="hidden sm:flex h-8 w-8 2xl:w-auto 2xl:px-2 rounded-[4px] border text-[11px] font-bold items-center justify-center gap-1 disabled:opacity-55 hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
+          aria-label="Detect blind spots"
           title="Analyze graph topology for structural blind spots"
         >
           <Radar className={`w-3.5 h-3.5 ${isScanningBlindSpots ? 'animate-spin' : ''}`} />
-          <span className="hidden sm:inline">Blind Spots</span>
+          <span className="hidden 2xl:inline">Gaps</span>
         </button>
 
         {/* Export Menu */}
@@ -261,14 +415,15 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           <button
             type="button"
             onClick={() => setExportOpen((o) => !o)}
-            className="h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1"
+            className="h-8 px-2 rounded-[4px] border text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
             style={{
-              backgroundColor: 'var(--mw-primary)',
-              borderColor: 'var(--mw-primary)',
+              backgroundColor: 'var(--mw-signal-blue)',
+              borderColor: 'var(--mw-signal-blue)',
               color: 'var(--mw-primary-ink)',
             }}
             aria-expanded={exportOpen}
             aria-haspopup="menu"
+            aria-label="Export and share menu"
           >
             <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Export</span>
@@ -278,10 +433,11 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           {exportOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-1.5 w-60 rounded-xl border p-1.5 z-50 space-y-0.5"
+              className="absolute right-0 mt-1.5 w-60 rounded-[6px] border-2 p-1.5 z-50 space-y-0.5"
               style={{
                 backgroundColor: 'var(--mw-card)',
-                borderColor: 'var(--mw-border)',
+                borderColor: 'var(--mw-border-strong)',
+                color: 'var(--mw-ink)',
                 boxShadow: 'var(--mw-shadow-lift)',
               }}
             >
@@ -293,8 +449,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                   setExportOpen(false);
                   showToast('Exported crisp SVG vector map');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs hover:opacity-80 flex items-center justify-between"
-                style={{ backgroundColor: 'var(--mw-bg)' }}
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-semibold hover:bg-[var(--mw-panel)] flex items-center justify-between"
               >
                 <span>Vector Diagram (.svg)</span>
                 <span className="font-mono text-[10px]" style={{ color: 'var(--mw-muted)' }}>
@@ -311,7 +466,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                   });
                   setExportOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs hover:opacity-80 flex items-center justify-between"
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-semibold hover:bg-[var(--mw-panel)] flex items-center justify-between"
               >
                 <span>4x Retina Image (.png)</span>
                 <span className="font-mono text-[10px]" style={{ color: 'var(--mw-muted)' }}>
@@ -331,7 +486,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                   setExportOpen(false);
                   showToast('Exported Markdown outline');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs hover:opacity-80 flex items-center justify-between"
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-semibold hover:bg-[var(--mw-panel)] flex items-center justify-between"
               >
                 <span>Markdown Outline (.md)</span>
                 <span className="font-mono text-[10px]" style={{ color: 'var(--mw-muted)' }}>
@@ -351,7 +506,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                   setExportOpen(false);
                   showToast('Exported Obsidian Canvas (.canvas)');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs hover:opacity-80 flex items-center justify-between"
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-semibold hover:bg-[var(--mw-panel)] flex items-center justify-between"
               >
                 <span>Obsidian Canvas (.canvas)</span>
                 <span className="font-mono text-[10px]" style={{ color: 'var(--mw-muted)' }}>
@@ -371,7 +526,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                   setExportOpen(false);
                   showToast('Exported Anki flashcard deck (.csv)');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs hover:opacity-80 flex items-center justify-between"
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-semibold hover:bg-[var(--mw-panel)] flex items-center justify-between"
               >
                 <span>Anki Flashcards (.csv)</span>
                 <span className="font-mono text-[10px]" style={{ color: 'var(--mw-muted)' }}>
@@ -391,7 +546,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                   setExportOpen(false);
                   showToast('Exported portable MindWeave workspace');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs hover:opacity-80 flex items-center justify-between"
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-semibold hover:bg-[var(--mw-panel)] flex items-center justify-between"
               >
                 <span>Workspace Archive (.json)</span>
                 <span className="font-mono text-[10px]" style={{ color: 'var(--mw-muted)' }}>
@@ -403,8 +558,8 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
                 type="button"
                 role="menuitem"
                 onClick={() => void handleCopyShareLink()}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium border-t mt-1 pt-2 flex items-center gap-2"
-                style={{ borderColor: 'var(--mw-border)', color: 'var(--mw-primary)' }}
+                className="w-full text-left px-3 py-2 rounded-[4px] text-xs font-bold border-t-2 mt-1 pt-2 hover:bg-[var(--mw-panel)] flex items-center gap-2"
+                style={{ borderColor: 'var(--mw-border)', color: 'var(--mw-signal-blue)' }}
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Copy Shareable Snapshot URL</span>
@@ -416,20 +571,26 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
         <button
           type="button"
           onClick={() => setByokModalOpen(true)}
-          className="w-8 h-8 rounded-lg border flex items-center justify-center"
-          style={{ borderColor: 'var(--mw-border)', color: 'var(--mw-muted)' }}
-          aria-label="Configure AI provider settings"
-          title="AI Key & Model Settings"
+          className="relative w-8 h-8 rounded-[4px] border flex items-center justify-center hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
+          aria-label={`AI settings: ${byokStatus.label}`}
+          title={byokStatus.label}
         >
           <KeyRound className="w-4 h-4" />
+          <span
+            className="absolute top-1 right-1 w-2 h-2 rounded-full ring-1 ring-[#141517]"
+            style={{ backgroundColor: byokStatus.dotColor }}
+            aria-hidden="true"
+          />
         </button>
 
         <button
           type="button"
           onClick={toggleTheme}
-          className="w-8 h-8 rounded-lg border flex items-center justify-center"
-          style={{ borderColor: 'var(--mw-border)', color: 'var(--mw-muted)' }}
+          className="w-8 h-8 rounded-[4px] border flex items-center justify-center hover:bg-white/10 transition-colors"
+          style={enamelBtnStyle}
           aria-label="Toggle color theme"
+          title="Toggle Light / Night Transit theme"
         >
           <Sun className="w-4 h-4 hidden dark:block" />
           <Moon className="w-4 h-4 block dark:hidden" />
@@ -438,13 +599,16 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
         <button
           type="button"
           onClick={() => setRightDrawer(!rightDrawerOpen)}
-          className="w-8 h-8 rounded-lg border flex items-center justify-center"
+          aria-pressed={rightDrawerOpen}
+          className="w-8 h-8 rounded-[4px] border flex items-center justify-center flex-shrink-0 transition-colors"
           style={{
-            borderColor: 'var(--mw-border)',
-            backgroundColor: rightDrawerOpen ? 'var(--mw-primary-soft)' : 'transparent',
-            color: rightDrawerOpen ? 'var(--mw-primary)' : 'var(--mw-muted)',
+            borderColor: rightDrawerOpen ? 'var(--mw-signal-blue)' : 'var(--mw-header-border)',
+            backgroundColor: rightDrawerOpen ? 'var(--mw-signal-blue)' : 'transparent',
+            color: rightDrawerOpen ? 'var(--mw-primary-ink)' : 'var(--mw-header-ink)',
           }}
-          aria-label={rightDrawerOpen ? 'Close cognitive inspector dock' : 'Open cognitive inspector dock'}
+          aria-label={
+            rightDrawerOpen ? 'Close cognitive inspector dock' : 'Open cognitive inspector dock'
+          }
           title="Toggle Node Inspector, Feynman Chat & Blind Spots"
         >
           <PanelRight className="w-4 h-4" />
