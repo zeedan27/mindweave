@@ -69,7 +69,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Tests:* `tests/c2-slice1-schemas-sync.test.ts` (v1.0 backward compat, Cycle 2 bounds rejections, Markdown rename-with-ID preservation, Mermaid rename-with-ID + dashed cross-link preservation) + update `mermaidToRootNode` assertion in `tests/slice4-spatial-sync-export.test.ts`.
   - *Done check:* `npm run check` green + adversarial read-only review clean.
 
-- [ ] **Slice C2-2 — Layout Stability (Pinned Positions & Local AABB Placement)** (`2` code files)
+- [x] **Slice C2-2 — Layout Stability (Pinned Positions & Local AABB Placement)** (`2` code files)
   - *SOPs first:* `architecture/spatial-and-storage.md` (§2).
   - *Code files:* `src/lib/layout/local-placement.ts` (new), `src/lib/layout/spatial-engine.ts`.
   - *Consumes:* `NodePosition`, `LayoutNodePositions`, `MindMapNode.{branchQuestion, proposalStatus, proposalBatchId}`, `CrossLink.{proposalStatus, proposalBatchId}` (C2-1).

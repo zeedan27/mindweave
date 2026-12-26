@@ -5,7 +5,10 @@ import type {
   LayoutMode,
   MindMapNode,
   MindMapWorkspace,
+  NodePosition,
+  ProposalStatus,
 } from '@/lib/schemas';
+import { placeMissingNodesLocally } from './local-placement';
 
 export type HandleSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -23,6 +26,13 @@ export interface SpatialEdgeData extends Record<string, unknown> {
   label?: string;
   rationale?: string;
   level?: number;
+  branchQuestion?: string;
+  proposalStatus?: ProposalStatus;
+  proposalBatchId?: string;
+}
+
+export interface ComputeSpatialLayoutOptions {
+  forceFullLayout?: boolean;
 }
 
 export type SpatialFlowNode = Node<SpatialNodeData, 'mindmapNode'>;
@@ -37,11 +47,12 @@ export function estimateNodeDimensions(node: MindMapNode): { width: number; heig
   const summaryLines = Math.min(3, Math.ceil((node.summary?.length || 0) / 36));
   const anchorHeight = node.anchors.length > 0 ? 28 : 0;
   const lensHeight = node.lenses.length > 0 ? 24 : 0;
+  const branchQuestionHeight = node.branchQuestion ? 20 : 0;
   const baseHeight = isRoot ? 104 : 84;
 
   return {
     width,
-    height: baseHeight + summaryLines * 17 + anchorHeight + lensHeight,
+    height: baseHeight + summaryLines * 17 + anchorHeight + lensHeight + branchQuestionHeight,
   };
 }
 
@@ -227,37 +238,89 @@ async function computeBalancedPositions(
 export async function computeSpatialLayout(
   workspace: MindMapWorkspace,
   collapsedIds: Set<string> = new Set(),
-  overrideMode?: LayoutMode
-): Promise<{ nodes: SpatialFlowNode[]; edges: SpatialFlowEdge[] }> {
+  overrideMode?: LayoutMode,
+  options: ComputeSpatialLayoutOptions = {}
+): Promise<{
+  nodes: SpatialFlowNode[];
+  edges: SpatialFlowEdge[];
+  resolvedPositions: Record<string, NodePosition>;
+}> {
   const mode = overrideMode || workspace.layoutMode;
   const { nodeMap, hierarchyEdges } = collectVisibleGraph(workspace.rootNode, collapsedIds);
   const allNodes = Array.from(nodeMap.values());
 
-  let positions: Map<string, { x: number; y: number; width: number; height: number }>;
+  const dimensions = new Map<string, { width: number; height: number }>();
+  for (const node of allNodes) {
+    dimensions.set(node.id, estimateNodeDimensions(node));
+  }
 
-  if (mode === 'balanced') {
-    positions = await computeBalancedPositions(workspace.rootNode, collapsedIds);
-  } else if (mode === 'logic_tree') {
-    positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
-      'elk.algorithm': 'layered',
-      'elk.direction': 'RIGHT',
-      'elk.spacing.nodeNode': '42',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '105',
+  const modePinned = workspace.nodePositions?.[mode];
+  const visiblePinnedCount = modePinned
+    ? allNodes.filter((n) => {
+        const p = modePinned[n.id];
+        return Boolean(p && Number.isFinite(p.x) && Number.isFinite(p.y));
+      }).length
+    : 0;
+
+  let positions: Map<string, { x: number; y: number; width: number; height: number }>;
+  let resolvedPositions: Record<string, NodePosition>;
+
+  const filterFinitePositions = (
+    raw?: Record<string, NodePosition>
+  ): Record<string, NodePosition> => {
+    const clean: Record<string, NodePosition> = {};
+    if (!raw) return clean;
+    for (const [id, pos] of Object.entries(raw)) {
+      if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+        clean[id] = { x: pos.x, y: pos.y };
+      }
+    }
+    return clean;
+  };
+
+  if (!options.forceFullLayout && modePinned && visiblePinnedCount > 0) {
+    positions = placeMissingNodesLocally({
+      rootNode: workspace.rootNode,
+      visibleNodes: allNodes,
+      pinnedPositions: modePinned,
+      dimensions,
+      mode,
     });
-  } else if (mode === 'flowchart') {
-    positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
-      'elk.algorithm': 'layered',
-      'elk.direction': 'DOWN',
-      'elk.spacing.nodeNode': '48',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '90',
-    });
+    // Preserve finite hidden/collapsed pins alongside visible positions
+    resolvedPositions = filterFinitePositions(modePinned);
+    for (const [id, box] of positions.entries()) {
+      resolvedPositions[id] = { x: box.x, y: box.y };
+    }
   } else {
-    // radial mode
-    positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
-      'elk.algorithm': 'radial',
-      'elk.radial.radius': '220',
-      'elk.spacing.nodeNode': '60',
-    });
+    if (mode === 'balanced') {
+      positions = await computeBalancedPositions(workspace.rootNode, collapsedIds);
+    } else if (mode === 'logic_tree') {
+      positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
+        'elk.algorithm': 'layered',
+        'elk.direction': 'RIGHT',
+        'elk.spacing.nodeNode': '42',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '105',
+      });
+    } else if (mode === 'flowchart') {
+      positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
+        'elk.algorithm': 'layered',
+        'elk.direction': 'DOWN',
+        'elk.spacing.nodeNode': '48',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '90',
+      });
+    } else {
+      // radial mode
+      positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
+        'elk.algorithm': 'radial',
+        'elk.radial.radius': '220',
+        'elk.spacing.nodeNode': '60',
+      });
+    }
+    // Preserve finite hidden/collapsed pins on fallback ELK run when not forceFullLayout
+    resolvedPositions = !options.forceFullLayout ? filterFinitePositions(modePinned) : {};
+    for (const [id, box] of positions.entries()) {
+      resolvedPositions[id] = { x: box.x, y: box.y };
+    }
   }
 
   const flowNodes: SpatialFlowNode[] = allNodes.map((node) => {
@@ -279,6 +342,7 @@ export async function computeSpatialLayout(
   const flowEdges: SpatialFlowEdge[] = hierarchyEdges.map((edge) => {
     const srcPos = positions.get(edge.source) || { x: 0, y: 0, width: 240, height: 100 };
     const tgtPos = positions.get(edge.target) || { x: 0, y: 0, width: 240, height: 100 };
+    const tgtNode = nodeMap.get(edge.target);
     const handles = selectDirectionalHandles(srcPos, tgtPos);
 
     return {
@@ -291,6 +355,9 @@ export async function computeSpatialLayout(
       data: {
         kind: 'hierarchy',
         level: edge.level,
+        branchQuestion: tgtNode?.branchQuestion,
+        proposalStatus: tgtNode?.proposalStatus,
+        proposalBatchId: tgtNode?.proposalBatchId,
       },
     };
   });
@@ -314,9 +381,11 @@ export async function computeSpatialLayout(
         relation: xl.relation,
         label: xl.label,
         rationale: xl.rationale,
+        proposalStatus: xl.proposalStatus,
+        proposalBatchId: xl.proposalBatchId,
       },
     });
   }
 
-  return { nodes: flowNodes, edges: flowEdges };
+  return { nodes: flowNodes, edges: flowEdges, resolvedPositions };
 }
