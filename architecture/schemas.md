@@ -173,7 +173,7 @@ export interface MindMapWorkspace {
   chatMessages: ChatMessage[];
   nodePositions?: LayoutNodePositions; // Cycle 2 (v1.1): pinned coordinates per layout mode
   trail?: string[];                    // Cycle 2 (v1.1): max 40 consecutively deduplicated node IDs
-  groundingMode?: GroundingMode;       // Cycle 2 (v1.1): defaults to 'strict_source' when sources.length > 0
+  groundingMode?: GroundingMode;       // Cycle 2 (v1.1): defaults to 'strict_source' for non-topic sources, 'open_explore' for topic-only maps
   createdAt: number;
   updatedAt: number;
 }

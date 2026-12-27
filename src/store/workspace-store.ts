@@ -750,7 +750,16 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         ...workspace.nodePositions,
         [layoutMode]: clean,
       };
-      persistCurrent({ ...workspace, nodePositions: nextPositions });
+      // Preserve workspace.updatedAt so background layout caching never wipes unsaved Live Sync drafts.
+      const nextWorkspace: MindMapWorkspace = { ...workspace, nodePositions: nextPositions };
+      set((state) => ({
+        workspace: nextWorkspace,
+        savedWorkspaces: [
+          nextWorkspace,
+          ...state.savedWorkspaces.filter((w) => w.id !== nextWorkspace.id),
+        ],
+      }));
+      void saveWorkspaceToStorage(nextWorkspace);
     },
 
     tidyLayout: () => {

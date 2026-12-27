@@ -901,5 +901,51 @@ describe('Slice C2-4: Store State Machine & Helpers', () => {
         useWorkspaceStore.getState().activeWalkthroughSteps?.map((s) => s.stepIndex)
       ).toEqual([0, 1]);
     });
+
+    it('hoists other-batch proposed descendants when discarding a single proposed node and preserves updatedAt in cacheLayoutPositions', () => {
+      resetStore(
+        makeWorkspace({
+          rootNode: makeNode('root', null, 'Root', 0, {
+            children: [
+              makeNode('n_p1', 'root', 'Batch 1 Proposal', 1, {
+                proposalStatus: 'proposed',
+                proposalBatchId: 'batch_1',
+                children: [
+                  makeNode('n_p2', 'n_p1', 'Batch 2 Proposal', 2, {
+                    proposalStatus: 'proposed',
+                    proposalBatchId: 'batch_2',
+                  }),
+                  makeNode('n_p1_sub', 'n_p1', 'Batch 1 Child', 2, {
+                    proposalStatus: 'proposed',
+                    proposalBatchId: 'batch_1',
+                  }),
+                ],
+              }),
+            ],
+          }),
+        })
+      );
+
+      useWorkspaceStore.getState().discardProposalNode('n_p1');
+      const rootChildren = useWorkspaceStore.getState().workspace!.rootNode.children;
+      expect(rootChildren.some((c) => c.id === 'n_p1')).toBe(false);
+      expect(rootChildren.some((c) => c.id === 'n_p1_sub')).toBe(false);
+      const hoisted = rootChildren.find((c) => c.id === 'n_p2');
+      expect(hoisted).toBeDefined();
+      expect(hoisted?.parentId).toBe('root');
+      expect(hoisted?.level).toBe(1);
+      expect(hoisted?.proposalBatchId).toBe('batch_2');
+
+      const stampedBefore = useWorkspaceStore.getState().workspace!.updatedAt;
+      useWorkspaceStore.getState().cacheLayoutPositions('balanced', {
+        root: { x: 120, y: 240 },
+        n_p2: { x: 360, y: 240 },
+      });
+      expect(useWorkspaceStore.getState().workspace!.updatedAt).toBe(stampedBefore);
+      expect(useWorkspaceStore.getState().workspace!.nodePositions?.balanced?.root).toEqual({
+        x: 120,
+        y: 240,
+      });
+    });
   });
 });

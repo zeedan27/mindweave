@@ -475,8 +475,15 @@ export function discardProposalNodeInGraph(
   }
 
   removedIds.add(nodeId);
+  const targetBatchId = match.node.proposalBatchId;
 
-  // Remove only the target proposed node and hoist any accepted/other children to its parent
+  const isSameBatchProposal = (candidate: MindMapNode): boolean =>
+    candidate.proposalStatus === 'proposed' &&
+    Boolean(targetBatchId) &&
+    candidate.proposalBatchId === targetBatchId;
+
+  // Remove the target proposed node (and same-batch proposed descendants only),
+  // hoisting accepted and other-batch proposed children intact to its parent.
   function pruneTarget(node: MindMapNode): MindMapNode {
     const nextChildren: MindMapNode[] = [];
     let mutated = false;
@@ -484,10 +491,10 @@ export function discardProposalNodeInGraph(
       if (child.id === nodeId) {
         mutated = true;
         for (const grand of child.children) {
-          if (grand.proposalStatus === 'proposed') {
+          if (isSameBatchProposal(grand)) {
             removedIds.add(grand.id);
-            const acceptedFromSub = collectAcceptedDescendants(grand, node.id, node.level + 1);
-            nextChildren.push(...acceptedFromSub);
+            const preservedFromSub = collectPreservedDescendants(grand, node.id, node.level + 1);
+            nextChildren.push(...preservedFromSub);
           } else {
             nextChildren.push(recomputeSubtreeLevels(grand, node.id, node.level + 1));
           }
@@ -501,16 +508,16 @@ export function discardProposalNodeInGraph(
     return mutated ? { ...node, children: nextChildren } : node;
   }
 
-  function collectAcceptedDescendants(
+  function collectPreservedDescendants(
     node: MindMapNode,
     newParentId: string,
     newLevel: number
   ): MindMapNode[] {
     const out: MindMapNode[] = [];
     for (const child of node.children) {
-      if (child.proposalStatus === 'proposed') {
+      if (isSameBatchProposal(child)) {
         removedIds.add(child.id);
-        out.push(...collectAcceptedDescendants(child, newParentId, newLevel));
+        out.push(...collectPreservedDescendants(child, newParentId, newLevel));
       } else {
         out.push(recomputeSubtreeLevels(child, newParentId, newLevel));
       }

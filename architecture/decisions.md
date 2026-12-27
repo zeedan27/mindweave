@@ -59,3 +59,12 @@
   - Pin **smooth cubic Bezier route connectors** (`getBezierPath`) across all hierarchy, cross-link, and Staged AI Proposal edges.
   - Record the 6-block `## Direction contract` in the `impeccable` surface brief for `src/app/page.tsx` and defer final token-bearing `DESIGN.md` + `.impeccable/design.json` regeneration to Phase 4 (`impeccable-documenter`).
 - **Consequences:** Launchpad and Studio share one distinctive, high-contrast civic-signage identity while preserving full WCAG 2.1 AA contrast, Zero-Violet discipline, and `Night Transit` dark mode.
+
+## ADR-007: Phase 5 T0 Accepted Risks (CSP `script-src 'unsafe-inline'` & Unauthenticated `/api/ai/test`)
+- **Date:** 2026-12-27
+- **Status:** Accepted Risk (T0 Local-First Only)
+- **Context:** Pre-Gate 2 adversarial and blind security reviews flagged two items that reflect deliberate T0 architectural constraints rather than unintentional defects:
+  1. `Content-Security-Policy` in `next.config.ts` includes `script-src 'self' 'unsafe-inline'` (with **zero `'unsafe-eval'`**, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, and strict `frame-src 'self' https://www.youtube-nocookie.com`). Static prerendering of `/` plus the synchronous `themeInitScript` FOUC guard in `src/app/layout.tsx` require inline scripts without dynamic per-request middleware nonces.
+  2. `POST /api/ai/test` operates without user authentication because MindWeave T0 is a zero-login local-first workspace (rate-limited to `15 req/min`, `maxTokens: 16`, `10_000` ms timeout, strict UTF-8 `<= 1024` byte body cap, fail-closed BYOK/SSRF/redirect validation, zero secret echo).
+- **Decision:** Accept both risks strictly for the **T0 Local-First** deployment tier.
+- **Revisit Trigger:** Before promoting MindWeave to **T1** (public multi-tenant hosting, user accounts, or shared server `AI_API_KEY` budgets): (1) replace `script-src 'unsafe-inline'` with per-request cryptographic nonces via Next.js `proxy.ts` (and move static pages requiring nonces to dynamic rendering where required), and (2) require authenticated session identity + per-user rate/spend caps on `POST /api/ai/test` and all `/api/*` AI routes (or disable `server_env` fallback on `/api/ai/test`).
