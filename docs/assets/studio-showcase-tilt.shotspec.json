@@ -1,0 +1,45 @@
+{
+  "background": {
+    "angleDeg": 135,
+    "patternOpacity": 0.14,
+    "preset": "archival-paper"
+  },
+  "canvas": {
+    "padding": 64,
+    "pixelRatio": 1,
+    "preset": "readme-preview"
+  },
+  "frame": {
+    "borderRing": true,
+    "cornerRadius": 16,
+    "style": "macos-light",
+    "title": "MindWeave — Spatial Knowledge Studio"
+  },
+  "grain": {
+    "baseFrequency": 0.75,
+    "enabled": true,
+    "numOctaves": 3,
+    "opacity": 0.06,
+    "seed": 42
+  },
+  "inputs": [
+    {
+      "kind": "image",
+      "path": ".tmp/shotgraft-raw/studio-light.png"
+    }
+  ],
+  "layout": {
+    "columns": 2,
+    "gap": 32,
+    "kind": "single"
+  },
+  "perspective": {
+    "preset": "tilt-left"
+  },
+  "schemaVersion": "1.0",
+  "shadow": {
+    "intensity": 1,
+    "preset": "studio"
+  },
+  "theme": "light"
+}

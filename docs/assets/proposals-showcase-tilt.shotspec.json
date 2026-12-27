@@ -1,0 +1,46 @@
+{
+  "background": {
+    "angleDeg": 135,
+    "patternOpacity": 0.14,
+    "preset": "dot-grid"
+  },
+  "canvas": {
+    "padding": 64,
+    "pixelRatio": 1,
+    "preset": "readme-preview"
+  },
+  "frame": {
+    "borderRing": true,
+    "cornerRadius": 16,
+    "style": "browser-arc",
+    "title": "Branch by Question · Staged AI Proposals",
+    "url": "mindweave.local/studio"
+  },
+  "grain": {
+    "baseFrequency": 0.75,
+    "enabled": true,
+    "numOctaves": 3,
+    "opacity": 0.06,
+    "seed": 42
+  },
+  "inputs": [
+    {
+      "kind": "image",
+      "path": ".tmp/shotgraft-raw/studio-proposals-light.png"
+    }
+  ],
+  "layout": {
+    "columns": 2,
+    "gap": 32,
+    "kind": "single"
+  },
+  "perspective": {
+    "preset": "tilt-right"
+  },
+  "schemaVersion": "1.0",
+  "shadow": {
+    "intensity": 1,
+    "preset": "studio"
+  },
+  "theme": "light"
+}

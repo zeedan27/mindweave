@@ -1,0 +1,48 @@
+{
+  "background": {
+    "angleDeg": 135,
+    "patternOpacity": 0.14,
+    "preset": "dot-grid"
+  },
+  "canvas": {
+    "padding": 64,
+    "pixelRatio": 1,
+    "preset": "readme-preview"
+  },
+  "frame": {
+    "borderRing": true,
+    "cornerRadius": 16,
+    "style": "macos-light"
+  },
+  "grain": {
+    "baseFrequency": 0.75,
+    "enabled": true,
+    "numOctaves": 3,
+    "opacity": 0.06,
+    "seed": 42
+  },
+  "inputs": [
+    {
+      "kind": "image",
+      "path": ".tmp/shotgraft-raw/launchpad-light.png"
+    },
+    {
+      "kind": "image",
+      "path": ".tmp/shotgraft-raw/studio-dark.png"
+    }
+  ],
+  "layout": {
+    "columns": 2,
+    "gap": 32,
+    "kind": "side-by-side"
+  },
+  "perspective": {
+    "preset": "none"
+  },
+  "schemaVersion": "1.0",
+  "shadow": {
+    "intensity": 1,
+    "preset": "studio"
+  },
+  "theme": "light"
+}
