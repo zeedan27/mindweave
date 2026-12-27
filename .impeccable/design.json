@@ -1,175 +1,177 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-20T01:28:00+06:00",
-  "title": "Design System: MindWeave",
+  "generatedAt": "2026-12-27T05:50:00Z",
+  "title": "Design System: MindWeave — Civic Transit Wayfinding",
+  "seededFrom": {
+    "seed": "seed:0538bc1fb7b6aeff",
+    "mode": "operate",
+    "direction": "Civic Transit Wayfinding",
+    "connectorOverride": "curved-bezier"
+  },
   "extensions": {
     "colorMeta": {
-      "primary": {
-        "role": "primary",
-        "displayName": "Deep Petrol Teal",
-        "canonical": "#0f5257",
-        "tonalRamp": ["#062426", "#0b3e42", "#0f5257", "#187178", "#2d9299", "#69b7bd", "#a8d8dc", "#d9ecef"]
-      },
-      "studio-putty": {
+      "ground": {
         "role": "neutral",
-        "displayName": "Studio Putty",
-        "canonical": "#c3d7e5",
-        "tonalRamp": ["#1f2e38", "#354b59", "#516c7d", "#7490a3", "#9ab5c7", "#c3d7e5", "#d0e0eb", "#edf3f7"]
+        "displayName": "Warm Matte Stone",
+        "canonical": "#F4F3EE",
+        "tonalRamp": ["#1C1B18", "#3D3B35", "#615E55", "#868277", "#ABA79D", "#CECBC2", "#E6E4DC", "#F4F3EE"]
       },
-      "citation-cobalt": {
+      "panel": {
+        "role": "neutral",
+        "displayName": "Drafting Putty Panel",
+        "canonical": "#ECEAE3",
+        "tonalRamp": ["#1E1C17", "#3F3C33", "#635F53", "#878274", "#AAA698", "#CBC7BB", "#E1DFD6", "#ECEAE3"]
+      },
+      "header-enamel": {
+        "role": "neutral",
+        "displayName": "Jet-Black Enamel",
+        "canonical": "#141517",
+        "tonalRamp": ["#0B0D10", "#141517", "#24272D", "#3B4049", "#5B626E", "#858D99", "#B8BCC6", "#E5E7EC"]
+      },
+      "hub-bg": {
+        "role": "neutral",
+        "displayName": "Dark Transit Hub Slate",
+        "canonical": "#252A34",
+        "tonalRamp": ["#111317", "#191C22", "#252A34", "#343944", "#4E5566", "#737C90", "#A8ADB8", "#E3E5EA"]
+      },
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#0057B8",
+        "tonalRamp": ["#001F45", "#003470", "#004494", "#0057B8", "#2B79D1", "#5B9CE0", "#A6CBF2", "#E6F0FB"]
+      },
+      "transit-emerald": {
         "role": "secondary",
-        "displayName": "Citation Cobalt",
-        "canonical": "#1d4ed8",
-        "tonalRamp": ["#0f2461", "#16358f", "#1d4ed8", "#3b6df0", "#6892f7", "#9bb8fa", "#c8d9fd", "#dbeafe"]
+        "displayName": "Transit Emerald",
+        "canonical": "#007A4D",
+        "tonalRamp": ["#002618", "#004028", "#005C3A", "#007A4D", "#1E9B6B", "#4FBD91", "#9FDCC3", "#E4F5ED"]
       },
-      "consensus-emerald": {
+      "signal-amber": {
         "role": "tertiary",
-        "displayName": "Consensus Emerald",
-        "canonical": "#156f4c",
-        "tonalRamp": ["#083020", "#0e4d34", "#156f4c", "#1f8f63", "#36b380", "#6fd1a7", "#aae6cc", "#dcf7eb"]
+        "displayName": "Signal Amber",
+        "canonical": "#C87A00",
+        "tonalRamp": ["#3A2200", "#613A00", "#8A5300", "#C87A00", "#E3971C", "#F5A524", "#FAD28C", "#FFF4DB"]
       },
-      "unique-ochre": {
+      "signal-crimson": {
         "role": "tertiary",
-        "displayName": "Unique Ochre",
-        "canonical": "#b45309",
-        "tonalRamp": ["#4a2003", "#783506", "#b45309", "#d97014", "#f09235", "#f7b672", "#fbd6ad", "#fef0dc"]
-      },
-      "contradiction-crimson": {
-        "role": "tertiary",
-        "displayName": "Contradiction Crimson",
-        "canonical": "#b91c1c",
-        "tonalRamp": ["#4a0909", "#7c1111", "#b91c1c", "#dc3535", "#eb6262", "#f49797", "#fac7c7", "#feeaea"]
+        "displayName": "Signal Crimson",
+        "canonical": "#C81E1E",
+        "tonalRamp": ["#3B0808", "#650E0E", "#961616", "#C81E1E", "#DC4444", "#F05252", "#F7A6A6", "#FDECEC"]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Launchpad H1 headline only." },
-      "headline": { "displayName": "Headline", "purpose": "Studio bar titles and empty state headers." },
-      "title": { "displayName": "Title", "purpose": "Spatial node titles and inspector headers." },
-      "body": { "displayName": "Body", "purpose": "Node summaries, source excerpts, and AI responses." },
-      "label": { "displayName": "Label / Mono", "purpose": "Citations, timestamps, edge badges, code, and shortcuts." }
+      "display": { "displayName": "Display", "purpose": "Launchpad hero thesis headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Section headers and modal titles." },
+      "title": { "displayName": "Title", "purpose": "Macro node titles and drawer sub-headings." },
+      "body": { "displayName": "Body", "purpose": "Primary descriptions and Launchpad lead prose." },
+      "label": { "displayName": "Label", "purpose": "Buttons, tabs, and Inspector field labels." },
+      "caption": { "displayName": "Caption", "purpose": "Compact Studio chrome and helper copy." },
+      "micro": { "displayName": "Micro", "purpose": "Level chips, Zoom LOD scale, and shortcut tags." },
+      "mono": { "displayName": "Mono", "purpose": "Citations, timestamps, code/math blocks, and Markdown/Mermaid sync." }
     },
     "shadows": [
-      {
-        "name": "interactive-lift",
-        "value": "0 6px 20px -4px rgba(15, 82, 87, 0.14)",
-        "purpose": "Hovered nodes, selected cards, and floating canvas toolbars."
-      },
-      {
-        "name": "focus-ring",
-        "value": "0 0 0 2px #edf3f7, 0 0 0 4px #0f5257",
-        "purpose": "Accessible keyboard focus indicator across light surfaces."
-      }
+      { "name": "overlay-lift-light", "value": "0 8px 20px -6px rgba(20, 21, 23, 0.16)", "purpose": "Floating Exploration Trail bar, modals, popovers, Controls/MiniMap, and toasts in Light mode." },
+      { "name": "overlay-lift-dark", "value": "0 10px 26px -6px rgba(0, 0, 0, 0.55)", "purpose": "Floating overlays in Night Transit dark mode." },
+      { "name": "focus-ring", "value": "0 0 0 2px var(--mw-bg), 0 0 0 4px var(--mw-signal-blue)", "purpose": "Universal high-contrast :focus-visible outline across themes." }
     ],
     "motion": [
-      {
-        "name": "ease-studio",
-        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Snappy 150-220ms state transitions, drawer slides, and hover steps."
-      },
-      {
-        "name": "walkthrough-pan",
-        "value": "450ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Smooth React Flow camera pan between guided walkthrough nodes (disabled under reduced motion)."
-      }
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Hover lifts and border/shadow transitions (180ms); disabled under prefers-reduced-motion." },
+      { "name": "duration-ui", "value": "180ms", "purpose": "Crisp interactive control and card state feedback." },
+      { "name": "duration-camera", "value": "380ms", "purpose": "ELK fitView and Guided Walkthrough pan/zoom (0ms under prefers-reduced-motion)." }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "390px" },
-      { "name": "tablet", "value": "768px" },
-      { "name": "laptop", "value": "1024px" },
-      { "name": "desktop", "value": "1440px" }
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "laptop-drawer-threshold", "value": "1360px" },
+      { "name": "2xl", "value": "1536px" }
     ]
   },
   "components": [
     {
-      "name": "Primary Action Button",
+      "name": "Enamel Studio Header",
+      "kind": "nav",
+      "refersTo": "bar-enamel-header",
+      "description": "52px jet-black enamel studio bar anchoring navigation, layout switcher, Source-Only pill, and export controls.",
+      "html": "<header class=\"ds-enamel-header\"><div class=\"ds-brand\"><span class=\"ds-mark\" aria-hidden=\"true\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 28 28\"><rect width=\"28\" height=\"28\" rx=\"5\" fill=\"#F4F3EE\"/><path d=\"M7.5 14C12 14 13 8.5 19.5 8.5\" stroke=\"#0057B8\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M7.5 14C12 14 13 19.5 19.5 19.5\" stroke=\"#007A4D\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"7.5\" cy=\"14\" r=\"2.6\" fill=\"#141517\"/><circle cx=\"19.5\" cy=\"8.5\" r=\"2.3\" fill=\"#0057B8\"/><circle cx=\"19.5\" cy=\"19.5\" r=\"2.3\" fill=\"#007A4D\"/></svg></span><span class=\"ds-title\">Transformer Architecture</span></div><div class=\"ds-modes\"><span class=\"ds-mode ds-mode-active\">Balanced</span><span class=\"ds-mode\">Logic Tree</span><span class=\"ds-mode\">Radial</span></div><span class=\"ds-pill-on\">Source-Only ON</span></header>",
+      "css": ".ds-enamel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 52px; padding: 0 12px; background: var(--mw-header, #141517); color: var(--mw-header-ink, #F4F3EE); border-bottom: 2px solid var(--mw-header-border, #2E3138); font-family: Archivo, system-ui, sans-serif; } .ds-brand { display: flex; align-items: center; gap: 8px; } .ds-title { font-size: 14px; font-weight: 700; } .ds-modes { display: inline-flex; padding: 2px; border-radius: 4px; border: 1px solid #2E3138; background: #202329; gap: 2px; } .ds-mode { padding: 4px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; color: #B8BCC6; } .ds-mode-active { background: #F4F3EE; color: #141517; } .ds-pill-on { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 9999px; background: #007A4D; color: #FFFFFF; font-size: 11px; font-weight: 700; }"
+    },
+    {
+      "name": "Primary Signal Blue Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Primary studio action button (Weave Map, Run Study Check, Export).",
-      "html": "<button class=\"ds-btn-primary\">Weave Mind Map</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 10px 18px; border-radius: 8px; background: #0f5257; color: #ffffff; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 14px; font-weight: 500; border: 1px solid #0f5257; cursor: pointer; transition: background 160ms ease, transform 160ms ease; } .ds-btn-primary:hover { background: #0b3e42; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #edf3f7, 0 0 0 4px #0f5257; }"
+      "description": "Primary action CTA with crisp 2px structural framing and high-contrast ink.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v3m0 12v3M3 12h3m12 0h3\"/></svg>Weave Knowledge Map</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 6px; border: 2px solid var(--mw-border-strong, #141517); background: var(--mw-signal-blue, #0057B8); color: var(--mw-primary-ink, #FFFFFF); font-family: Archivo, system-ui, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { opacity: 0.92; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #F4F3EE, 0 0 0 4px #0057B8; }"
     },
     {
-      "name": "Spatial Node Card",
+      "name": "Source-Only Emerald Pill",
+      "kind": "chip",
+      "refersTo": "pill-source-only",
+      "description": "Strict source-grounding toggle enforcing honest refusal when sources lack coverage.",
+      "html": "<button class=\"ds-pill-source\" type=\"button\" aria-pressed=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"m9 12 2 2 4-4\"/></svg>Source-Only ON</button>",
+      "css": ".ds-pill-source { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid #007A4D; background: #007A4D; color: #FFFFFF; font-family: Archivo, system-ui, sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; } .ds-pill-source:hover { opacity: 0.92; } .ds-pill-source:focus-visible { outline: none; box-shadow: 0 0 0 2px #141517, 0 0 0 4px #22B573; }"
+    },
+    {
+      "name": "Standard Knowledge Node Card",
       "kind": "card",
       "refersTo": "card-node",
-      "description": "4-side bordered node card with semantic mastery header and monospace source anchor pill.",
-      "html": "<div class=\"ds-node-card\" tabindex=\"0\"><div class=\"ds-node-meta\"><span class=\"ds-pill-cite\">Page 4 · Sec 2.1</span><span class=\"ds-pill-consensus\">Consensus</span></div><div class=\"ds-node-title\">Attention Scaling Laws</div><p class=\"ds-node-summary\">Compute-optimal token allocation balances parameter count and dataset size.</p></div>",
-      "css": ".ds-node-card { width: 256px; padding: 14px 16px; border-radius: 12px; background: #ffffff; color: #141414; border: 1px solid #aec3d2; font-family: 'Schibsted Grotesk', system-ui, sans-serif; transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; } .ds-node-card:hover { border-color: #0f5257; box-shadow: 0 6px 20px -4px rgba(15, 82, 87, 0.14); transform: translateY(-1px); } .ds-node-card:focus-visible { outline: none; box-shadow: 0 0 0 2px #edf3f7, 0 0 0 4px #0f5257; } .ds-node-meta { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; } .ds-pill-cite { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: #dbeafe; color: #1d4ed8; } .ds-pill-consensus { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: #dcf7eb; color: #156f4c; } .ds-node-title { font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; } .ds-node-summary { font-size: 13px; line-height: 1.45; color: #3f4756; margin: 0; }"
+      "description": "Committed spatial map node with 2px solid border, level/mastery chips, and clickable PDF/YouTube citation pills.",
+      "html": "<article class=\"ds-node-card\"><div class=\"ds-node-meta\"><span class=\"ds-badge-lvl\">L1</span><span class=\"ds-badge-ok\">Mastered 92%</span></div><h3 class=\"ds-node-title\">Scaled Dot-Product Attention</h3><p class=\"ds-node-summary\">Projects embeddings into Q, K, V matrices and scales by 1/sqrt(d_k) before softmax.</p><div class=\"ds-cites\"><span class=\"ds-cite-pdf\">Page 3 · Sec 3.2.1</span><span class=\"ds-cite-yt\">04:12</span></div></article>",
+      "css": ".ds-node-card { width: 256px; padding: 11px 13px; border-radius: 6px; border: 2px solid var(--mw-border-strong, #141517); background: var(--mw-card, #FFFFFF); color: var(--mw-ink, #141517); font-family: Archivo, system-ui, sans-serif; } .ds-node-meta { display: flex; gap: 6px; margin-bottom: 6px; } .ds-badge-lvl { padding: 2px 6px; border-radius: 4px; background: #ECEAE3; color: #141517; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; } .ds-badge-ok { padding: 2px 6px; border-radius: 4px; background: #E4F5ED; color: #007A4D; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-node-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; letter-spacing: -0.015em; } .ds-node-summary { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: #4B4F57; } .ds-cites { display: flex; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-cite-pdf { padding: 3px 7px; border-radius: 4px; background: #E6F0FB; border: 1px solid #7CB0EB; color: #0057B8; } .ds-cite-yt { padding: 3px 7px; border-radius: 4px; background: #FDECEC; border: 1px solid #C81E1E; color: #C81E1E; }"
     },
     {
-      "name": "Timestamp Citation Chip",
+      "name": "Staged AI Proposal Card",
+      "kind": "card",
+      "refersTo": "card-proposal",
+      "description": "Warm-tinted dashed-amber proposal awaiting explicit user Accept Branch or Discard review.",
+      "html": "<article class=\"ds-proposal\"><span class=\"ds-prop-badge\">STAGED AI PROPOSAL</span><h3 class=\"ds-prop-title\">Large d_k Saturation Risk</h3><p class=\"ds-prop-summary\">Unscaled logits grow linearly with d_k, pushing softmax into flat tails.</p><div class=\"ds-prop-actions\"><button class=\"ds-accept\" type=\"button\">Accept Branch</button><button class=\"ds-discard\" type=\"button\">Discard</button></div></article>",
+      "css": ".ds-proposal { width: 234px; padding: 11px 13px; border-radius: 6px; border: 2px dashed #C87A00; background: #FFFBF0; color: #141517; font-family: Archivo, system-ui, sans-serif; } .ds-prop-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #FFF4DB; color: #8A5300; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; margin-bottom: 6px; } .ds-prop-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; } .ds-prop-summary { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: #4B4F57; } .ds-prop-actions { display: flex; gap: 6px; padding-top: 8px; border-top: 2px dashed #C87A00; } .ds-accept { flex: 1; height: 28px; border: none; border-radius: 4px; background: #007A4D; color: #FFFFFF; font-size: 11px; font-weight: 700; cursor: pointer; } .ds-discard { height: 28px; padding: 0 10px; border: 2px solid #141517; border-radius: 4px; background: #FFFFFF; color: #C81E1E; font-size: 11px; font-weight: 700; cursor: pointer; } .ds-accept:hover, .ds-discard:hover { opacity: 0.9; }"
+    },
+    {
+      "name": "Branch-by-Question Pill",
       "kind": "chip",
-      "refersTo": "badge-citation",
-      "description": "Clickable YouTube transcript anchor jumping the side video player.",
-      "html": "<button class=\"ds-chip-ts\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><polygon points=\"5 3 19 12 5 21 5 3\"/></svg><span>04:12</span></button>",
-      "css": ".ds-chip-ts { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; border: 1px solid #9bb8fa; background: #dbeafe; color: #1d4ed8; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; cursor: pointer; transition: background 150ms ease; } .ds-chip-ts:hover { background: #c8d9fd; } .ds-chip-ts:focus-visible { outline: none; box-shadow: 0 0 0 2px #edf3f7, 0 0 0 4px #0f5257; }"
+      "description": "Curved-edge pill labeling a question-driven branch route.",
+      "html": "<span class=\"ds-q-pill\"><span class=\"ds-q-dot\">?</span>Why did this happen?</span>",
+      "css": ".ds-q-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; background: #FFFBF0; border: 2px dashed #C87A00; color: #141517; font-family: Archivo, system-ui, sans-serif; font-size: 10px; font-weight: 700; box-shadow: 0 8px 20px -6px rgba(20, 21, 23, 0.16); } .ds-q-dot { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 9999px; background: #FFF4DB; color: #8A5300; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; }"
     },
     {
-      "name": "Studio Search & Prompt Input",
-      "kind": "input",
-      "refersTo": "input-field",
-      "description": "High-contrast form control for topics, YouTube URLs, and Feynman recall responses.",
-      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Paste a YouTube lecture URL or topic...\" />",
-      "css": ".ds-input { width: 100%; height: 42px; padding: 10px 14px; border-radius: 8px; border: 1px solid #aec3d2; background: #ffffff; color: #141414; font-family: 'Schibsted Grotesk', system-ui, sans-serif; font-size: 14px; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #516c7d; } .ds-input:focus { outline: none; border-color: #0f5257; box-shadow: 0 0 0 2px #edf3f7, 0 0 0 4px #0f5257; }"
+      "name": "Floating Exploration Trail Bar",
+      "kind": "nav",
+      "refersTo": "bar-exploration-trail",
+      "description": "Floating jet-black breadcrumb bar holding clickable route stops, Focus Path, Explore Later counter, and Replay.",
+      "html": "<div class=\"ds-trail-bar\"><span class=\"ds-stop\">Root</span><span class=\"ds-stop ds-stop-active\">Scaled Dot-Product Attention</span><span class=\"ds-sep\"></span><button class=\"ds-trail-btn\" type=\"button\">Focus Path</button><button class=\"ds-trail-btn ds-trail-amber\" type=\"button\">Later (2)</button><button class=\"ds-trail-btn ds-trail-green\" type=\"button\">Replay</button></div>",
+      "css": ".ds-trail-bar { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 6px; border: 2px solid #2E3138; background: #141517; color: #F4F3EE; font-family: Archivo, system-ui, sans-serif; box-shadow: 0 8px 20px -6px rgba(20, 21, 23, 0.16); } .ds-stop { padding: 5px 8px; border-radius: 4px; background: #202329; font-size: 11px; font-weight: 600; } .ds-stop-active { background: #0057B8; color: #FFFFFF; } .ds-sep { width: 1px; height: 20px; background: #2E3138; margin: 0 2px; } .ds-trail-btn { height: 28px; padding: 0 8px; border-radius: 4px; border: 1px solid #2E3138; background: transparent; color: #F4F3EE; font-size: 11px; font-weight: 700; cursor: pointer; } .ds-trail-amber { border-color: #C87A00; } .ds-trail-green { background: #007A4D; border-color: #007A4D; color: #FFFFFF; } .ds-trail-btn:hover { opacity: 0.9; }"
     }
   ],
   "narrative": {
-    "northStar": "The Architectural Drafting Studio",
-    "overview": "MindWeave rejects generic dark-neon AI templates and floating purple-glow card grids in favor of a calm, tactile drafting environment inspired by technical notebooks, cartographic atlases, and disciplined editorial workspaces. Cool putty (#c3d7e5) and pale drafting paper (#edf3f7) establish a glare-free daytime surface where dense concepts remain legible for hours, paired with an optional deep midnight blueprint mode (#0a0d14) for low-light focus.",
+    "northStar": "Civic Transit Wayfinding",
+    "overview": "Inspired by 1970s Unimark and Vignelli civic transit diagrams and high-contrast enamel signage, Civic Transit Wayfinding turns tangled multi-source research into unmistakable color-coded inquiry routes on a full-bleed warm matte-stone grid canvas. Every node, evidence anchor, AI proposal, and exploration breadcrumb is signposted with crisp structural borders and saturated signal pigments—refusing pale generic SaaS whiteboards, violet gradients, and tangled orthogonal spaghetti graphs.\n\nBoth the Studio Launchpad (Entry) and the Spatial Canvas Studio (Operate) share one durable visual vocabulary across Light mode (warm matte stone) and Night Transit dark mode (deep graphite with elevated #252A34 hub separation). Native browser surfaces—selection, caret, scrollbars, color-scheme, focus rings, underline offsets, and tabular-nums numerals—are themed directly from the system palette.",
     "keyCharacteristics": [
-      "Dealt cool putty and petrol-teal light palette (swap-pastels) paired with Schibsted Grotesk + JetBrains Mono",
-      "Strict zero-violet/lavender palette across all canvas levels, badges, and interactive controls",
-      "Single-elevation surfaces using crisp 1px solid borders at rest and directional offset shadow only on focus or hover",
-      "4-side directional quadrant handles (Top, Right, Bottom, Left) guaranteeing edges never route through node cards"
+      "High-contrast jet-black enamel chrome framing a full-bleed warm matte-stone drafting grid (32px × 32px).",
+      "Crisp 4-side 2px structural borders (solid for committed knowledge, dashed amber for Staged AI Proposals).",
+      "Smooth curved cubic Bezier route connectors (getBezierPath) with bold 3px Signal Blue accepted hierarchy lines, hollow station-circle target terminals, and outer-margin bypass arcs for same-column cross-links.",
+      "Zero-Violet semantic color discipline pairing Archivo display/UI typography with JetBrains Mono strictly for citations, timestamps, Zoom LOD scale readouts, code/math blocks, sync source, and shortcut chips."
     ],
     "rules": [
-      {
-        "name": "The Zero-Violet Rule",
-        "body": "Violet, purple, and lavender hues are banned across accents, canvas nodes, gradients, and badge tints.",
-        "section": "colors"
-      },
-      {
-        "name": "The Semantic Color Job Rule",
-        "body": "Red, amber, green, and cobalt appear strictly to encode contradiction, partial recall/uniqueness, mastery/consensus, or clickable source anchors.",
-        "section": "colors"
-      },
-      {
-        "name": "The Tinted Secondary Ink Rule",
-        "body": "Secondary labels on putty or teal surfaces derive from tinted slate (#3f4756) or petrol hue—never pure neutral #888 gray.",
-        "section": "colors"
-      },
-      {
-        "name": "The Fixed Operate Scale Rule",
-        "body": "Inside the Spatial Canvas Studio, typography uses fixed rem steps (1.125-1.2x ratio) rather than fluid clamp() scaling so sidebars and canvas cards remain stable across window splits.",
-        "section": "typography"
-      },
-      {
-        "name": "The Monospace Evidence Rule",
-        "body": "JetBrains Mono is reserved strictly for timestamps, page numbers, code blocks, Markdown/Mermaid source text, and tabular metrics—never decorative eyebrows.",
-        "section": "typography"
-      },
-      {
-        "name": "The Single-Elevation Rule",
-        "body": "Never stack a heavy blurred shadow under an already-bordered resting card; cards use 1px solid borders at rest and lift only on active state or drag.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Directional Quadrant Handle Rule",
-        "body": "Every Mind Map Node exposes invisible/subtle connection handles on all four edges (Top, Right, Bottom, Left), selected dynamically from parent-child geometry so connector curves always exit cleanly without crossing card bodies.",
-        "section": "shapes"
-      }
+      { "name": "The Zero-Violet Rule", "body": "Purple, violet, lavender, and indigo hues are banned across all surfaces, tokens, icons, and exports.", "section": "colors" },
+      { "name": "The Signal-Means-State Rule", "body": "Saturated blue, emerald, amber, and crimson are reserved exclusively for semantic routes, citations, mastery states, proposals, errors, and primary actions—never decorative background washes.", "section": "colors" },
+      { "name": "The Monospace-For-Evidence Rule", "body": "JetBrains Mono with tabular-nums is restricted strictly to page/timestamp citations, Zoom LOD readouts, node level/count chips, code/math blocks, Markdown/Mermaid sync source, and shortcut keys—never prose headlines.", "section": "typography" },
+      { "name": "The Declare-Elevation-Once Rule", "body": "Non-floating panels and the Launchpad preview card declare elevation via crisp 2px solid borders alone—never a 2px border plus a wide soft shadow.", "section": "elevation" }
     ],
     "dos": [
-      "Do declare elevation once—use crisp 1px solid #aec3d2 borders at rest and apply directional shadow only on hover, selection, or floating overlays.",
-      "Do route edges via directional Top/Right/Bottom/Left handles matching the active ELK.js layout (Balanced, Logic Tree, Radial, Flowchart).",
-      "Do pair every spatial diagram node with clickable monospace source citations (Page X / ▶ MM:SS) when grounded in uploaded PDFs or YouTube videos.",
-      "Do render every view's 5 states (loading skeletons, instructional empty, success, partial error, fatal error) using real studio copy."
+      "Do route every node connector—hierarchy, cross-link, staged proposal, and mobile Launchpad preview—as a smooth cubic Bezier curve with round caps and hollow station dots on accepted targets.",
+      "Do use full 4-side 2px borders (solid for committed cards, dashed amber for Staged AI Proposals) and keep elevation shadows exclusively on floating overlays and interactive card hovers.",
+      "Do label every synthetic demonstration view explicitly (Interactive Sample, Open Interactive Flagship Demo) and keep zero-key offline mode one click away.",
+      "Do maintain WCAG 2.1 AA contrast (--mw-amber-ink: #8A5300 for small amber text in Light mode; --mw-primary-ink: #0B0D10 on filled dark signals), color-scheme parity, :focus-visible rings, touch-action: manipulation, and prefers-reduced-motion support across Light and Night Transit modes.",
+      "Do keep Lucide stroke icons consistent across all controls and preview pills, using tabular-nums monospace strictly for evidence, numbers, and code."
     ],
     "donts": [
-      "Don't use violet, purple, or neon gradients anywhere in node palettes, buttons, or hero backgrounds.",
-      "Don't place one-sided vertical accent bars along the left edge of rounded cards; use full 4-side borders, subtle surface tints, or leading badges instead.",
-      "Don't place uppercase eyebrow kickers above headings or decorate idle surfaces with blurred frosted glass.",
-      "Don't use fake export toasts, disabled placeholder buttons, or generic spinners inside empty content regions."
+      "Don't use straight lines or rigid orthogonal right-angle elbows for node connectors.",
+      "Don't use violet, purple, lavender, or indigo hues, gradient text, decorative frosted glass, or pastel SaaS washes anywhere.",
+      "Don't place uppercase eyebrow kickers above headings, one-sided vertical accent bars on rounded boxes, or hard offset neobrutalist shadows (box-shadow: 4px 4px 0).",
+      "Don't substitute Unicode glyphs or emoji for UI icons when Lucide icons belong there.",
+      "Don't collapse the Studio canvas below readable STANDARD zoom on laptop viewports (<= 1360px) by forcing both side drawers open on initial load."
     ]
   }
 }

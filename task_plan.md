@@ -142,13 +142,58 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - *Done check:* `npm run check` green + `npm run verify:gate2` + adversarial review clean.
 
 ### Phase 3 Exit Gates
-- [ ] **Pre-Checkpoint Convergence Audit (Append-Only):** Initial audit completed (2026-12-26) — 2 `HIGH` gaps appended above (`C2-CONV-1`, `C2-CONV-2`); run Targeted Convergence Re-Check after both convergence slices complete.
-- [ ] **Phase 3 Checkpoint — User Sign-Off:** Record `Converged` in `progress.md` and stop before reading Phase 4 skills and planning Phase 4.
+- [x] **Pre-Checkpoint Convergence Audit (Append-Only):** Initial audit completed (2026-12-26) and Targeted Convergence Re-Check passed (2026-12-27) — **Converged** (`0 CRITICAL`, `0 HIGH`, `0 MEDIUM`, `0 LOW` actionable gaps remaining; `5/5` gaps resolved in `c632bfa` & `7d8807c`).
+- [x] **Phase 3 Checkpoint — User Sign-Off:** Approved by user (`next` — 2026-12-27); advanced to Phase 4 Plan Expansion.
 
 ---
 
-## Phase 4: Polish (Touched Views & Real Visual Finish Gate) — PENDING
-*Placeholder — run `impeccable` finish reviewer + `impeccable-documenter` (regenerating final token-bearing `DESIGN.md` + `.impeccable/design.json`), `web-design-guidelines`, and `vercel-react-best-practices` after Phase 3 Convergence Audit.*
+## Phase 4: Polish (Touched Views & Real Visual Finish Gate) — COMPLETE (AWAITING PHASE 4 CHECKPOINT SIGN-OFF)
+
+> **Loaded Skills Driving This Plan:** `impeccable` v4.10.0 (`SKILL.md`, `polish.md`, `audit.md`, `critique.md`, `document.md`, `new-work.md`, surface brief `.impeccable/surfaces/src-app-page-tsx.md`), `web-design-guidelines` (`SKILL.md` + live rules fetch during execution), `vercel-react-best-practices` (`SKILL.md`, 70 rules across 8 categories).
+> **Mode & Build Path:** `Operate` (Spatial Canvas Studio) + paired `Entry` (Studio Launchpad), `buildPath: code-led`, `seed:0538bc1fb7b6aeff` (**Civic Transit Wayfinding**, curved cubic Bezier route override).
+> **Edit Guardrail:** Read `C:\Users\Zeedan\.gemini\config\skills\impeccable\reference\craft-floor.md` immediately before the first UI edit (not loaded during planning-only turn). Keep each remediation commit `<= 5` code files and preserve `npm run check` green.
+
+### Phase 4 Audit & Remediation Checklist
+
+- [x] **4.1 Baseline Context, Live Captures & Mechanical Scan (`impeccable`)**
+  - Run `impeccable.cmd context --target src/app/page.tsx` once.
+  - Boot local server on an isolated localhost port (record PID/stop method; stop before final report).
+  - Capture valid, settled screenshots into `.impeccable/review/` across viewports (`1280×800` desktop + `390×844` mobile) and states: Launchpad (Light + Night Transit `.dark`), Studio Flagship Demo (Light + Night Transit `.dark`, Standard LOD, Staged AI Proposal batch, Spotlight active, Exploration Trail bar), and BYOK Settings Modal (`Test Connection` diagnostic).
+  - Run `impeccable.cmd detect --json src/app src/components` once as deterministic input (never treating `[]` as visual pass).
+  - Audit queued Phase 3 polish items:
+    1. `390px` mobile `MultiSourceTray` tab truncation (`YouTube`, `PDF / Doc`).
+    2. `1280×800` Studio Fit-View `MiniMap` slight overlap with bottom-right node (`Autoregressive Causal Masking`).
+    3. `ByokSettingsModal` minor `Local Ollama Unreachable` recovery-copy repetition.
+
+- [x] **4.2 Payload, UX Copy & Brand Voice Check (`PRODUCT.md` & S.C.O.P.E. Phase 4 §2)**
+  - Audit Launchpad (`StudioLaunchpad.tsx`, `MultiSourceTray.tsx`), Studio chrome (`StudioHeader.tsx`, `CanvasSpotlightBar.tsx`, `WalkthroughAndStudyBar.tsx`), Drawers (`LeftSourceAndSyncDrawer.tsx`, `RightCognitiveDock.tsx`), and `ByokSettingsModal.tsx`.
+  - Confirm zero leaked internal routes (`/api/...`), policy predicates, schema jargon, or hype buzzwords in public headlines/primary CTAs; confirm explicit synthetic sample labeling on the zero-key Demo Workspace; confirm plain, actionable error & empty-state copy.
+
+- [x] **4.3 Accessibility & Web Interface Guidelines Audit (`web-design-guidelines` + `impeccable` Audit)**
+  - Fetch fresh rules from `https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md` and audit all 16 UI files (`src/app/{page,layout,error}.tsx` + `src/components/**/*.tsx`).
+  - Verify WCAG 2.1 AA contrast (`>= 4.5:1` body/labels, `>= 3:1` large text & interactive borders) across Light and Night Transit `.dark` modes, visible `:focus-visible` rings, Skip-to-Workspace landmark navigation, semantic headings/ARIA roles, explicit form labels, touch targets (`>= 24×24px` WCAG 2.5.8; `>= 44×44px` mobile primary controls), and `prefers-reduced-motion` preserving clear state feedback.
+
+- [x] **4.4 Five-State Completeness & Discoverability Check**
+  - Verify all 5 states across Launchpad & Studio: **Loading** (skeleton & panel-safe `pendingJobs`), **Empty** (workspace library, chat, blind spots, Explore Later), **Success** (curved Bezier canvas, 3-tier Zoom LOD, citations, Staged Proposals, Spotlight, Trail), **Partial Error** (dismissible error banner, Strict Source-Only refusal callout, BYOK connection diagnostics), and **Fatal Error** (`src/app/error.tsx` backup + retry).
+  - Verify public discoverability metadata in `src/app/layout.tsx` / `src/app/` (`<title>`, meta description, Open Graph metadata, favicon/icon, `robots.ts` / `sitemap.ts` if appropriate for static/T0 deployment).
+
+- [x] **4.5 React / Next.js Performance & Bundle Hygiene (`vercel-react-best-practices`)**
+  - Audit `bundle-*` (check heavy client imports such as `katex`, `react-markdown`, `elkjs`, `lucide-react`; verify zero server secrets/env vars leak into client bundle).
+  - Audit `rerender-*` (replace broad `useWorkspaceStore()` destructuring in `StudioHeader`, `WalkthroughAndStudyBar`, `LeftSourceAndSyncDrawer`, `RightCognitiveDock`, `StudioLaunchpad` with granular selectors where re-render churn affects canvas/input smoothness; confirm derived state during render and ref usage for transient values).
+  - Audit `rendering-*` & `client-*` (safe ternary conditional rendering preventing stray `0`, hydration safety, clean global listener teardown).
+
+- [x] **4.6 Batched Polish Remediation (`<= 5` Code Files per Slice)**
+  - Read `C:\Users\Zeedan\.gemini\config\skills\impeccable\reference\craft-floor.md` immediately before first UI edit.
+  - Fix all triaged `P0`/`P1`/`P2` findings from Steps `4.1`–`4.5` in clean slices (updating `architecture/ui-architecture.md` first if any UI behavior/contract rule changes), verifying `npm run check` (`eslint`, `tsc --noEmit`, `vitest run`, `next build`) and `npm run verify:gate2` after each slice.
+  - Recapture updated `.impeccable/review/*.png` screenshots and confirm every capture is valid.
+
+- [x] **4.7 Real Visual Finish Gate (`impeccable-finish-reviewer` + `impeccable-documenter`)**
+  - Dispatch a **fresh-context, strictly read-only** finish reviewer subagent (`impeccable-finish-reviewer` via `reference/degraded/finish-reviewer.md`) with: Cycle 2 redesign request, `.impeccable/surfaces/src-app-page-tsx.md` 6-block `## Direction contract`, `.impeccable/mocks/decision/assigned.html` (code-led sketch reference), `.impeccable/review/*.png` captures, `craft-floor.md` path, and `impeccable detect --json` output.
+  - Act on exact reviewer disposition (`recapture` | `rebuild` | `fix` | `ship`; apply `bolder`/`delight` if timid; run verdict pass after any `fix` batch + recapture).
+  - Run `impeccable-documenter` (`reference/document.md` + `reference/degraded/documenter.md`, `refresh` mode for Cycle 2 seeded world `seed:0538bc1fb7b6aeff`) to regenerate the final resolved token-bearing **`DESIGN.md`** (Stitch-schema YAML frontmatter + 8 canonical sections) AND **`.impeccable/design.json`** (`schemaVersion: 2` sidecar with tonal ramps, shadows, motion, breakpoints, 5–10 self-contained Shadow-DOM component snippets, and narrative).
+
+- [x] **4.8 Phase 4 Verification & Checkpoint — Hard Stop**
+  - Re-run `npm run check` (`lint`, `typecheck`, `test`, `build`) and `npm run verify:gate2`; verify working flows & zero console errors in `/browser`; stop temporary local server; flush `task_plan.md`, `progress.md`, and Conventional Commits; stop for explicit user sign-off before reading Phase 5 skills and planning Phase 5.
 
 ---
 

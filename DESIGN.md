@@ -1,221 +1,291 @@
 ---
 name: MindWeave
-description: Architectural Drafting Studio for source-grounded spatial knowledge mapping and active recall.
+description: Civic Transit Wayfinding visual system for source-grounded spatial knowledge mapping with curved Bezier inquiry routes, enamel chrome, and zero-violet semantic discipline.
+seed: seed:0538bc1fb7b6aeff
 colors:
-  primary: "#0f5257"
-  primary-ink: "#ffffff"
-  primary-soft: "#d9ecef"
-  studio-putty: "#c3d7e5"
-  panel-slate: "#d0e0eb"
-  drafting-paper: "#edf3f7"
-  elevated-card: "#ffffff"
-  carbon-ink: "#141414"
-  tinted-slate: "#3f4756"
-  border-hairline: "#aec3d2"
-  dark-canvas: "#0a0d14"
-  dark-panel: "#131824"
-  dark-ink: "#e9edf3"
-  dark-accent: "#5ab9fc"
-  consensus-emerald: "#156f4c"
-  unique-ochre: "#b45309"
-  contradiction-crimson: "#b91c1c"
-  citation-cobalt: "#1d4ed8"
+  ground: "#F4F3EE"
+  panel: "#ECEAE3"
+  panel-right: "#F9F8F4"
+  putty: "#E3E0D6"
+  card: "#FFFFFF"
+  header-enamel: "#141517"
+  hub-bg: "#141517"
+  header-ink: "#F4F3EE"
+  header-muted: "#B8BCC6"
+  header-border: "#2E3138"
+  ink: "#141517"
+  ink-secondary: "#4B4F57"
+  border-strong: "#141517"
+  border-subtle: "#CFCBC0"
+  signal-blue: "#0057B8"
+  signal-blue-hover: "#004494"
+  signal-blue-soft: "#E6F0FB"
+  cite-border: "#7CB0EB"
+  transit-emerald: "#007A4D"
+  emerald-bg: "#E4F5ED"
+  signal-amber: "#C87A00"
+  amber-ink: "#8A5300"
+  proposal-tint: "#FFFBF0"
+  ochre-bg: "#FFF4DB"
+  signal-crimson: "#C81E1E"
+  crimson-bg: "#FDECEC"
+  dark-ground: "#111317"
+  dark-panel: "#191C22"
+  dark-panel-right: "#16191F"
+  dark-putty: "#15181E"
+  dark-card: "#1E222A"
+  dark-header: "#0B0D10"
+  dark-hub-bg: "#252A34"
+  dark-ink: "#F4F3EE"
+  dark-ink-secondary: "#A8ADB8"
+  dark-border: "#343944"
+  dark-border-strong: "#646D80"
+  dark-signal-blue: "#4D9BFF"
+  dark-signal-blue-soft: "#142640"
+  dark-cite-ink: "#7CB6FF"
+  dark-cite-border: "#2A4C7D"
+  dark-transit-emerald: "#22B573"
+  dark-emerald-bg: "#0F2B1F"
+  dark-signal-amber: "#F5A524"
+  dark-proposal-tint: "#262014"
+  dark-ochre-bg: "#2A2210"
+  dark-signal-crimson: "#F05252"
+  dark-crimson-bg: "#291214"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
-    fontSize: "4rem"
-    fontWeight: 500
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 800
     lineHeight: 1.04
-    letterSpacing: "-0.04em"
+    letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 500
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: "-0.025em"
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 600
-    lineHeight: 1.35
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 700
+    lineHeight: 1.25
     letterSpacing: "-0.015em"
   body:
-    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: "0em"
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: 1.5
   label:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 700
+    lineHeight: 1.35
+  caption:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 600
+    lineHeight: 1.35
+  micro:
+    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "0.625rem"
+    fontWeight: 700
+    lineHeight: 1.3
+  mono:
     fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: "0.02em"
+    fontWeight: 600
+    lineHeight: 1.35
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
+  none: "0px"
+  sm: "4px"
+  md: "6px"
+  pill: "9999px"
 spacing:
   xs: "4px"
   sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "40px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  header: "52px"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
+    backgroundColor: "{colors.signal-blue}"
+    textColor: "#FFFFFF"
     rounded: "{rounded.md}"
-    padding: "10px 18px"
-    height: "40px"
+    padding: "0 20px"
+    height: "44px"
   button-primary-hover:
-    backgroundColor: "#0b3e42"
-  button-secondary:
-    backgroundColor: "{colors.elevated-card}"
-    textColor: "{colors.carbon-ink}"
-    rounded: "{rounded.md}"
-    padding: "10px 16px"
-    height: "40px"
+    backgroundColor: "{colors.signal-blue-hover}"
+  pill-source-only:
+    backgroundColor: "{colors.transit-emerald}"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.pill}"
+    padding: "0 10px"
+    height: "32px"
   card-node:
-    backgroundColor: "{colors.elevated-card}"
-    textColor: "{colors.carbon-ink}"
-    rounded: "{rounded.lg}"
-    padding: "14px 16px"
-  input-field:
-    backgroundColor: "{colors.elevated-card}"
-    textColor: "{colors.carbon-ink}"
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    padding: "10px 14px"
-    height: "42px"
-  badge-citation:
-    backgroundColor: "#dbeafe"
-    textColor: "{colors.citation-cobalt}"
-    rounded: "{rounded.sm}"
-    padding: "2px 8px"
+    padding: "11px 13px"
+  card-proposal:
+    backgroundColor: "{colors.proposal-tint}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "11px 13px"
+  bar-enamel-header:
+    backgroundColor: "{colors.header-enamel}"
+    textColor: "{colors.header-ink}"
+    rounded: "{rounded.none}"
+    height: "52px"
+  bar-exploration-trail:
+    backgroundColor: "{colors.header-enamel}"
+    textColor: "{colors.header-ink}"
+    rounded: "{rounded.md}"
+    padding: "8px 10px"
 ---
 
-# Design System: MindWeave
+# Design System: MindWeave — Civic Transit Wayfinding
 
 ## Overview
 
-**Creative North Star: "The Architectural Drafting Studio"**
+**Creative North Star: "Civic Transit Wayfinding"**
 
-MindWeave rejects generic dark-neon AI templates and floating purple-glow card grids in favor of a calm, tactile drafting environment inspired by technical notebooks, cartographic atlases, and disciplined editorial workspaces. Cool putty (`#c3d7e5`) and pale drafting paper (`#edf3f7`) establish a glare-free daytime surface where dense concepts remain legible for hours, paired with an optional deep midnight blueprint mode (`#0a0d14`) for low-light focus.
+Inspired by 1970s Unimark and Vignelli civic transit diagrams and high-contrast enamel signage, **Civic Transit Wayfinding** turns tangled multi-source research into unmistakable color-coded inquiry routes on a full-bleed warm matte-stone grid canvas. Every node, evidence anchor, AI proposal, and exploration breadcrumb is signposted with crisp structural borders and saturated signal pigments—refusing pale generic SaaS whiteboards, violet gradients, and tangled orthogonal spaghetti graphs.
 
-The interface spans two complementary surfaces: a focused **Studio Launchpad** (following `design-taste-frontend` Hero-Collage composition showing the live product window at work alongside a multi-source synthesis tray) and an Operate-mode **Spatial Canvas Studio** where chrome stays quiet so node typography, directional branch paths, and grounded source citations lead.
+Both the **Studio Launchpad** (`Entry`) and the **Spatial Canvas Studio** (`Operate`) share one durable visual vocabulary across Light mode (warm matte stone) and **Night Transit** dark mode (deep graphite with elevated `#252A34` hub separation). Native browser surfaces—selection, caret, scrollbars, `color-scheme`, focus rings, underline offsets, and `tabular-nums` numerals—are themed directly from the system palette.
 
 **Key Characteristics:**
-- Dealt cool putty and petrol-teal light palette (`swap-pastels`) paired with `Schibsted Grotesk` + `JetBrains Mono`
-- Strict zero-violet/lavender palette across all canvas levels, badges, and interactive controls
-- Single-elevation surfaces using crisp `1px solid` borders at rest and directional offset shadow only on focus or hover
-- 4-side directional quadrant handles (`Top`, `Right`, `Bottom`, `Left`) guaranteeing edges never route through node cards
+- High-contrast jet-black enamel chrome framing a full-bleed warm matte-stone drafting grid (`32px × 32px`).
+- Crisp 4-side `2px` structural borders (`solid` for committed knowledge, `dashed` amber for Staged AI Proposals).
+- Smooth curved cubic Bezier route connectors (`getBezierPath`) with bold `3px` Signal Blue accepted hierarchy lines, hollow station-circle target terminals, and outer-margin bypass arcs for same-column cross-links.
+- Zero-Violet semantic color discipline pairing `Archivo` display/UI typography with `JetBrains Mono` strictly for citations, timestamps, Zoom LOD scale readouts, code/math blocks, sync source, and shortcut chips.
 
 ## Colors
 
-Colors execute explicit semantic jobs rather than decorative rainbow cycling.
+High-saturation signal pigments are reserved strictly for interactive actions, route lines, and semantic state; structural grounds and drawers remain calm matte stone (Light) or matte graphite (Night Transit).
 
 ### Primary
-- **Deep Petrol Teal** (`#0f5257`): Primary CTA buttons, active navigation states, root concept anchor, and keyboard `:focus-visible` outlines. Soft tint (`#d9ecef`) highlights selected node panels without overpowering text.
+- **Signal Blue** (`#0057B8` light / `#4D9BFF` dark): Primary actions (`Weave Knowledge Map`, `Export`, `Update Node`), accepted hierarchy Bezier route strokes (`3px`), active tab underlines, clickable PDF/text page citation pills, active node selection rings, and active Trail stop chips.
+- **Signal Blue Hover** (`#004494` light / `#6BADFF` dark): Hover emphasis for primary actions.
+- **Signal Blue Soft / Citation Tint** (`#E6F0FB` light / `#142640` dark): Background surface for verified document citation pills and applied lens tags.
 
 ### Secondary
-- **Citation Cobalt** (`#1d4ed8`): Grounded PDF page references (`Page 4 · Sec 2.1`) and clickable YouTube timestamp badges (`▶ 04:12`).
+- **Transit Emerald** (`#007A4D` light / `#22B573` dark): **Source-Only ON** guardrail pill, **Accept Branch** CTA, mastered status badges, consensus tags, and `supports` cross-links.
+- **Transit Emerald Soft** (`#E4F5ED` light / `#0F2B1F` dark): Soft surface backing mastered/consensus badges and connection-test success banners.
 
 ### Tertiary
-- **Consensus Emerald** (`#156f4c`), **Unique Ochre** (`#b45309`), and **Contradiction Crimson** (`#b91c1c`): Reserved exclusively for multi-source synthesis agreement tags, cross-link contradiction edges, Active Recall mastery states (`mastered`, `partial`, `needs_review`), and validation errors.
+- **Signal Amber** (`#C87A00` light / `#F5A524` dark): **Staged AI Proposals** (`2px dashed` border), **Explore Later** bookmarks, `depends_on` cross-links, and partial mastery dots.
+- **Amber Ink** (`#8A5300` light / `#F5A524` dark): High-contrast accessible foreground text paired with light amber badges and proposal banners.
+- **Proposal Warm Tint** (`#FFFBF0` light / `#262014` dark): Distinct paper tint separating unaccepted AI proposals from committed user cards.
+- **Signal Crimson** (`#C81E1E` light / `#F05252` dark): Contradiction cross-links, YouTube timestamp pills (`04:12`), needs-review mastery badges, and actionable error/diagnostic banners.
 
 ### Neutral
-- **Drafting Paper** (`#edf3f7`) and **Studio Putty** (`#c3d7e5`): Main workspace ground and launchpad canvas frame.
-- **Panel Slate** (`#d0e0eb`): Collapsible left Source/Outline drawer and right Inspector/Chat dock.
-- **Elevated Card** (`#ffffff`): Crisp surface for spatial mind map nodes, inputs, and modals.
-- **Carbon Ink** (`#141414`) & **Tinted Slate** (`#3f4756`): High-contrast primary copy (>= 10:1 on white) and hull-tinted secondary captions (>= 6.5:1).
-- **Hairline Border** (`#aec3d2`): Structural 1px dividers separating studio panes and resting cards.
-- **Midnight Blueprint (Dark Theme):** Deep canvas `#0a0d14`, panel slate `#131824`, ink `#e9edf3`, and cornflower action accent `#5ab9fc` (`blue-black-cornflower`).
+- **Warm Matte Stone Ground** (`#F4F3EE` light / `#111317` dark): Full-bleed spatial canvas field overlaid with subtle `32px` grid lines (`rgba(20, 21, 23, 0.065)` light / `rgba(244, 243, 238, 0.055)` dark).
+- **Left Drawer Panel** (`#ECEAE3` light / `#191C22` dark): Warm matte backing for Sources, Outline, and Sync.
+- **Right Dock Panel** (`#F9F8F4` light / `#16191F` dark): Lighter calm reading backing for Inspector, Ask / Feynman, and Blind Spots.
+- **Card Surface** (`#FFFFFF` light / `#1E222A` dark): Node cards, citation cards, modals, and popover panels.
+- **Jet-Black Enamel Chrome** (`#141517` light / `#0B0D10` dark): Top `52px` header bars, floating bottom Exploration Trail bar, and question-branch pills.
+- **Root Hub Fill** (`#141517` light / `#252A34` dark): Elevated dark-mode surface keeping the L0 root hub crisply separated from the `#111317` canvas when unselected.
+- **Ink & Muted Copy** (`#141517` / `#4B4F57` light; `#F4F3EE` / `#A8ADB8` dark): Primary and secondary text calibrated for WCAG 2.1 AA contrast across both themes.
+- **Structural Borders** (`#141517` strong / `#CFCBC0` subtle light; `#646D80` strong / `#343944` subtle dark): Full 4-side framing borders.
 
 ### Named Rules
-**The Zero-Violet Rule.** Violet, purple, and lavender hues are banned across accents, canvas nodes, gradients, and badge tints.
-**The Semantic Color Job Rule.** Red, amber, green, and cobalt appear strictly to encode contradiction, partial recall/uniqueness, mastery/consensus, or clickable source anchors.
-**The Tinted Secondary Ink Rule.** Secondary labels on putty or teal surfaces derive from tinted slate (`#3f4756`) or petrol hue—never pure neutral `#888` gray.
+**The Zero-Violet Rule.** Purple, violet, lavender, and indigo hues are banned across all surfaces, tokens, icons, and exports.
+
+**The Signal-Means-State Rule.** Saturated blue, emerald, amber, and crimson are reserved exclusively for semantic routes, citations, mastery states, proposals, errors, and primary actions—never decorative background washes.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk (with `system-ui, sans-serif` fallback)
-**Body Font:** Schibsted Grotesk (with `system-ui, sans-serif` fallback)
-**Label/Mono Font:** JetBrains Mono (with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` fallback)
+**Display & UI Font:** `Archivo` (`500, 600, 700, 800`, loaded via `next/font/google`, fallback `system-ui, -apple-system, sans-serif`)
+**Label / Data / Mono Font:** `JetBrains Mono` (`400, 500, 600`, loaded via `next/font/google`, fallback `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`)
 
-**Character:** Sturdy neo-grotesk geometry keeps multi-level node labels crisp down to 12px while `JetBrains Mono` isolates measurable metadata—video timestamps, PDF page numbers, math/code blocks, and shortcut keys—from prose.
+**Character:** Grotesk civic authority paired with crisp tabular monospace strictly for measurement, evidence pointers, and machine-readable artifacts.
 
 ### Hierarchy
-- **Display** (`500`, `4rem` desktop / `2.5rem` mobile, `1.04` line-height, `-0.04em` tracking): Studio Launchpad H1 only.
-- **Headline** (`500`, `1.5rem`, `1.2` line-height): Workspace title bar and empty-state headings.
-- **Title** (`600`, `1rem`, `1.35` line-height): Level 0/1 node headings and dock section headers.
-- **Body** (`400`, `0.9375rem`, `1.55` line-height, `65-75ch` max measure in prose drawers): Node summaries, AI chat replies, and source excerpts.
-- **Label / Mono** (`500`, `0.75rem`, `1.4` line-height): Citation pills (`Page 4`), timestamps (`▶ 04:12`), cross-link edge badges, and shortcut hints.
+- **Display** (`800`, `3rem` / `48px` desktop, `1.04` line-height, `-0.03em` tracking): Hero thesis headline on Studio Launchpad (`text-balance`).
+- **Headline** (`700`, `1.25rem` / `20px`, `1.2` line-height, `-0.02em` tracking): Local Workspaces section heading and major modal headers.
+- **Title** (`700`, `0.9375rem` / `15px`, `1.25` line-height, `-0.015em` tracking): Macro node titles and drawer section headings.
+- **Body** (`500`, `0.875rem` / `14px`, `1.5` line-height): Launchpad supporting copy and primary node descriptions (`65–75ch` max measure).
+- **Label** (`700`, `0.75rem` / `12px`, `1.35` line-height): Tab triggers, header controls, buttons, and Inspector field labels.
+- **Caption** (`600`, `0.6875rem` / `11px`, `1.35` line-height): Secondary action strips, dense studio toolbar buttons, and helper text.
+- **Micro / Mono** (`700`, `0.625rem` / `10px`, `1.3` line-height, `tabular-nums`): Level pills (`ROOT`, `L1`), Zoom LOD readout (`67% · STANDARD`), citations, timestamps, badge tags, and keyboard hints (`Ctrl+K`).
 
 ### Named Rules
-**The Fixed Operate Scale Rule.** Inside the Spatial Canvas Studio, typography uses fixed `rem` steps (`1.125-1.2x` ratio) rather than fluid `clamp()` scaling so sidebars and canvas cards remain stable across window splits.
-**The Monospace Evidence Rule.** `JetBrains Mono` is reserved strictly for timestamps, page numbers, code blocks, Markdown/Mermaid source text, and tabular metrics—never decorative eyebrows.
+**The Monospace-For-Evidence Rule.** `JetBrains Mono` with `tabular-nums` is restricted strictly to page/timestamp citations, Zoom LOD readouts, node level/count chips, code/math blocks, Markdown/Mermaid sync source, and shortcut keys—never prose headlines.
 
 ## Layout
 
-MindWeave enforces equal left/right viewport margins on the Launchpad (`1440px` max grid, `6/6` Hero-Collage split on desktop stacking text-first at `<= 1024px` and `390px`) and transitions cleanly into a full-height (`100dvh`) **3-Zone Drafting Studio**:
-1. **Top Studio Header (`52px`):** Workspace switcher, source-grounded badge strip, Layout Mode segmented picker (`Balanced`, `Logic Tree`, `Radial`, `Flowchart`), Study Mode toggle (`Explore` / `Active Recall` / `Walkthrough`), Export menu, BYOK Settings button, and Theme toggle.
-2. **Collapsible Left Drawer (`340px` desktop, slide-over sheet `< 1024px`):** Tabbed **Sources & Excerpts** (clickable PDF segments + mini YouTube player), **Accessible Outline Tree** (keyboard-navigable mirror of the canvas), and **Live Markdown / Mermaid Sync Editor**.
-3. **Center Spatial Canvas (`flex-1`):** `@xyflow/react` viewport with subtle drafting dot grid, `ELK.js` collision-free positioning, floating bottom Walkthrough / Blind-Spot control bar, and collapsible **Right Inspector & Study Dock (`380px`)** hosting Node Lenses, Grounded Q&A Chat, and the Feynman Explain-It-Back evaluator.
+MindWeave ships a responsive **two-surface architecture** with full-bleed spatial canvas priority:
+- **Studio Launchpad (`Entry`):** Centered `max-w-[1380px]` container with a `52px` sticky jet-black enamel top bar, 12-column hero (`lg:col-span-6` thesis + `MultiSourceTray`, `lg:col-span-6` flat bordered live curved-Bezier preview card), and a `Local Workspaces` card grid (`1 / 2 / 3` columns across mobile / tablet / desktop).
+- **3-Zone Spatial Canvas Studio (`Operate`, `100dvh` locked):**
+  - Top `52px` jet-black enamel `StudioHeader` (workspace title, 4-mode Layout segmented picker, `Source-Only ON` emerald pill, `Recall`/`Tour`/`Gaps` labels visible at `xl+`, `Ctrl+K`, Undo/Redo, Tidy Layout, Export menu, BYOK dot, Theme toggle, Right Dock toggle).
+  - Left `340px` collapsible `Sources / Outline / Sync` drawer (`#ECEAE3`) — starts collapsed on laptop viewports `<= 1360px` so the canvas opens readable at `67% · STANDARD` zoom instead of a compressed macro sliver.
+  - Center full-bleed stone-grid `SpatialCanvas` with compact `148×96` `MiniMap`, `fitView` padding `0.24`, top-docked `CanvasSpotlightBar`, and floating bottom jet-black Exploration Trail bar (`sm:w-[min(calc(100%-192px),960px)]`).
+  - Right `380px` collapsible `Inspector / Ask & Feynman / Blind Spots` dock (`#F9F8F4`).
+- **Spacing Rhythm:** Tight internal card groups (`4px–8px`), `12px–16px` container padding, generous `ELK.js` graph clearance (`56px–72px` sibling gaps, `116px–120px` layer gaps) reserving clean space for curved route pills and bypass arcs.
 
 ## Elevation & Depth
 
-Surfaces rely on tonal layering (`#edf3f7` ground → `#d0e0eb` docks → `#ffffff` cards) and `1px solid #aec3d2` borders at rest rather than ambient drop shadows.
+MindWeave is **flat-by-default**: crisp `2px` borders establish card structure and hierarchy without stacking drop shadows underneath solid boxes. Ambient lift shadows (`--mw-shadow-lift`) appear exclusively on **genuinely floating overlays** (the bottom Exploration Trail bar, `BYOK` modal, `Branch-by-Question` popover, `Explore Later` list, `Export` menu, React Flow `Controls`/`MiniMap`, and toast notifications) or hover lift on interactive library cards.
 
 ### Shadow Vocabulary
-- **Interactive Lift** (`box-shadow: 0 6px 20px -4px rgba(15, 82, 87, 0.14)`): Applied exclusively on hovered canvas nodes, selected cards, and floating toolbars.
-- **Focus Ring** (`box-shadow: 0 0 0 2px #edf3f7, 0 0 0 4px #0f5257`): Applied on keyboard `:focus-visible` across buttons, handles, and node cards.
+- **Overlay Lift** (`0 8px 20px -6px rgba(20, 21, 23, 0.16)` light / `0 10px 26px -6px rgba(0, 0, 0, 0.55)` dark): Floating studio bars, modals, popovers, and toast feedback only.
+- **Focus Ring** (`0 0 0 2px var(--mw-bg), 0 0 0 4px var(--mw-signal-blue)`): Universal `:focus-visible` indicator across keyboard-navigable controls.
 
 ### Named Rules
-**The Single-Elevation Rule.** Never stack a heavy blurred shadow under an already-bordered resting card; cards use `1px solid` borders at rest and lift only on active state or drag.
+**The Declare-Elevation-Once Rule.** Non-floating panels and the Launchpad preview card declare elevation via crisp `2px solid` borders alone—never a `2px` border plus a wide soft shadow.
 
 ## Shapes
 
-- **Node & Studio Cards:** `12px` corner radius (`rounded.lg`) with full 4-side structural borders.
-- **Buttons, Inputs & Segmented Tabs:** `8px` corner radius (`rounded.md`), uniform `40px-44px` interactive height for comfortable pointer and touch targeting.
-- **Citation, Timestamp & Relation Badges:** `6px` corner radius (`rounded.sm`) with compact monospace padding (`2px 8px`).
-
-### Named Rules
-**The Directional Quadrant Handle Rule.** Every Mind Map Node exposes invisible/subtle connection handles on all four edges (`Top`, `Right`, `Bottom`, `Left`), selected dynamically from parent-child geometry so connector curves always exit cleanly without crossing card bodies.
+- **Structural Cards & Modals:** Tight architectural corners (`6px` radius) framed with crisp 4-side `2px` borders (`solid` for committed content, `dashed` amber for Staged AI Proposals).
+- **Inner Controls, Inputs & Citation Badges:** Slightly sharper `4px` radius keeping nested geometry proportional.
+- **Status & Route Pills:** Full pill (`9999px`) reserved strictly for small semantic pills (`Source-Only ON`, `?` question-branch edge pills, and status dots).
+- **Route Connector Geometry:** Exclusive smooth cubic Bezier curves (`getBezierPath`) routed cleanly via 4-side directional handles (`Top`, `Right`, `Bottom`, `Left`) with round line caps and `4.2px`-radius hollow station-circle target terminals. Same-column vertical cross-links bow gracefully around the outer right margin so neither curves nor pills slice across intermediate cards.
 
 ## Components
 
-### Buttons
-Tactile, flat-filled actions with `150ms` ease-out hover stepping (`translateY(-1px)`) and press feedback.
-- **Shape:** `8px` radius (`rounded.md`), `40px` height (`44px` on launchpad hero CTA and mobile).
-- **Primary:** Deep Petrol Teal (`#0f5257`) background, `#ffffff` ink, `10px 18px` padding. Hover darkens to `#0b3e42`.
-- **Secondary / Ghost:** Elevated white (`#ffffff`) with `1px solid #aec3d2` border; ghost actions use transparent fill shifting to `#d9ecef` on hover.
+### Enamel Studio Header
+Tactile `52px` jet-black bar (`#141517` / `#0B0D10`) anchoring studio navigation, layout modes, `Source-Only ON` emerald guardrail pill, `Recall`/`Tour`/`Gaps` labels (`xl+`), `Ctrl+K` Spotlight trigger, Undo/Redo, Tidy Layout, `Export` dropdown (with semantic `role="separator"` above the shareable URL item), BYOK indicator dot, theme toggle, and drawer toggles.
 
-### Chips
-- **Style:** `6px` radius, `JetBrains Mono` `12px`, `1px solid` hue-tinted border.
-- **State:** Citation chips (`#dbeafe` / `#1d4ed8`) open the exact source segment or seek the YouTube timestamp; Lens chips (`ELI5`, `Critic`, `First Principles`, `Code/Math`) highlight active Petrol Teal when generated on a node.
+### Primary & Secondary Buttons
+- **Shape:** `6px` radius for major CTAs (`44px` tall on Launchpad); `4px` radius inside compact Studio chrome.
+- **Primary:** Solid Signal Blue (`#0057B8` / `#4D9BFF`) with high-contrast foreground ink (`#FFFFFF` light / `#0B0D10` dark) and `2px` structural border on Launchpad.
+- **Focus / Hover:** Slight opacity/darken shift on hover; universal 2-ring Signal Blue `:focus-visible` outline.
 
-### Cards / Containers
-- **Corner Style:** `12px` radius (`rounded.lg`) with crisp 4-side borders (`1px solid #aec3d2`)—never a colored left bar down one side of a rounded card.
-- **Mind Map Node Card:** Displays hierarchy badge (`L0` root, `L1` branch), concise title, 1-2 line summary, optional inline KaTeX/code/Mermaid lens preview, clickable citation/timestamp pills, mastery status ring (`mastered` emerald, `partial` ochre, `needs_review` crimson), and hover quick-actions (`+ Expand`, `Lenses`, `Collapse`, `Delete`).
-- **Active Recall Cloze Card:** Replaces child titles and summaries with `[ ? ]` veiled slots and an inline recall input bar until evaluated by AI or manually revealed.
+### Knowledge Node Cards (3-Tier Zoom LOD)
+- **Macro (`z < 0.55`):** Level pill, child count, mastery/proposal dot, and 2-line title for effortless territory framing.
+- **Standard (`0.55 <= z < 1.05`):** + 2-line summary, `branchQuestion` pill, citation/timestamp pills, Explore Later bookmark, and hover/selected quick actions (`Ask ?`, `Expand`, `Lenses`).
+- **Detail (`z >= 1.05`):** Full evidence card with quote excerpt, inline KaTeX/code/flow lens preview, saved-for-later indicator, and mastery feedback.
+- **Dark-Mode Root Hub:** Elevated `#252A34` fill keeping L0 visibly distinct from the `#111317` drafting canvas.
 
-### Inputs / Fields
-- **Style:** Elevated white (`#ffffff`), `1px solid #aec3d2`, `8px` radius, `42px` height (or multi-line `textarea` in the Multi-Source Tray and Bi-Directional Markdown/Mermaid Editor).
-- **Focus:** Border shifts to `#0f5257` with `2px` Petrol Teal focus ring; errors highlight border `#b91c1c` with inline recovery copy directly below the field.
+### Staged AI Proposal Card
+Warm `#FFFBF0` (dark `#262014`) surface framed by `2px dashed #C87A00` (dark `#F5A524`), carrying an amber `STAGED AI PROPOSAL` badge and always-visible inline `Accept Branch` (Transit Emerald) / `Discard` actions plus per-node `This node only` accept/reject buttons.
 
-### Navigation
-- **Style:** Compact `52px` top studio bar with consistent icon-plus-label actions (`1.5px` Lucide stroke weight), zero eyebrow kickers above section headings, and responsive slide-over drawers below `1024px`.
+### Curved Bezier Route & Bypass Connectors
+- **Accepted Hierarchy:** Solid `3px` Signal Blue cubic Bezier curve with round cap and hollow station-circle anchor dot (`fill: var(--mw-card)`).
+- **Proposed / Question Branches:** `2.6px` dashed (`6 4`) Signal Amber curve carrying a dark or proposal-tinted `?` pill (`zIndex: 45`).
+- **Cross-Links:** `2.6px` dashed color-coded by relation (`contradicts` Crimson, `supports` Emerald, `depends_on` Amber, `causes`/`bridges` Signal Blue); vertical same-column cross-links bow into the outer right margin so labels stay 100% unobstructed.
+
+### Floating Exploration Trail Bar
+Jet-black enamel bar (`6px` radius, overlay lift shadow) docked bottom-left inside the Studio canvas with scrollbar-free clickable breadcrumb stops (`.mw-scroll-hidden`), `Focus Path` toggle, `Later (N)` bookmark popover, `Replay` button, and `< lg` responsive controls drawer.
+
+### Inputs, Tabs & Diagnostics
+- **Inputs / Textareas:** `2px` crisp borders, `4px–6px` radius, `autoComplete="off"`, `spellCheck={false}` on technical/key/sync fields, typographic ellipsis (`…`), `resize-none` on fixed-height Inspector summary textareas, and `overscroll-behavior: contain` on scrollable panes.
+- **Tabs:** Stacked `44px` icon+label tabs on `< sm` mobile `MultiSourceTray` (preventing truncation) transitioning to inline horizontal rows with Signal Blue bottom underlines on desktop.
+- **BYOK Test Connection Diagnostics:** Enamel modal header, official provider docs link, dashed-amber localhost-only Ollama notice, inline `Test Connection` button with plain-English actionable error titles/recovery, and browser-local privacy note.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** declare elevation once—use crisp `1px solid #aec3d2` borders at rest and apply directional shadow only on hover, selection, or floating overlays.
-- **Do** route edges via directional Top/Right/Bottom/Left handles matching the active `ELK.js` layout (`Balanced`, `Logic Tree`, `Radial`, `Flowchart`).
-- **Do** pair every spatial diagram node with clickable monospace source citations (`Page X` / `▶ MM:SS`) when grounded in uploaded PDFs or YouTube videos.
-- **Do** render every view's 5 states (`loading` skeletons, instructional `empty`, `success`, `partial error`, `fatal error`) using real studio copy.
+- **Do** route every node connector—hierarchy, cross-link, staged proposal, and mobile Launchpad preview—as a smooth cubic Bezier curve with round caps and hollow station dots on accepted targets.
+- **Do** use full 4-side `2px` borders (`solid` for committed cards, `dashed` amber for Staged AI Proposals) and keep elevation shadows exclusively on floating overlays and interactive card hovers.
+- **Do** label every synthetic demonstration view explicitly (`Interactive Sample`, `Open Interactive Flagship Demo`) and keep zero-key offline mode one click away.
+- **Do** maintain WCAG 2.1 AA contrast (`--mw-amber-ink: #8A5300` for small amber text in Light mode; `--mw-primary-ink: #0B0D10` on filled dark signals), `color-scheme` parity, `:focus-visible` rings, `touch-action: manipulation`, and `prefers-reduced-motion` support across Light and Night Transit modes.
+- **Do** keep Lucide stroke icons consistent across all controls and preview pills, using `tabular-nums` monospace strictly for evidence, numbers, and code.
 
 ### Don't:
-- **Don't** use violet, purple, or neon gradients anywhere in node palettes, buttons, or hero backgrounds.
-- **Don't** place one-sided vertical accent bars along the left edge of rounded cards; use full 4-side borders, subtle surface tints, or leading badges instead.
-- **Don't** place uppercase eyebrow kickers above headings or decorate idle surfaces with blurred frosted glass.
-- **Don't** use fake export toasts, disabled placeholder buttons, or generic spinners inside empty content regions.
+- **Don't** use straight lines or rigid orthogonal right-angle elbows for node connectors.
+- **Don't** use violet, purple, lavender, or indigo hues, gradient text, decorative frosted glass, or pastel SaaS washes anywhere.
+- **Don't** place uppercase eyebrow kickers above headings, one-sided vertical accent bars on rounded boxes, or hard offset neobrutalist shadows (`box-shadow: 4px 4px 0`).
+- **Don't** substitute Unicode glyphs or emoji for UI icons when Lucide icons belong there.
+- **Don't** collapse the Studio canvas below readable `STANDARD` zoom on laptop viewports (`<= 1360px`) by forcing both side drawers open on initial load.
