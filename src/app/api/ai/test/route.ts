@@ -12,6 +12,57 @@ import { apiError, apiSuccess, createRequestId, logger } from '@/lib/logger';
 import { checkRateLimit, getClientRateLimitKey } from '@/lib/rate-limit';
 import { AITestRequestSchema, AITestResponseDataSchema } from '@/lib/schemas';
 
+const MAX_PROBE_BODY_BYTES = 1024;
+
+async function readBoundedUtf8Body(
+  request: NextRequest,
+  maxBytes: number
+): Promise<{ ok: true; text: string } | { ok: false; reason: 'too_large' | 'read_error' }> {
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader) {
+    const contentLength = Number(contentLengthHeader);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      return { ok: false, reason: 'too_large' };
+    }
+  }
+
+  if (!request.body) {
+    return { ok: true, text: '' };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        void reader.cancel().catch(() => undefined);
+        return { ok: false, reason: 'too_large' };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, reason: 'read_error' };
+  }
+
+  if (totalBytes === 0) {
+    return { ok: true, text: '' };
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ok: true, text: new TextDecoder('utf-8', { fatal: false }).decode(merged) };
+}
+
 export async function POST(request: NextRequest) {
   const requestId = createRequestId();
   const rl = checkRateLimit(getClientRateLimitKey(request.headers, 'ai-test'), 15, 60_000);
@@ -25,21 +76,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const contentLength = Number(request.headers.get('content-length') || '0');
-  if (Number.isFinite(contentLength) && contentLength > 1024) {
-    return apiError('VALIDATION_ERROR', 'Connection test request body is too large.', requestId, 400);
+  const bodyRead = await readBoundedUtf8Body(request, MAX_PROBE_BODY_BYTES);
+  if (!bodyRead.ok) {
+    return apiError(
+      'VALIDATION_ERROR',
+      bodyRead.reason === 'too_large'
+        ? 'Connection test request body is too large.'
+        : 'Could not read connection test request body.',
+      requestId,
+      400
+    );
   }
 
-  let rawText = '';
-  try {
-    rawText = await request.text();
-  } catch {
-    return apiError('VALIDATION_ERROR', 'Could not read connection test request body.', requestId, 400);
-  }
-
-  if (rawText.length > 1024) {
-    return apiError('VALIDATION_ERROR', 'Connection test request body is too large.', requestId, 400);
-  }
+  const rawText = bodyRead.text;
 
   if (rawText.trim().length > 0) {
     let body: unknown;
