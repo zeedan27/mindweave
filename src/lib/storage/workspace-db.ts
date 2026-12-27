@@ -101,8 +101,13 @@ export async function listSavedWorkspaces(): Promise<MindMapWorkspace[]> {
   }
 }
 
-export async function saveWorkspaceToStorage(workspace: MindMapWorkspace): Promise<void> {
-  const updated: MindMapWorkspace = { ...workspace, updatedAt: Date.now() };
+export async function saveWorkspaceToStorage(
+  workspace: MindMapWorkspace,
+  options?: { preserveUpdatedAt?: boolean }
+): Promise<void> {
+  const updated: MindMapWorkspace = options?.preserveUpdatedAt
+    ? workspace
+    : { ...workspace, updatedAt: Date.now() };
   try {
     const db = await openWorkspaceDb();
     await new Promise<void>((resolve, reject) => {

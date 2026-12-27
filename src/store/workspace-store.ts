@@ -759,7 +759,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
           ...state.savedWorkspaces.filter((w) => w.id !== nextWorkspace.id),
         ],
       }));
-      void saveWorkspaceToStorage(nextWorkspace);
+      void saveWorkspaceToStorage(nextWorkspace, { preserveUpdatedAt: true });
     },
 
     tidyLayout: () => {
