@@ -259,7 +259,7 @@ export default function MultiSourceTray({ isWeaving, onWeave }: MultiSourceTrayP
                   else void handleSubmit();
                 }
               }}
-              placeholder="e.g. Memory Hierarchy & CPU Cache Coherence…"
+              placeholder="e.g. CPU Cache Coherence…"
               disabled={isWeaving}
               className="w-full sm:w-auto sm:flex-1 h-11 px-3.5 rounded-md border-2 text-sm font-medium"
               style={{

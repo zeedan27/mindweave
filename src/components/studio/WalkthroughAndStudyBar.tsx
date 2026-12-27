@@ -463,7 +463,7 @@ export default function WalkthroughAndStudyBar() {
                     type="button"
                     onClick={() => selectNode(stop.id)}
                     aria-current={isCurrent ? 'location' : undefined}
-                    className="h-7 px-2 rounded-[4px] text-[11px] font-semibold inline-flex items-center gap-1.5 max-w-[140px] whitespace-nowrap transition-colors"
+                    className="h-7 px-2 rounded-[4px] text-[11px] font-semibold inline-flex items-center gap-1.5 max-w-[165px] whitespace-nowrap transition-colors"
                     style={{
                       backgroundColor: isCurrent ? 'var(--mw-signal-blue)' : '#202329',
                       color: isCurrent ? 'var(--mw-primary-ink)' : 'var(--mw-header-ink)',
@@ -518,7 +518,7 @@ export default function WalkthroughAndStudyBar() {
             }
           >
             <Crosshair className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-            <span className="hidden 2xl:inline">Focus Path</span>
+            <span className="hidden xl:inline">Focus Path</span>
           </button>
 
           <div className="relative" ref={laterRef}>
@@ -635,7 +635,7 @@ export default function WalkthroughAndStudyBar() {
               title={trailInfo.replayTooltip}
             >
               <Play className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
-              <span className="hidden 2xl:inline">Replay Trail</span>
+              <span className="hidden xl:inline">Replay</span>
             </button>
           </span>
 

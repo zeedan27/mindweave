@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import {
+  ArrowRight,
   BookOpen,
   Check,
   Clock,
@@ -256,7 +257,6 @@ export default function StudioLaunchpad() {
                   style={{
                     backgroundColor: 'var(--mw-bg)',
                     borderColor: 'var(--mw-border-strong)',
-                    boxShadow: 'var(--mw-shadow-lift)',
                   }}
                 >
                   {/* Mini Enamel Studio Header */}
@@ -305,19 +305,29 @@ export default function StudioLaunchpad() {
 
                   {/* Curved Bezier Route Map Preview */}
                   <div className="relative p-4 sm:p-5 mw-stone-grid">
-                    {/* Smooth Cubic Bezier Connector Geometry */}
+                    {/* Smooth Cubic Bezier Connector Geometry (desktop non-scaling strokes) */}
                     <svg
                       className="hidden sm:block absolute inset-0 w-full h-full pointer-events-none"
                       viewBox="0 0 600 310"
-                      preserveAspectRatio="none"
+                      preserveAspectRatio="xMidYMid slice"
                       aria-hidden="true"
                     >
                       <path
                         d="M 224 88 C 282 88, 286 68, 340 68"
                         stroke="var(--mw-signal-blue)"
-                        strokeWidth="2.6"
+                        strokeWidth="2.8"
                         strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
                         fill="none"
+                      />
+                      <circle
+                        cx="340"
+                        cy="68"
+                        r="4"
+                        fill="var(--mw-card)"
+                        stroke="var(--mw-signal-blue)"
+                        strokeWidth="2.2"
+                        vectorEffect="non-scaling-stroke"
                       />
                       <path
                         d="M 224 102 C 284 102, 272 178, 336 178"
@@ -325,6 +335,7 @@ export default function StudioLaunchpad() {
                         strokeWidth="2.4"
                         strokeDasharray="6 5"
                         strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
                         fill="none"
                       />
                       <path
@@ -333,17 +344,18 @@ export default function StudioLaunchpad() {
                         strokeWidth="2.2"
                         strokeDasharray="5 5"
                         strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
                         fill="none"
                       />
                     </svg>
 
-                    <div className="relative grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                    <div className="relative grid grid-cols-1 sm:grid-cols-12 sm:gap-4 items-start">
                       {/* Root L0 Hub Node */}
-                      <div className="sm:col-span-5 sm:mt-4 space-y-3">
+                      <div className="sm:col-span-5 sm:mt-4">
                         <div
                           className="rounded-md border-2 p-3.5"
                           style={{
-                            backgroundColor: 'var(--mw-header)',
+                            backgroundColor: 'var(--mw-hub-bg)',
                             borderColor: 'var(--mw-border-strong)',
                             color: 'var(--mw-header-ink)',
                           }}
@@ -377,8 +389,31 @@ export default function StudioLaunchpad() {
                         </div>
                       </div>
 
+                      {/* Mobile vertical curved Bezier connector (Hub -> Evidence) */}
+                      <svg
+                        className="sm:hidden w-full h-6 pointer-events-none"
+                        viewBox="0 0 240 24"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M 60 0 C 60 14, 120 10, 120 24"
+                          stroke="var(--mw-signal-blue)"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                        <circle
+                          cx="120"
+                          cy="20"
+                          r="3.5"
+                          fill="var(--mw-card)"
+                          stroke="var(--mw-signal-blue)"
+                          strokeWidth="2"
+                        />
+                      </svg>
+
                       {/* Right Route Destinations */}
-                      <div className="sm:col-span-7 space-y-3.5">
+                      <div className="sm:col-span-7 space-y-0 sm:space-y-3.5">
                         {/* Accepted Evidence Node */}
                         <div
                           className="rounded-md border-2 p-3 space-y-2"
@@ -399,13 +434,14 @@ export default function StudioLaunchpad() {
                               Page 3 · Sec 3.2.1
                             </span>
                             <span
-                              className="px-1.5 py-0.5 rounded-sm"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm"
                               style={{
                                 backgroundColor: 'var(--mw-crimson-bg)',
                                 color: 'var(--mw-crimson)',
                               }}
                             >
-                              ▶ 04:12
+                              <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                              04:12
                             </span>
                             <span
                               className="px-1.5 py-0.5 rounded-sm"
@@ -422,6 +458,22 @@ export default function StudioLaunchpad() {
                             Keeps dot-product variance near 1 so softmax gradients never stall.
                           </p>
                         </div>
+
+                        {/* Mobile vertical curved dashed amber connector (Evidence -> Proposal) */}
+                        <svg
+                          className="sm:hidden w-full h-6 pointer-events-none"
+                          viewBox="0 0 240 24"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M 120 0 C 120 12, 82 12, 82 24"
+                            stroke="var(--mw-amber)"
+                            strokeWidth="2.2"
+                            strokeDasharray="5 4"
+                            strokeLinecap="round"
+                          />
+                        </svg>
 
                         {/* Question Pill + Staged AI Proposal Node */}
                         <div className="space-y-1.5">
@@ -477,9 +529,25 @@ export default function StudioLaunchpad() {
                       </div>
                     </div>
 
+                    {/* Mobile vertical curved dashed crimson connector (Proposal -> Tension) */}
+                    <svg
+                      className="sm:hidden w-full h-6 pointer-events-none"
+                      viewBox="0 0 240 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M 82 0 C 82 12, 138 12, 138 24"
+                        stroke="var(--mw-crimson)"
+                        strokeWidth="2.2"
+                        strokeDasharray="5 4"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+
                     {/* Cross-Source Tension Strip */}
                     <div
-                      className="relative mt-4 sm:ml-14 rounded-md border-2 px-3 py-2 flex flex-wrap items-center justify-between gap-2"
+                      className="relative sm:mt-4 sm:ml-14 rounded-md border-2 px-3 py-2 flex flex-wrap items-center justify-between gap-2"
                       style={{
                         backgroundColor: 'var(--mw-card)',
                         borderColor: 'var(--mw-crimson)',
@@ -510,9 +578,13 @@ export default function StudioLaunchpad() {
                       color: 'var(--mw-header-muted)',
                     }}
                   >
-                    <span className="truncate">
-                      <strong style={{ color: 'var(--mw-header-ink)' }}>Trail:</strong> Root →
-                      Attention → Variance
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <strong style={{ color: 'var(--mw-header-ink)' }}>Trail:</strong>
+                      <span>Root</span>
+                      <ArrowRight className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                      <span>Attention</span>
+                      <ArrowRight className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                      <span>Variance</span>
                     </span>
                     <div className="flex items-center gap-2 shrink-0">
                       <span>Focus Path</span>

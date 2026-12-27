@@ -530,7 +530,7 @@ export default function RightCognitiveDock() {
               }
               rows={3}
               aria-label="Node summary"
-              className="w-full p-2.5 rounded-[4px] border-2 text-xs leading-relaxed resize-y"
+              className="w-full p-2.5 rounded-[4px] border-2 text-xs leading-relaxed resize-none"
               style={{
                 backgroundColor: 'var(--mw-bg)',
                 borderColor: 'var(--mw-border-strong)',

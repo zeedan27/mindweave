@@ -175,7 +175,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
       }}
     >
       {/* Left: Back, Left Drawer, Editable Title, Source Count */}
-      <div className="flex items-center gap-1.5 min-w-0 flex-1 max-w-[300px]">
+      <div className="flex items-center gap-1.5 min-w-0 flex-1 max-w-[230px] 2xl:max-w-[300px]">
         <button
           type="button"
           onClick={() => setView('launchpad')}
@@ -300,10 +300,10 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           }
         >
           <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-          <span className="hidden 2xl:inline">
+          <span className="hidden xl:inline">
             {isStrictSource ? 'Source-Only ON' : 'Open Explore'}
           </span>
-          <span className="2xl:hidden">
+          <span className="xl:hidden">
             {isStrictSource ? 'Source-Only' : 'Open'}
           </span>
         </button>
@@ -328,7 +328,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
             title="Toggle Active Recall Cloze Mode"
           >
             <Eye className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-            <span className="hidden 2xl:inline">Recall</span>
+            <span className="hidden xl:inline">Recall</span>
           </button>
           <button
             type="button"
@@ -349,7 +349,7 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
             title="Toggle Guided Story Walkthrough"
           >
             <GraduationCap className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-            <span className="hidden 2xl:inline">Tour</span>
+            <span className="hidden xl:inline">Tour</span>
           </button>
         </div>
       </div>
@@ -431,13 +431,13 @@ export default function StudioHeader({ flowNodes, flowEdges }: StudioHeaderProps
           type="button"
           onClick={() => void detectBlindSpots()}
           disabled={isScanningBlindSpots}
-          className="hidden sm:flex h-8 w-8 2xl:w-auto 2xl:px-2 rounded-[4px] border text-[11px] font-bold items-center justify-center gap-1 disabled:opacity-55 hover:bg-white/10 transition-colors"
+          className="hidden sm:flex h-8 w-8 xl:w-auto xl:px-2 rounded-[4px] border text-[11px] font-bold items-center justify-center gap-1 disabled:opacity-55 hover:bg-white/10 transition-colors"
           style={enamelBtnStyle}
           aria-label="Detect blind spots"
           title="Analyze graph topology for structural blind spots"
         >
           <Radar className={`w-3.5 h-3.5 ${isScanningBlindSpots ? 'animate-spin' : ''}`} aria-hidden="true" />
-          <span className="hidden 2xl:inline">Gaps</span>
+          <span className="hidden xl:inline">Gaps</span>
         </button>
 
         {/* Export Menu */}
