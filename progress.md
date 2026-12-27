@@ -232,3 +232,56 @@
   - `architecture/maintenance.md` still reflects Cycle 1 and will be updated in Step `5.5` with `POST /api/ai/test` (`15 req/min`), canonical `npm run check`, HTTP security headers, additive `schemaVersion: 1` rollback safety, and numeric vs-baseline rollback criteria.
 - **Plan Written (`task_plan.md`):** Expanded Phase 5 into 6 checkable steps (`5.1`–`5.6`) covering working-tree/header hardening, canonical `check` + secret/dependency/Guard-the-Bar audits, fresh read-only adversarial + blind security review (`07146bc..HEAD`), compiled production server perimeter probes + live end-to-end negative-path observability proof + `/browser` release smoke test, Gate 2 matrix (`Local Checks` vs. `Target Acceptance`) + runbook finalization, and Deploy Rule release gate requiring explicit user approval before `git push` or `vercel` CLI deploy.
 - **Stop:** Paused after Phase 5 Plan Expansion; awaiting user approval to begin Phase 5 execution.
+
+### 2026-12-27 — Phase 5 Execution: Gate 2 Verification, Security Hardening & Live Production Proof
+- **Commits Shipped (named files only):**
+  - `4288040` (`chore(scope)`): Committed Cycle 2 governance, CI, spec docs, `.impeccable/surfaces/`, and archived Cycle 1 history.
+  - `6107ccc` (`chore(security)`): Added `.gitignore` scratch ignores (`.impeccable/{review,mocks,questions}`), HTTP security headers & CSP (`next.config.ts`, zero `'unsafe-eval'`, `frame-ancestors 'none'`, `frame-src https://www.youtube-nocookie.com`, `/api/:path*` `private, no-store`), `architecture/security-and-ai.md` §5, and `tools/verify-gate2.mjs` perimeter checks.
+  - `4bf300c` (`fix(security)` — Slice 5.3A): Unified canonical `isPrivateOrMetadataHost()` in `src/lib/schemas.ts` (closing `BL-14`, fixing `fc`/`fd` public HTTPS false positive, blocking IPv6 embedded/NAT64/6to4/site-local/multicast + `198.18.*`/`224.*`/`240.*`), locked Ollama loopback to port `:11434`, rejected CR/LF control chars, added `assertResolvedHostIsSafe()` DNS preflight, `redirect: 'manual'` + `3xx` block on OpenAI-compatible SDK, fail-closed `AI_BASE_URL`, default `45_000` ms timeout, expanded `scrubSecretFromMessage`, status-gated `classifyAiProviderError`, and multi-token `assessSourceCoverage`.
+  - `802b2d1` (`fix(api)` — Slice 5.3B): Streaming UTF-8 `<= 1024`-byte body cap on `POST /api/ai/test`, fail-closed `invalidByokHeader` (`400 VALIDATION_ERROR`) on `/api/expand` & `/api/chat`, framed `<workspace_context>`/`<source_segments>`/strict-mode `<conversation_history>`, non-fabricating `pickAnchorForText`, unique offline expand fallback, and anchored `modelRefused` check.
+  - `fad6c46` (`fix(store)` — Slice 5.3C): Hoisted other-batch proposed descendants in `discardProposalNodeInGraph`, preserved in-memory `updatedAt` in `cacheLayoutPositions`, logged `ADR-007` (T0 Accepted Risks: `script-src 'unsafe-inline'` and unauthenticated `/api/ai/test`), aligned `architecture/schemas.md` `groundingMode` wording, and parked `BL-15`.
+  - `bbfdd02` (`fix(security)` — Round 2 closure): Exported `extractCoverageTokens` for exact word-token overlap in `expand` (`"Pizza on Mars"` non-match verified), cross-tag delimiter & HTML5 slash-attribute escaping in `frameUntrustedUserText`, `baseUrl` `noControlChars`, Teredo/single-hextet IPv6 blocks, OpenAI `AbortController` total wall-clock timeout across retries, single/double-quoted `x-api-key` scrubbing, updated Ollama `:11434` error copy, honest DNS preflight wording, and parked `BL-16`.
+  - `500ca4d` (`fix(storage)` — Round 2 closure): Added `{ preserveUpdatedAt?: boolean }` to `saveWorkspaceToStorage` so background `cacheLayoutPositions` never bumps persisted `updatedAt`.
+- **Adversarial Reviews Completed:**
+  - `Pre-Gate 2 Adversarial Reviewer` (`09d2fb33`), `Blind Security Reviewer` (`e4f9c893`), and `Round 2 Interdiff Reviewer` (`ed3cef9c`). All `CRITICAL`/`HIGH`/`MEDIUM` findings closed (0 `CRITICAL`, 0 `HIGH` remaining; minor non-blocking legacy route alignment parked as `BL-16`, root ID sync as `BL-15`).
+- **Live HTTP Health & Perimeter Probes (Compiled Prod `:3120` — `ALL_PERIMETER_PROBES_PASSED`):**
+  - `GET /api/healthz/live` → `200`, `Cache-Control: private, no-store`, `ok: true`.
+  - `GET /api/healthz/ready` → `200`, `Cache-Control: private, no-store`, `demoAvailable: true`.
+  - `GET /` headers → `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, `HSTS: max-age=2592000`, `CSP` (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `youtube-nocookie.com`, **zero `'unsafe-eval'`**).
+  - Edge artifacts (`/.git/HEAD`, `/.git/config`, `/.env`, `/.npmrc`, `/package-lock.json`) → all `404`; `.next/static` `.js.map` count → `0`.
+  - Fail-closed `/api/__probe_404` → `404`, zero stack/path leak; CORS credential reflection → safe (empty `ACAO`/`ACAC`); `X-Forwarded-Host: evil.example` on `/?__cb=phase5` → not reflected.
+- **Live `/browser` Release Smoke Test & Negative-Path Proof (`6c66cd96`, `http://localhost:3120`, verified against `BROWSER_HOST_FACTS`):**
+  - Launchpad `1280×800` & `390×844` (Light + Night Transit `.dark`): zero horizontal overflow, `0` CSP violations.
+  - **Negative-Path 1 (BYOK Failures + Correlated Server Logs):**
+    - Ollama unreachable (`POST /api/ai/test` → `HTTP 502`, `req_6094a7f5e393472f`): UI rendered `"Local Ollama Unreachable"`; live server log recorded `{"level":"warn","event":"ai.test.failed","requestId":"req_6094a7f5e393472f","provider":"ollama","code":"AI_LOCAL_UNREACHABLE","status":502,"errorMessage":"Connection error."}`.
+    - OpenAI dummy key `sk-test-invalid-probe-00000000` (`POST /api/ai/test` → `HTTP 401`, `req_83cc0e18c73d4470`): UI rendered `"API Key Rejected"` (key NEVER echoed in visible UI text); live server log recorded `{"level":"warn","event":"ai.test.failed","requestId":"req_83cc0e18c73d4470","provider":"openai","code":"AI_AUTH_FAILED","status":401,"errorMessage":"401 Incorrect API key provided: sk-test-******************0000..."}` (zero full raw key or `x-mindweave-ai-config` leaked in log).
+  - Demo Workspace & YouTube CSP: `18/18` cubic Bezier SVG paths (`M... C...`), 3-tier Zoom LOD (`MACRO` / `STANDARD` / `DETAIL`), `youtube-nocookie.com/embed/eMlx5fFNoYc` iframe mounted & seeked (`start=252`), **`0` CSP violations**.
+  - **Negative-Path 2 (Strict Source-Only Refusal):** `"What is the best pizza recipe in Tokyo?"` → `"Not answered in your sources"` refusal callout (`Source-Only ON`).
+  - Branch by Question → `3` dashed-amber `STAGED AI PROPOSAL` cards → `Accept Branch` (`0` staged) → `Ctrl+Z` Undo (`3` staged) → `Ctrl+Shift+Z` Redo (`0` staged).
+  - Focus Path (`11 → 4 → 11` nodes), Spotlight `Ctrl+K` (`9 / 11` on `attention`, `Escape` closes), Trail Replay (`STEP 1 OF 2` → `Exit Tour`), Permanent-ID Markdown Sync (`11` `<!-- id:... -->` comments), Export SVG (`"Exported crisp SVG vector map"`).
+  - Sole browser console error: benign Chromium `"ResizeObserver loop completed with undelivered notifications."` (no uncaught app/hydration errors, `0` CSP warnings).
+  - Cleanup verified: `:3120` daemon stopped (`PORT_3120_CLOSED`), temp log/probe files removed.
+
+### Phase 5 Gate 2 Verification Matrix (`Local Checks` vs. `Target Acceptance`)
+
+| Gate 2 Check | Status | Evidence / Justification |
+|---|---|---|
+| Canonical `check` (`lint`, `typecheck`, `test`, `build`) | `PASS` | `eslint .` 0 errors, `tsc --noEmit` 0 errors, Vitest `13/13` files / `92/92` tests PASS, `next build` `11/11` routes PASS |
+| Connection handshakes (`verify:connections`) | `PASS` | `ALL_PHASE_2_HANDSHAKES_PASSED` (`5/5`) |
+| Gate 2 static & secret scan (`verify:gate2` + `gitleaks`) | `PASS` | `ALL_GATE_2_CHECKS_PASSED` (`5/5`, 91 tracked files, 16 static assets); `gitleaks` `33` commits / `0` leaks; full-history scan `0` hits; `.env` untracked |
+| Production dependency audit (`npm audit --omit=dev`) | `PASS` | `found 0 vulnerabilities` |
+| Guard the Bar | `PASS` | `0` protected config weakenings, `0` `@ts-ignore`/`eslint-disable`, `0` `.skip`/`.only`, `0` `TODO`/`FIXME`, sole empty `catch` is intentional FOUC probe (`src/app/layout.tsx:56`) |
+| Auth / RLS / Payments / Server Totals | `N/A (T0)` | Zero-login local-first IndexedDB workspace (no user DB, RLS, or payments; revisit triggers in `findings.md` & `ADR-007`) |
+| HTTP Security Headers, CSP & Perimeter Probes | `PASS` | Live probes on `:3120` (`ALL_PERIMETER_PROBES_PASSED`), zero `'unsafe-eval'`, artifacts `404`, `0` `.js.map`, `ADR-007` logged |
+| Rate Limiting (`30 req/min` AI, `15 req/min` `/api/ai/test`) | `PASS` | Verified via `tests/c2-slice3-ai-test-and-guardrails.test.ts` (`429` + `Retry-After` on 16th call) |
+| Runtime AI Guardrails & Refusals | `PASS` | Unified SSRF/DNS/redirect guards, `45_000` ms total timeout, cross-tag framing, multi-token `strictSourceOnly` refusal tested in unit + live browser |
+| DB Migrations & Backups | `N/A (T0)` | Additive `schemaVersion: 1` IndexedDB; `.mindweave.json` export/import + Error boundary recovery |
+| Health & Readiness Probes | `PASS` | Live `/api/healthz/live` & `/api/healthz/ready` HTTP `200`, `private, no-store` |
+| Live Negative-Path Observability Proof | `PASS` | Correlated `req_6094a7f5e393472f` & `req_83cc0e18c73d4470` UI diagnostics + redacted JSON server logs |
+| Rollback Procedure & Numeric Criteria | `PASS` | Documented in `architecture/maintenance.md` §3 (`schemaVersion: 1` additive compatibility + numeric triggers) |
+| Cost Caps / Durable Cloud Storage / Commercial ToS | `N/A (T0)` | Local-first BYOK + Demo (revisit at T1) |
+| Co-Pilot OS/Hardware Live Verification | `N/A (Web)` | Browser-only runtime; zero OS/hardware/native-IPC boundaries |
+| Pre-Gate 2 Adversarial & Blind Security Reviews | `PASS` | `09d2fb33`, `e4f9c893`, `ed3cef9c`; all `CRITICAL`/`HIGH`/`MEDIUM` findings closed |
+| **Local Checks** | **`PASS`** | All local checks, audits, reviews, and `verify:gate2` green |
+| **Target Acceptance (Local Compiled Production `:3120`)** | **`VERIFIED`** | Compiled `next start -p 3120` perimeter probes + live `/browser` smoke + redacted log proof complete |
+| **Target Acceptance (Remote Staging / Production Deploy)** | **`NOT PERFORMED`** | Awaiting user Deploy Rule decision (Step `5.6`: `git push origin master`, Vercel preview → prod, or local-only T0 sign-off) |

@@ -197,7 +197,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
 
 ---
 
-## Phase 5: Execution (Gate 2 Verification & Release) — PLAN EXPANDED (AWAITING EXECUTION APPROVAL)
+## Phase 5: Execution (Gate 2 Verification & Release) — GATE 2 VERIFIED (AWAITING RELEASE APPROVAL)
 
 > **Loaded Skills & References Driving This Plan:** `scope` (`SKILL.md`, `references/caching-and-scaling.md`, `references/skills-and-safety.md` Deploy Rule, `references/review-and-quality.md`, `references/ai-and-agents.md`), `requesting-code-review` (`SKILL.md`), `verification-before-completion` (`SKILL.md`), and `deployments-cicd` (`SKILL.md` — Layer 5 Vercel / Git CI Platform Pack).
 > **Tier & Runtime Scope:** T0 Local-First (`IndexedDB` + `localStorage` fallback), `web` runtime (zero sandbox-unreachable OS/hardware boundaries), Hybrid BYOK + Server AI Gateway.
@@ -205,7 +205,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
 
 ### Phase 5 Gate 2 & Release Checklist
 
-- [ ] **5.1 Working-Tree Reconciliation, HTTP Security Headers & Gate 2 Alignment (`<= 5` Code/Config Files)**
+- [x] **5.1 Working-Tree Reconciliation, HTTP Security Headers & Gate 2 Alignment (`<= 5` Code/Config Files)**
   - Inspect and commit the 8 existing uncommitted Cycle 2 governance/spec files (`.agents/hooks.json`, `.agents/rules/ui-components.md`, `.github/workflows/ci.yml`, `PRODUCT.md`, `architecture/decisions.md`, `architecture/schemas.md`, `findings.md`, `package.json`) plus `architecture/archive/cycle-01.md` and `.impeccable/surfaces/src-app-page-tsx.md` as a clean named-file commit (`chore(scope): commit Cycle 2 governance, CI, and archived Cycle 1 docs`).
   - Confirm `.gitignore` excludes `.env*` (except `.env.example`), `.next/`, `.tmp/`, and local review scratch captures (`.impeccable/review/`, `.impeccable/mocks/`, `.impeccable/questions/`) while keeping `.impeccable/design.json` and `.impeccable/surfaces/` tracked.
   - Update `architecture/security-and-ai.md` SOP *before* editing config, then add deterministic HTTP security & perimeter headers in `next.config.ts` (`references/caching-and-scaling.md` §5):
@@ -219,7 +219,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
   - Extend `tools/verify-gate2.mjs` to assert `next.config.ts` security headers (zero `'unsafe-eval'`, `frame-ancestors 'none'`, `nosniff`, `Permissions-Policy`) and `POST /api/ai/test` rate-limit/SSRF boundary checks.
   - Commit named files only and verify `npm run check` passes.
 
-- [ ] **5.2 Canonical `check`, Handshakes, Secret Scan, Dependency Audit & Guard the Bar (`Local Checks`)**
+- [x] **5.2 Canonical `check`, Handshakes, Secret Scan, Dependency Audit & Guard the Bar (`Local Checks`)**
   - Run fresh terminal verification commands and record exact counts/exit codes:
     - `npm run verify:connections` (`5/5` handshakes)
     - `npm run check` (`eslint .`, `tsc --noEmit`, `vitest run`, `next build` — matches `.github/workflows/ci.yml`)
@@ -228,12 +228,12 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
     - `npm audit --omit=dev` (production dependency security audit; remediate or log explicit Accepted Risk ADR if any advisory appears)
   - Run static **Guard the Bar** audit across the full Cycle 2 delta (`07146bc..HEAD`): confirm zero weakened thresholds/configs, zero `.skip`/weakened assertions, zero unowned `@ts-ignore`/`eslint-disable`, and zero `TODO`/`FIXME` or empty-catch stubs.
 
-- [ ] **5.3 Pre-Gate 2 Adversarial Code Review (Fresh Read-Only Subagent + Blind Security Pass)**
+- [x] **5.3 Pre-Gate 2 Adversarial Code Review (Fresh Read-Only Subagent + Blind Security Pass)**
   - Dispatch a **fresh-context, strictly read-only** adversarial reviewer (`requesting-code-review` + `references/review-and-quality.md`) on the Cycle 2 delta (`07146bc..HEAD`), grading Spec vs. Standards, Guard the Bar, AI guardrails (`references/ai-and-agents.md`), and cross-slice seams.
   - Dispatch an additional **blind pass** (patch-only, zero plan framing) focused on one-way-door security boundaries: `next.config.ts` headers/CSP, `src/app/api/ai/test/route.ts`, `src/lib/schemas.ts` `isAllowedAiBaseUrl`, `src/lib/ai/gateway.ts`, and `strictSourceOnly` refusal logic in `/api/expand` & `/api/chat`.
   - Remediate any valid `Critical`/`High`/`Important` findings (capped at 3 interdiff rounds) and re-run `npm run check` + `npm run verify:gate2`.
 
-- [ ] **5.4 Compiled Production Runtime Smoke Test, Perimeter Probes & Live Negative-Path Observability Proof**
+- [x] **5.4 Compiled Production Runtime Smoke Test, Perimeter Probes & Live Negative-Path Observability Proof**
   - Boot the compiled production build (`npm run start -- -p 3120`, isolated port, teeing structured JSON logs to `.tmp/phase5-prod-server.log`, with guaranteed process teardown on exit).
   - **Health & Readiness Probes:** Confirm `GET /api/healthz/live` and `GET /api/healthz/ready` return HTTP `200`, `Cache-Control: private, no-store`, and valid JSON (`/healthz/startup` N/A — fast stateless Next.js boot).
   - **HTTP Security & Web Perimeter Probes (Live HTTP Responses):**
@@ -248,7 +248,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
     - *Success Criteria:* All 9 flows pass visibly, `0` CSP violations, `0` uncaught JS/hydration errors, `0` horizontal overflow.
     - *Cleanup:* Stop the `:3120` server cleanly and delete `.tmp/phase5-prod-server.log` after recording redacted evidence in `progress.md`.
 
-- [ ] **5.5 Gate 2 Evidence Matrix, Runbook Finalization & Rollback Verification**
+- [x] **5.5 Gate 2 Evidence Matrix, Runbook Finalization & Rollback Verification**
   - Update `architecture/maintenance.md` for Cycle 2 (`v1.1`): add `POST /api/ai/test` (`15 req/min`), canonical `npm run check`, HTTP security headers/CSP (`next.config.ts`), `strictSourceOnly` & additive `schemaVersion: 1` post-deploy rollback safety (v1.1 local IndexedDB workspaces remain safely readable on v1.0 rollback), and **numeric vs-baseline rollback criteria** (`/api/healthz/ready != 200`, `5xx > 1%`, any CSP violation/crash on `/` or Demo load, or `npm run check` / `verify:gate2` failure).
   - Record the complete **Gate 2 Checklist** in `progress.md` with explicit T0 `Deferred`/`N/A` entries (Auth/RLS/Payments/DB Migrations/Paid Billing/Co-Pilot OS Hardware — all justified against `findings.md` Layer Decision Table) and separate **`Local Checks` (`PASS | FAIL`)** from **`Target Acceptance` (`VERIFIED | FAILED | NOT PERFORMED | N/A`)**.
   - Update `AGENTS.md` (`Current Cycle & Phase`) and commit all Phase 5 doc/runbook updates with clean `git status`.
