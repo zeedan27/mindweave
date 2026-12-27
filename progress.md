@@ -285,3 +285,14 @@
 | **Local Checks** | **`PASS`** | All local checks, audits, reviews, and `verify:gate2` green |
 | **Target Acceptance (Local Compiled Production `:3120`)** | **`VERIFIED`** | Compiled `next start -p 3120` perimeter probes + live `/browser` smoke + redacted log proof complete |
 | **Target Acceptance (Remote Staging / Production Deploy)** | **`NOT PERFORMED`** | Awaiting user Deploy Rule decision (Step `5.6`: `git push origin master`, Vercel preview → prod, or local-only T0 sign-off) |
+
+### 2026-12-27 — Pre-Release Polish: Light Mode Default & ShotGraft README Mockups
+- **Default Theme → Light Mode (`c419226`):** Updated `architecture/ui-architecture.md` §1 and removed the `prefers-color-scheme: dark` auto-dark fallback from `themeInitScript` in `src/app/layout.tsx` so MindWeave defaults to **Light Mode** on initial load (activating Night Transit `.dark` only when explicitly toggled via `mindweave_theme_v1 === 'dark'`).
+- **Live Screenshots & Verification (`http://localhost:3125`, `1440×900`):** Verified `document.documentElement.classList.contains('dark') === false` on fresh load and `true` after toggling theme; captured 4 settled screens (Launchpad Light, Studio Canvas Light, Branch-by-Question Staged AI Proposals Light, Studio Canvas Night Transit Dark) with `0` CSP/uncaught JS errors (only benign Chromium `ResizeObserver` notice). Stopped `:3125` server and removed `.tmp/shotgraft-raw/`.
+- **ShotGraft README Mockups (`D:\Projects\shotgraft\dist\cli.js`):** Generated 4 deterministic mockups + `.shotspec.json` sidecars in `docs/assets/`:
+  - `hero-banner.png` (`1600×500`, light `dot-grid`, jet-black icon — omitted ShotGraft's default lavender badge pill to preserve **Zero-Violet**)
+  - `studio-showcase-tilt.png` (`1600×900`, `macos-light`, `archival-paper`, `tilt-left`)
+  - `proposals-showcase-tilt.png` (`1600×900`, `browser-arc`, `dot-grid`, `tilt-right`)
+  - `launchpad-and-dark.png` (`1600×900`, `macos-light`, `dot-grid`, `side-by-side`)
+- **README Update:** Embedded all 4 mockups with Visual Tour, Cycle 2 (`v1.1`) feature list, canonical `npm run check`/`check:fast` commands, and updated `DESIGN.md` description (*Civic Transit Wayfinding — Light default + Night Transit dark mode*).
+- **Final Verification (Fresh Output):** `npm run check` (`eslint .`, `tsc --noEmit`, Vitest `13/13` files / `92/92` tests, `next build` `11/11` routes) PASS; `npm run verify:gate2` (`ALL_GATE_2_CHECKS_PASSED`, `99` tracked files, `16` static assets) PASS.
