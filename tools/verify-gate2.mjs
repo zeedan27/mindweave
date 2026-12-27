@@ -148,7 +148,29 @@ function checkSecurityAndGuardrails() {
     'Missing logger redaction for BYOK header/secrets'
   );
 
-  console.log('[PASS] 4. Security Boundaries, SSRF Guard & Logger Redaction');
+  const nextConfigSrc = fs.readFileSync(path.join(rootDir, 'next.config.ts'), 'utf8');
+  for (const marker of [
+    'headers',
+    'X-Content-Type-Options',
+    'X-Frame-Options',
+    'Permissions-Policy',
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+  ]) {
+    assert(nextConfigSrc.includes(marker), `next.config.ts missing security header marker: ${marker}`);
+  }
+  assert(!nextConfigSrc.includes("'unsafe-eval'"), "next.config.ts CSP must not allow 'unsafe-eval'");
+
+  const aiTestRouteSrc = fs.readFileSync(
+    path.join(rootDir, 'src', 'app', 'api', 'ai', 'test', 'route.ts'),
+    'utf8'
+  );
+  assert(
+    aiTestRouteSrc.includes('AITestRequestSchema') && aiTestRouteSrc.includes('checkRateLimit'),
+    'POST /api/ai/test must validate with AITestRequestSchema and enforce checkRateLimit'
+  );
+
+  console.log('[PASS] 4. Security Boundaries, HTTP Headers, SSRF Guard & Logger Redaction');
 }
 
 function checkHealthProbesAndRateLimiting() {

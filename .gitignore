@@ -13,6 +13,9 @@ build/
 .tmp/
 .worktrees/
 .taste-skill/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
 *.har
 cookies.json
 

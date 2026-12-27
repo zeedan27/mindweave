@@ -29,3 +29,13 @@
   - `tokens_bd` (`https://tokens.bd/v1`, default `deepseek-ai/deepseek-v4.1-flash-1017`, per `tokens-bd-api` skill)
   - `ollama` (`http://localhost:11434/v1`, default `llama3.2`, optional empty key treated as `'ollama'`)
 - `src/lib/ai/json-guard.ts` performs fence-safe balanced `{...}`/`[...]` extraction (preserving triple backticks inside JSON strings), single-pass string control-char & invalid backslash escaping (e.g., LaTeX `\sqrt`, `\frac`), string-aware trailing-comma stripping, and schema-verified truncated-JSON repair fallback before Zod validation.
+
+## 5. HTTP Security Headers & Web Perimeter
+- `next.config.ts` defines deterministic response headers for all routes (`/(.*)`):
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`
+  - `Strict-Transport-Security: max-age=2592000` (conservative 30-day starter HSTS without `includeSubDomains`/`preload`)
+  - `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:` (**zero `'unsafe-eval'`**; allows YouTube nocookie embed, FOUC theme init script, KaTeX/Tailwind inline styles, and SVG/PNG `blob:`/`data:` exports)
+- All API routes (`/api/:path*`) emit `Cache-Control: private, no-store` so AI and health-probe responses never enter shared/edge caches.
