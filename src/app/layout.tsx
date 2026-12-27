@@ -48,10 +48,8 @@ const themeInitScript = `
     var saved = localStorage.getItem('mindweave_theme_v1');
     if (saved === 'dark') {
       document.documentElement.classList.add('dark');
-    } else if (saved === 'light') {
+    } else {
       document.documentElement.classList.remove('dark');
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.documentElement.classList.add('dark');
     }
   } catch (e) {}
 })();

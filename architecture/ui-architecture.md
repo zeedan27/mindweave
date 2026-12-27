@@ -3,7 +3,8 @@
 ## 1. Authoritative Design Contract (`DESIGN.md`, `seed:0538bc1fb7b6aeff`, `ADR-006`)
 - **Primary Visual-World Owner:** `impeccable` (sole owner; replaces Cycle 1's discarded *Architectural Drafting Studio*).
 - **North Star:** *"Civic Transit Wayfinding"* — high-contrast enamel chrome, warm matte-stone canvas, crisp `2px` structural borders, unmistakable color-coded inquiry routes.
-- **Light Surface Palette (`:root`):**
+- **Light Surface Palette (`:root` — Default Theme on Initial Load):**
+  - **Default Theme Policy:** Light Mode is the default theme on initial load; Night Transit (`.dark`) activates only when the user explicitly toggles it (`localStorage` key `mindweave_theme_v1 === 'dark'`). OS `prefers-color-scheme: dark` does not auto-switch into dark mode.
   - Ground `#F4F3EE`, Left Panel `#ECEAE3`, Right Dock `#F9F8F4`, Putty `#E3E0D6`, Card `#FFFFFF`, Header Enamel `#141517`, Ink `#141517`, Ink Secondary `#4B4F57`, Border Strong `#141517`, Border Subtle `#CFCBC0`, Grid Line `rgba(20, 21, 23, 0.065)`.
   - Semantic Route Signals: Signal Blue `#0057B8` (citations, active tab underline, primary selection), Transit Emerald `#007A4D` (accepted/mastered nodes, consensus, **Source-Only ON**, **Accept Branch**), Signal Amber `#C87A00` (Staged AI Proposals on `#FFFBF0` tint with `2px dashed` border, Explore Later, partial mastery; AA small-text ink `#8A5300`), Signal Crimson `#C81E1E` (contradiction edges, YouTube timestamps, needs-review, errors).
 - **Night Transit Dark Palette (`.dark`):**
