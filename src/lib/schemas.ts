@@ -271,8 +271,10 @@ export function isPrivateOrMetadataHost(host: string): boolean {
       /^fe[cdef][0-9a-f]:/i.test(bare) ||
       bare.startsWith('::ffff:') ||
       /^::[0-9a-f]{1,4}:[0-9a-f]{1,4}$/i.test(bare) ||
+      /^::[0-9a-f]{1,4}$/i.test(bare) ||
       /^::\d+\.\d+\.\d+\.\d+$/.test(bare) ||
       /^64:ff9b:/i.test(bare) ||
+      /^2001:0{0,4}:/i.test(bare) ||
       /^2002:/i.test(bare) ||
       /^ff[0-9a-f]{2}:/i.test(bare)
     );
@@ -335,6 +337,7 @@ export const RuntimeAIConfigSchema = z.object({
     .optional(),
   baseUrl: z
     .string()
+    .refine(noControlChars, { message: 'Base URL must not contain control characters' })
     .url()
     .refine(isAllowedAiBaseUrl, {
       message:

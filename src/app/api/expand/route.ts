@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   assessSourceCoverage,
   classifyAiProviderError,
+  extractCoverageTokens,
   frameUntrustedUserText,
   isLiveAIConfigured,
   resolveRuntimeAIConfigWithSource,
@@ -41,20 +42,11 @@ const RawExpandSchema = z
     message: 'Expected at least 1 child node unless insufficientSource is true.',
   });
 
-const ANCHOR_STOPWORDS = new Set([
-  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'are', 'was', 'were',
-  'have', 'has', 'had', 'not', 'but', 'can', 'will', 'how', 'what', 'when',
-  'where', 'which', 'who', 'why', 'into', 'about', 'direct', 'answer', 'core',
-]);
-
 function hasTokenOverlap(query: string, seg: SourceSegment): boolean {
-  const tokens = query
-    .toLowerCase()
-    .split(/[^a-z0-9_]+/)
-    .filter((t) => t.length >= 2 && !ANCHOR_STOPWORDS.has(t));
-  if (tokens.length === 0) return false;
-  const hay = `${seg.heading || ''} ${seg.text}`.toLowerCase();
-  return tokens.some((tok) => hay.includes(tok));
+  const queryTokens = extractCoverageTokens(query);
+  if (queryTokens.length === 0) return false;
+  const segTokens = new Set(extractCoverageTokens(`${seg.heading || ''} ${seg.text}`));
+  return queryTokens.some((tok) => segTokens.has(tok));
 }
 
 function buildAnchor(chosen: SourceSegment): SourceAnchor {

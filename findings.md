@@ -173,6 +173,7 @@ Items parked beyond Cycle 2 (`v1.1`). Promote into `task_plan.md` at the start o
 | `BL-13` | `v2.0` (Cycle 5+, Track A) | Feature | **Local MCP Bridge** | Cycle 5+ | Expose local MindWeave maps over MCP so external coding/research agents (Claude, Cursor, Obsidian) can query or propose nodes using permanent IDs. |
 | `BL-14` | `v1.1` (Cycle 2, Phase 5) | Debt | **Deduplicate Gateway SSRF Host Check** (`src/lib/ai/gateway.ts`) | **Resolved (`4bf300c`)** | Consolidated `isPrivateOrMetadataHost()` into `src/lib/schemas.ts`, fixing `fc`/`fd` public HTTPS domain false positives. |
 | `BL-15` | `v1.2` (Cycle 3, Track B/A) | Debt | **Preserve Non-`'root'` Imported Root IDs in Sync** (`src/lib/sync/markdown-mermaid.ts`) | Next cleanup / Track B | `markdownToRootNode` / `mermaidToRootNode` currently normalize root node ID to `'root'`; preserve `existingRoot.id` so imported workspaces keep root `crossLinks` and `nodePositions`. |
+| `BL-16` | `v1.2` (Cycle 3, Track B/A) | Debt | **Fail-Closed `invalidByokHeader` on Remaining Legacy AI Routes** (`/api/blindspots`, `/api/lens`, `/api/study/evaluate`, `/api/weave`) | Next cleanup / Track B | `/api/ai/test`, `/api/expand`, and `/api/chat` return `400 VALIDATION_ERROR` on invalid BYOK headers; align the 4 Cycle 1 routes to `resolveRuntimeAIConfigWithSource()`. |
 
 ### Explicit Non-Goals ("Not now")
 - Hosted multi-tenant SaaS service

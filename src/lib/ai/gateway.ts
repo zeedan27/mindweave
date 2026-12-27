@@ -110,7 +110,10 @@ export function isSafeGatewayBaseUrl(rawUrl: string, provider: AIProviderId): bo
   }
 }
 
-async function assertResolvedHostIsSafe(rawUrl: string, provider: AIProviderId): Promise<void> {
+export async function assertResolvedHostIsSafe(
+  rawUrl: string,
+  provider: AIProviderId
+): Promise<void> {
   const parsed = new URL(rawUrl);
   const bare = parsed.hostname
     .toLowerCase()
@@ -228,7 +231,7 @@ function parseByokHeaderDetailed(headerValue: string | null): {
         return {
           config: null,
           invalidReason:
-            'Custom AI baseUrl must use https:// or http://localhost / http://127.0.0.1 (private/metadata IPs are blocked).',
+            'Custom AI baseUrl must use https:// or http://localhost:11434 / http://127.0.0.1:11434 (private/metadata IPs are blocked).',
         };
       }
       return {
@@ -241,7 +244,7 @@ function parseByokHeaderDetailed(headerValue: string | null): {
         config: null,
         invalidReason:
           parsed.data.provider === 'ollama'
-            ? 'Custom Ollama baseUrl must use https:// (public) or http://localhost / http://127.0.0.1.'
+            ? 'Custom Ollama baseUrl must use https:// (public) or http://localhost:11434 / http://127.0.0.1:11434 / http://[::1]:11434.'
             : 'Custom AI baseUrl must use a public https:// endpoint (localhost, private, and metadata IPs are blocked).',
       };
     }
@@ -473,25 +476,39 @@ export async function runAICompletion(req: AICompletionRequest): Promise<string>
     ],
   };
 
+  const openaiController = new AbortController();
+  const openaiTimer = setTimeout(() => openaiController.abort(), effectiveTimeoutMs);
+
   let completion;
-  if (jsonMode) {
-    try {
-      completion = await client.chat.completions.create({
-        ...basePayload,
-        response_format: { type: 'json_object' },
+  try {
+    if (jsonMode) {
+      try {
+        completion = await client.chat.completions.create(
+          {
+            ...basePayload,
+            response_format: { type: 'json_object' },
+          },
+          { signal: openaiController.signal }
+        );
+      } catch (err) {
+        const isBadRequest =
+          err !== null &&
+          typeof err === 'object' &&
+          'status' in err &&
+          (err as { status?: unknown }).status === 400;
+        if (!isBadRequest) throw err;
+        logger.warn('ai.json_mode.fallback', { provider: config.provider, model });
+        completion = await client.chat.completions.create(basePayload, {
+          signal: openaiController.signal,
+        });
+      }
+    } else {
+      completion = await client.chat.completions.create(basePayload, {
+        signal: openaiController.signal,
       });
-    } catch (err) {
-      const isBadRequest =
-        err !== null &&
-        typeof err === 'object' &&
-        'status' in err &&
-        (err as { status?: unknown }).status === 400;
-      if (!isBadRequest) throw err;
-      logger.warn('ai.json_mode.fallback', { provider: config.provider, model });
-      completion = await client.chat.completions.create(basePayload);
     }
-  } else {
-    completion = await client.chat.completions.create(basePayload);
+  } finally {
+    clearTimeout(openaiTimer);
   }
 
   if (completion.choices[0]?.finish_reason === 'length') {
@@ -516,8 +533,8 @@ export function scrubSecretFromMessage(message: string, apiKey?: string): string
   }
   return scrubbed
     .replace(/Bearer\s+[^\s"']+/gi, 'Bearer [REDACTED]')
-    .replace(/("?x-api-key"?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[REDACTED]')
-    .replace(/("?x-goog-api-key"?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[REDACTED]')
+    .replace(/(['"]?x-api-key['"]?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[REDACTED]')
+    .replace(/(['"]?x-goog-api-key['"]?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[REDACTED]')
     .replace(/(api_key\s*=\s*)[^\s&"',;]+/gi, '$1[REDACTED]')
     .replace(/([?&]key=)[^\s&"',;]+/gi, '$1[REDACTED]');
 }
@@ -588,6 +605,9 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
     };
   }
 
+  const isLocalTarget =
+    isLocalhostUrl(config.baseUrl) || (config.provider === 'ollama' && !config.baseUrl);
+
   if (
     status === 404 ||
     (!status && /model.*(?:not found|does not exist)/i.test(rawMsg))
@@ -596,7 +616,7 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
       code: 'AI_MODEL_NOT_FOUND',
       status: 404,
       message: `Model "${model}" was not found for ${providerLabel}. Verify the model name in Settings${
-        config.provider === 'ollama' ? ' or pull it locally with ollama pull' : ''
+        config.provider === 'ollama' && isLocalTarget ? ' or pull it locally with ollama pull' : ''
       }.`,
     };
   }
@@ -612,9 +632,6 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
       retryAfterSec: readNumericHeader(errObj?.headers, 'retry-after'),
     };
   }
-
-  const isLocalTarget =
-    isLocalhostUrl(config.baseUrl) || (config.provider === 'ollama' && !config.baseUrl);
   const isConnectionOrTimeout =
     networkCode === 'ECONNREFUSED' ||
     networkCode === 'ECONNRESET' ||
@@ -693,7 +710,7 @@ function stemCoverageToken(token: string): string {
   return token;
 }
 
-function extractCoverageTokens(text: string): string[] {
+export function extractCoverageTokens(text: string): string[] {
   const tokens = text
     .toLowerCase()
     .split(/[^a-z0-9_]+/)
@@ -743,9 +760,20 @@ export function assessSourceCoverage(
   };
 }
 
+const PROMPT_DELIMITER_TAGS = [
+  'user_question',
+  'workspace_context',
+  'source_segments',
+  'conversation_history',
+];
+
 export function frameUntrustedUserText(tagName: string, text: string): string {
-  const escapedTag = tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const tagPattern = new RegExp(`<\\s*/?\\s*${escapedTag}(?:\\s+[^>]*)?\\s*>?`, 'gi');
-  const safe = text.replace(tagPattern, '[escaped]');
+  const tags = Array.from(new Set([tagName, ...PROMPT_DELIMITER_TAGS]));
+  let safe = text;
+  for (const t of tags) {
+    const escapedTag = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const tagPattern = new RegExp(`<\\s*/?\\s*${escapedTag}(?:[\\s/][^>]*)?\\s*>?`, 'gi');
+    safe = safe.replace(tagPattern, '[escaped]');
+  }
   return `<${tagName}>\n${safe}\n</${tagName}>`;
 }

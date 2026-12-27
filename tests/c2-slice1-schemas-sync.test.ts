@@ -300,6 +300,8 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
       'https://[::169.254.169.254]/v1',
       'https://[64:ff9b::169.254.169.254]/v1',
       'https://[2002:7f00:0001::]/v1',
+      'https://[2001:0000:4136:e378::1]/v1',
+      'https://[::1234]/v1',
       'https://[fec0::1]/v1',
       'https://[ff02::1]/v1',
       'https://198.18.0.1/v1',
@@ -349,6 +351,12 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
       RuntimeAIConfigSchema.safeParse({
         provider: 'openai',
         model: 'gpt-4o-mini\nmalicious',
+      }).success
+    ).toBe(false);
+    expect(
+      RuntimeAIConfigSchema.safeParse({
+        provider: 'openai',
+        baseUrl: 'https://api.openai.com/v1\r\nX-Evil: 1',
       }).success
     ).toBe(false);
 

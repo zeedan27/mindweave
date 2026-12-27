@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
   if (config.baseUrl && !isSafeGatewayBaseUrl(config.baseUrl, config.provider)) {
     return apiError(
       'VALIDATION_ERROR',
-      'Custom AI baseUrl must use a public https:// endpoint (or http://localhost for Ollama).',
+      'Custom AI baseUrl must use a public https:// endpoint (or http://localhost:11434 for Ollama).',
       requestId,
       400
     );
