@@ -243,7 +243,63 @@ export const AIProviderIdSchema = z.enum([
 export type AIProviderId = z.infer<typeof AIProviderIdSchema>;
 
 /**
- * Prevents SSRF by permitting only HTTPS remote origins or explicit local Ollama loopback.
+ * Canonical host safety check shared between Zod validation and gateway runtime SSRF/DNS guards.
+ */
+export function isPrivateOrMetadataHost(host: string): boolean {
+  const lower = host.trim().toLowerCase();
+  const bare = (
+    lower.startsWith('[') && lower.endsWith(']') ? lower.slice(1, -1) : lower
+  ).replace(/\.+$/, '');
+
+  if (
+    bare === 'localhost' ||
+    bare.endsWith('.localhost') ||
+    bare === '0.0.0.0' ||
+    bare === 'metadata.google.internal' ||
+    bare.endsWith('.internal') ||
+    bare === '::1' ||
+    bare === '::'
+  ) {
+    return true;
+  }
+
+  if (bare.includes(':')) {
+    return (
+      bare.startsWith('fc') ||
+      bare.startsWith('fd') ||
+      /^fe[89ab][0-9a-f]:/i.test(bare) ||
+      /^fe[cdef][0-9a-f]:/i.test(bare) ||
+      bare.startsWith('::ffff:') ||
+      /^::[0-9a-f]{1,4}:[0-9a-f]{1,4}$/i.test(bare) ||
+      /^::\d+\.\d+\.\d+\.\d+$/.test(bare) ||
+      /^64:ff9b:/i.test(bare) ||
+      /^2002:/i.test(bare) ||
+      /^ff[0-9a-f]{2}:/i.test(bare)
+    );
+  }
+
+  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(bare);
+  if (ipv4Match) {
+    const a = Number(ipv4Match[1]);
+    const b = Number(ipv4Match[2]);
+    return (
+      a === 0 ||
+      a === 10 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      a >= 224
+    );
+  }
+
+  return false;
+}
+
+/**
+ * Prevents SSRF by permitting only public HTTPS origins or local Ollama on loopback port 11434.
  */
 export function isAllowedAiBaseUrl(rawUrl: string): boolean {
   try {
@@ -252,46 +308,13 @@ export function isAllowedAiBaseUrl(rawUrl: string): boolean {
       return false;
     }
     const host = parsed.hostname.toLowerCase();
-    const bare = (
-      host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
-    ).replace(/\.+$/, '');
     if (parsed.protocol === 'https:') {
-      if (
-        bare === 'localhost' ||
-        bare.endsWith('.localhost') ||
-        bare === '0.0.0.0' ||
-        bare === 'metadata.google.internal' ||
-        bare.endsWith('.internal') ||
-        bare === '::1' ||
-        bare === '::'
-      ) {
-        return false;
-      }
-      if (
-        bare.includes(':') &&
-        (bare.startsWith('fc') ||
-          bare.startsWith('fd') ||
-          /^fe[89ab][0-9a-f]:/i.test(bare) ||
-          bare.startsWith('::ffff:'))
-      ) {
-        return false;
-      }
-      if (
-        bare.startsWith('0.') ||
-        bare.startsWith('127.') ||
-        bare.startsWith('169.254.') ||
-        bare.startsWith('10.') ||
-        bare.startsWith('192.168.') ||
-        /^172\.(1[6-9]|2\d|3[01])\./.test(bare) ||
-        /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(bare)
-      ) {
-        return false;
-      }
-      return true;
+      return !isPrivateOrMetadataHost(host);
     }
     if (
       parsed.protocol === 'http:' &&
-      (host === 'localhost' || host === '127.0.0.1' || host === '[::1]')
+      (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') &&
+      parsed.port === '11434'
     ) {
       return true;
     }
@@ -301,18 +324,28 @@ export function isAllowedAiBaseUrl(rawUrl: string): boolean {
   }
 }
 
+const noControlChars = (val: string): boolean => !/[\r\n\x00-\x1f\x7f]/.test(val);
+
 export const RuntimeAIConfigSchema = z.object({
   provider: AIProviderIdSchema,
-  apiKey: z.string().max(512).optional(),
+  apiKey: z
+    .string()
+    .max(512)
+    .refine(noControlChars, { message: 'API key must not contain control characters' })
+    .optional(),
   baseUrl: z
     .string()
     .url()
     .refine(isAllowedAiBaseUrl, {
       message:
-        'Custom AI baseUrl must use a public https:// endpoint or http://localhost / http://127.0.0.1 / http://[::1] without embedded credentials',
+        'Custom AI baseUrl must use a public https:// endpoint or http://localhost:11434 / http://127.0.0.1:11434 / http://[::1]:11434 without embedded credentials',
     })
     .optional(),
-  model: z.string().max(160).optional(),
+  model: z
+    .string()
+    .max(160)
+    .refine(noControlChars, { message: 'Model name must not contain control characters' })
+    .optional(),
   explicitlyConfigured: z.boolean().optional(),
 });
 export type RuntimeAIConfig = z.infer<typeof RuntimeAIConfigSchema>;

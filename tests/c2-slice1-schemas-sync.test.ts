@@ -13,7 +13,9 @@ import {
   MindMapWorkspaceSchema,
   NodePositionSchema,
   ProposalStatusSchema,
+  RuntimeAIConfigSchema,
   isAllowedAiBaseUrl,
+  isPrivateOrMetadataHost,
 } from '@/lib/schemas';
 import {
   markdownToRootNode,
@@ -294,6 +296,15 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
       'https://[fe81::1]/v1',
       'https://[febf::1]/v1',
       'https://[::ffff:127.0.0.1]/v1',
+      'https://[::127.0.0.1]/v1',
+      'https://[::169.254.169.254]/v1',
+      'https://[64:ff9b::169.254.169.254]/v1',
+      'https://[2002:7f00:0001::]/v1',
+      'https://[fec0::1]/v1',
+      'https://[ff02::1]/v1',
+      'https://198.18.0.1/v1',
+      'https://224.0.0.1/v1',
+      'https://240.0.0.1/v1',
       'https://metadata.google.internal/v1',
       'https://metadata.google.internal./v1',
       'https://api.internal/v1',
@@ -302,6 +313,9 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
       'http://user:pass@localhost:11434/v1',
       'http://0.0.0.0:11434/v1',
       'http://10.0.0.1:11434/v1',
+      'http://localhost:8080/v1',
+      'http://127.0.0.1:6379/v1',
+      'http://localhost/v1',
     ];
     for (const url of blockedUrls) {
       expect(isAllowedAiBaseUrl(url), `expected blocked: ${url}`).toBe(false);
@@ -310,6 +324,8 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
     const allowedUrls = [
       'https://api.openai.com/v1',
       'https://tokens.bd/v1',
+      'https://fc-proxy.example.com/v1',
+      'https://fdn.example.com/v1',
       'https://fcloud.example.com/v1',
       'http://localhost:11434/v1',
       'http://127.0.0.1:11434/v1',
@@ -318,6 +334,23 @@ describe('Cycle 2 Slice C2-1: Additive schemaVersion 1 contracts & permanent-ID 
     for (const url of allowedUrls) {
       expect(isAllowedAiBaseUrl(url), `expected allowed: ${url}`).toBe(true);
     }
+
+    expect(isPrivateOrMetadataHost('fc-proxy.example.com')).toBe(false);
+    expect(isPrivateOrMetadataHost('fd00::1')).toBe(true);
+    expect(isPrivateOrMetadataHost('198.18.0.1')).toBe(true);
+
+    expect(
+      RuntimeAIConfigSchema.safeParse({
+        provider: 'openai',
+        apiKey: 'sk-valid\r\nX-Injected: 1',
+      }).success
+    ).toBe(false);
+    expect(
+      RuntimeAIConfigSchema.safeParse({
+        provider: 'openai',
+        model: 'gpt-4o-mini\nmalicious',
+      }).success
+    ).toBe(false);
 
     expect(AITestRequestSchema.safeParse({}).success).toBe(true);
     expect(AITestRequestSchema.safeParse({ extra: 'nope' }).success).toBe(false);

@@ -7,10 +7,14 @@
 
 ## 2. Secret Hygiene & SSRF Prevention
 - Client BYOK configuration is supplied via `x-mindweave-ai-config` (Base64-encoded UTF-8 JSON) and validated strictly against `RuntimeAIConfigSchema`.
-- `resolveRuntimeAIConfigWithSource()` rejects malformed, credential-bearing (`username`/`password`), or SSRF-violating `x-mindweave-ai-config` headers with `invalidByokHeader: true` so `POST /api/ai/test` returns HTTP `400 VALIDATION_ERROR` instead of silently falling back to `server_env`.
-- `isAllowedAiBaseUrl()` rejects embedded credentials (`username`/`password`), blocks private/loopback/link-local/RFC1918/CGNAT/IPv6-ULA/IPv6-link-local/IPv6-mapped/`*.internal` hosts on `https://`, and permits `http://` only on explicit loopback (`localhost`, `127.0.0.1`, `[::1]`) without credentials.
+- `resolveRuntimeAIConfigWithSource()` rejects malformed, credential-bearing (`username`/`password`), or SSRF-violating `x-mindweave-ai-config` headers with `invalidByokHeader: true` so `POST /api/ai/test`, `POST /api/expand`, and `POST /api/chat` return HTTP `400 VALIDATION_ERROR` instead of silently falling back to `server_env` or offline output.
+- `isPrivateOrMetadataHost()` (single canonical helper in `src/lib/schemas.ts`) and `isAllowedAiBaseUrl()` reject embedded credentials, block private/loopback/link-local/RFC1918/CGNAT/`198.18.0.0/15`/multicast/reserved/IPv6-ULA/IPv6-link-local/IPv6-site-local/IPv6-mapped/IPv4-compatible/NAT64/6to4/IPv6-multicast/`*.internal` hosts on `https://`, and permit `http://` only on explicit loopback (`localhost`, `127.0.0.1`, `[::1]`) strictly on Ollama port `11434`.
+- `resolveEnvAIConfig()` fails closed when `AI_BASE_URL` is invalid or unsafe (logging `ai.env.invalid_base_url` and clearing `apiKey` + `explicitlyConfigured`) so server keys are never silently sent to default public provider endpoints.
+- Before outbound provider requests, `gateway.ts` runs `assertResolvedHostIsSafe()` via DNS lookup (blocking domains resolving to private/metadata IPs), enforces `redirect: 'manual'` and explicitly rejects `3xx` responses across both Anthropic and OpenAI-compatible SDK calls, and applies a default `45_000` ms wall-clock timeout across Google Gemini, Anthropic, and OpenAI-compatible completions.
+- `RuntimeAIConfigSchema` rejects CR/LF/control characters in `apiKey` and `model`.
 - `src/lib/logger.ts` recursively scrubs `apiKey`, `api_key`, `authorization`, `token`, and `x-mindweave-ai-config` to `[REDACTED]` before printing structured JSON logs.
-- `scrubSecretFromMessage()` strips any configured `apiKey` value and `Bearer ...` tokens from error text before structured logging, and `classifyAiProviderError()` never echoes raw upstream error bodies or API keys back to clients.
+- `scrubSecretFromMessage()` strips any configured `apiKey` value (raw & URI-encoded), `Bearer ...`, `x-api-key` (including JSON-quoted), `x-goog-api-key`, `api_key=`, and `?key=`/`&key=` query tokens from error text before structured logging, and `classifyAiProviderError()` never echoes raw upstream error bodies or API keys back to clients.
+- `frameUntrustedUserText()` escapes regex metacharacters in tag names and neutralizes opening, closing, and truncated tag prefixes; `assessSourceCoverage()` excludes high-frequency non-domain stopwords, never falls back to bibliography-only segments, and requires `>= 2` matched tokens when a query has `>= 3` content tokens.
 - All API JSON responses emit `Cache-Control: private, no-store`.
 
 ## 3. Rate Limiting

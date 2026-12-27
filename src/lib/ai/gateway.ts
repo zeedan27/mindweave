@@ -1,3 +1,5 @@
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import OpenAI from 'openai';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { isReferenceSegment } from '@/lib/ingestion/segment-ranker';
@@ -10,6 +12,7 @@ import {
   RuntimeAIConfigSchema,
   SourceSegment,
   isAllowedAiBaseUrl,
+  isPrivateOrMetadataHost,
 } from '@/lib/schemas';
 
 export interface ProviderMeta {
@@ -83,42 +86,6 @@ function hasEmbeddedUrlCredentials(rawUrl: string): boolean {
   }
 }
 
-function isPrivateOrMetadataHost(host: string): boolean {
-  const lower = host.toLowerCase();
-  if (
-    lower === 'localhost' ||
-    lower === '0.0.0.0' ||
-    lower === 'metadata.google.internal' ||
-    lower.endsWith('.internal') ||
-    lower === '::1' ||
-    lower === '[::1]' ||
-    lower === '::' ||
-    lower === '[::]'
-  ) {
-    return true;
-  }
-  const bare = lower.startsWith('[') && lower.endsWith(']') ? lower.slice(1, -1) : lower;
-  if (
-    bare.startsWith('fc') ||
-    bare.startsWith('fd') ||
-    bare.startsWith('fe80:') ||
-    bare.startsWith('::ffff:')
-  ) {
-    return true;
-  }
-  if (
-    bare.startsWith('127.') ||
-    bare.startsWith('169.254.') ||
-    bare.startsWith('10.') ||
-    bare.startsWith('192.168.') ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(bare) ||
-    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(bare)
-  ) {
-    return true;
-  }
-  return false;
-}
-
 export function isSafeGatewayBaseUrl(rawUrl: string, provider: AIProviderId): boolean {
   if (!isAllowedAiBaseUrl(rawUrl) || hasEmbeddedUrlCredentials(rawUrl)) {
     return false;
@@ -133,13 +100,68 @@ export function isSafeGatewayBaseUrl(rawUrl: string, provider: AIProviderId): bo
         provider === 'ollama' &&
         (parsed.hostname === 'localhost' ||
           parsed.hostname === '127.0.0.1' ||
-          parsed.hostname === '[::1]')
+          parsed.hostname === '[::1]') &&
+        parsed.port === '11434'
       );
     }
     return false;
   } catch {
     return false;
   }
+}
+
+async function assertResolvedHostIsSafe(rawUrl: string, provider: AIProviderId): Promise<void> {
+  const parsed = new URL(rawUrl);
+  const bare = parsed.hostname
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.+$/, '');
+
+  if (
+    provider === 'ollama' &&
+    parsed.protocol === 'http:' &&
+    (bare === 'localhost' || bare === '127.0.0.1' || bare === '::1') &&
+    parsed.port === '11434'
+  ) {
+    return;
+  }
+
+  if (net.isIP(bare) !== 0) {
+    if (isPrivateOrMetadataHost(bare)) {
+      throw new Error('Resolved AI host is private or restricted.');
+    }
+    return;
+  }
+
+  let addresses: Array<{ address: string }>;
+  try {
+    addresses = await dns.lookup(bare, { all: true });
+  } catch {
+    // Allow fetch layer to handle DNS/network errors deterministically (including mocked fetch tests).
+    return;
+  }
+
+  for (const entry of addresses) {
+    if (isPrivateOrMetadataHost(entry.address)) {
+      throw new Error('Resolved AI host is private or restricted.');
+    }
+  }
+}
+
+async function safeNoRedirectFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  const res = await fetch(input, { ...init, redirect: 'manual' });
+  if (res.status >= 300 && res.status < 400) {
+    void res.body?.cancel().catch(() => undefined);
+    const err = new Error('AI provider redirect blocked for security.') as Error & {
+      status?: number;
+    };
+    err.status = res.status;
+    throw err;
+  }
+  return res;
 }
 
 function isLocalhostUrl(rawUrl?: string): boolean {
@@ -245,13 +267,23 @@ function resolveEnvAIConfig(): RuntimeAIConfig {
   const provider: AIProviderId = providerParsed.success ? providerParsed.data : 'openai';
   const apiKey = process.env.AI_API_KEY?.trim() || undefined;
   const rawBaseUrl = process.env.AI_BASE_URL?.trim() || undefined;
-  const baseUrl = rawBaseUrl && isSafeGatewayBaseUrl(rawBaseUrl, provider) ? rawBaseUrl : undefined;
   const model = process.env.AI_MODEL?.trim() || undefined;
+
+  if (rawBaseUrl && !isSafeGatewayBaseUrl(rawBaseUrl, provider)) {
+    logger.warn('ai.env.invalid_base_url', { provider });
+    return {
+      provider,
+      apiKey: undefined,
+      baseUrl: undefined,
+      model,
+      explicitlyConfigured: false,
+    };
+  }
 
   return {
     provider,
     apiKey,
-    baseUrl,
+    baseUrl: rawBaseUrl,
     model,
     explicitlyConfigured: Boolean(apiKey || process.env.AI_PROVIDER?.trim() === 'ollama'),
   };
@@ -323,6 +355,7 @@ export async function runAICompletion(req: AICompletionRequest): Promise<string>
   } = req;
   const defaults = PROVIDER_DEFAULTS[config.provider];
   const model = config.model || defaults.defaultModel;
+  const effectiveTimeoutMs = timeoutMs !== undefined && timeoutMs > 0 ? timeoutMs : 45_000;
 
   if (!isLiveAIConfigured(config)) {
     throw new Error('AI_KEY_MISSING');
@@ -346,10 +379,7 @@ export async function runAICompletion(req: AICompletionRequest): Promise<string>
     });
 
     const promptText = `${systemPrompt}\n\n${userPrompt}`;
-    const result = await chat.sendMessage(
-      promptText,
-      timeoutMs !== undefined && timeoutMs > 0 ? { timeout: timeoutMs } : undefined
-    );
+    const result = await chat.sendMessage(promptText, { timeout: effectiveTimeoutMs });
     const finishReason = result.response.candidates?.[0]?.finishReason;
     if (finishReason === 'MAX_TOKENS') {
       logger.warn('ai.completion.truncated', {
@@ -363,19 +393,18 @@ export async function runAICompletion(req: AICompletionRequest): Promise<string>
 
   if (config.provider === 'anthropic') {
     const parsedAnthropicUrl = new URL(config.baseUrl || defaults.defaultBaseUrl);
+    await assertResolvedHostIsSafe(parsedAnthropicUrl.toString(), config.provider);
     const cleanPath = parsedAnthropicUrl.pathname.replace(/\/+$/, '');
     parsedAnthropicUrl.pathname = cleanPath.endsWith('/v1')
       ? `${cleanPath}/messages`
       : `${cleanPath}/v1/messages`;
     const messagesUrl = parsedAnthropicUrl.toString();
-    const useTimeout = timeoutMs !== undefined && timeoutMs > 0;
-    const controller = useTimeout ? new AbortController() : null;
-    const timer = controller && useTimeout ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs);
 
     try {
-      const response = await fetch(messagesUrl, {
+      const response = await safeNoRedirectFetch(messagesUrl, {
         method: 'POST',
-        redirect: 'manual',
         headers: {
           'content-type': 'application/json',
           'x-api-key': config.apiKey || '',
@@ -391,7 +420,7 @@ export async function runAICompletion(req: AICompletionRequest): Promise<string>
             { role: 'user', content: userPrompt },
           ],
         }),
-        ...(controller ? { signal: controller.signal } : {}),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -418,17 +447,19 @@ export async function runAICompletion(req: AICompletionRequest): Promise<string>
       }
       return payload.content?.find((b) => b.type === 'text')?.text ?? '';
     } finally {
-      if (timer) clearTimeout(timer);
+      clearTimeout(timer);
     }
   }
 
   // OpenAI, Groq, Tokens.bd, Ollama via OpenAI-compatible SDK
   const baseURL = config.baseUrl || defaults.defaultBaseUrl;
+  await assertResolvedHostIsSafe(baseURL, config.provider);
   const client = new OpenAI({
     apiKey: config.apiKey || 'ollama',
     baseURL,
     maxRetries: maxRetries ?? 2,
-    ...(timeoutMs !== undefined && timeoutMs > 0 ? { timeout: timeoutMs } : {}),
+    timeout: effectiveTimeoutMs,
+    fetch: safeNoRedirectFetch,
   });
 
   const basePayload = {
@@ -485,8 +516,10 @@ export function scrubSecretFromMessage(message: string, apiKey?: string): string
   }
   return scrubbed
     .replace(/Bearer\s+[^\s"']+/gi, 'Bearer [REDACTED]')
-    .replace(/(x-api-key\s*[:=]\s*)[^\s"',;]+/gi, '$1[REDACTED]')
-    .replace(/(api_key\s*=\s*)[^\s&"',;]+/gi, '$1[REDACTED]');
+    .replace(/("?x-api-key"?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[REDACTED]')
+    .replace(/("?x-goog-api-key"?\s*[:=]\s*["']?)[^\s"',;]+/gi, '$1[REDACTED]')
+    .replace(/(api_key\s*=\s*)[^\s&"',;]+/gi, '$1[REDACTED]')
+    .replace(/([?&]key=)[^\s&"',;]+/gi, '$1[REDACTED]');
 }
 
 export interface ClassifiedAiError {
@@ -546,7 +579,7 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
   if (
     status === 401 ||
     status === 403 ||
-    /incorrect api key|invalid api key|unauthorized|authentication failed/i.test(rawMsg)
+    (!status && /incorrect api key|invalid api key|unauthorized|authentication failed/i.test(rawMsg))
   ) {
     return {
       code: 'AI_AUTH_FAILED',
@@ -555,7 +588,10 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
     };
   }
 
-  if (status === 404 || /model.*(?:not found|does not exist)/i.test(rawMsg)) {
+  if (
+    status === 404 ||
+    (!status && /model.*(?:not found|does not exist)/i.test(rawMsg))
+  ) {
     return {
       code: 'AI_MODEL_NOT_FOUND',
       status: 404,
@@ -565,7 +601,10 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
     };
   }
 
-  if (status === 429 || /rate limit|quota exceeded|too many requests/i.test(rawMsg)) {
+  if (
+    status === 429 ||
+    (!status && /rate limit|quota exceeded|too many requests/i.test(rawMsg))
+  ) {
     return {
       code: 'RATE_LIMITED',
       status: 429,
@@ -574,7 +613,8 @@ export function classifyAiProviderError(err: unknown, config: RuntimeAIConfig): 
     };
   }
 
-  const isLocalTarget = config.provider === 'ollama' || isLocalhostUrl(config.baseUrl);
+  const isLocalTarget =
+    isLocalhostUrl(config.baseUrl) || (config.provider === 'ollama' && !config.baseUrl);
   const isConnectionOrTimeout =
     networkCode === 'ECONNREFUSED' ||
     networkCode === 'ECONNRESET' ||
@@ -631,6 +671,13 @@ const COVERAGE_STOPWORDS = new Set([
   'which', 'who', 'why', 'into', 'about', 'than', 'then', 'them', 'they', 'their',
   'there', 'these', 'those', 'does', 'did', 'its', 'our', 'your', 'you', 'also',
   'is', 'am', 'be', 'do', 'to', 'of', 'in', 'on', 'at', 'by', 'as', 'or', 'an', 'it',
+  // High-frequency non-domain English words (prevents single-token strictSourceOnly bypasses)
+  'best', 'good', 'bad', 'time', 'more', 'most', 'make', 'made', 'new', 'old',
+  'one', 'two', 'use', 'used', 'get', 'got', 'out', 'no', 'so', 'up', 'go',
+  'way', 'like', 'just', 'if', 'we', 'us', 'my', 'me', 'he', 'she', 'his', 'her',
+  'all', 'any', 'some', 'very', 'much', 'many', 'only', 'even', 'still', 'back',
+  'here', 'over', 'such', 'well', 'want', 'need', 'give', 'take', 'find', 'show',
+  'help', 'work', 'part', 'case', 'fact', 'thing', 'things',
   // Branch-by-Question preset cue words
   'happen', 'happened', 'came', 'next', 'disagree', 'disagrees', 'should', 'know',
   'first', 'explain', 'tell', 'summarize',
@@ -666,7 +713,9 @@ export function assessSourceCoverage(
   }
 
   const bodySegments = segments.filter((s) => !isReferenceSegment(s));
-  const pool = bodySegments.length > 0 ? bodySegments : segments;
+  if (bodySegments.length === 0) {
+    return { hasCoverage: false, matchedSegments: [] };
+  }
 
   const primaryTokens = extractCoverageTokens(primaryQuery);
   const queryTokens =
@@ -675,7 +724,8 @@ export function assessSourceCoverage(
     return { hasCoverage: false, matchedSegments: [] };
   }
 
-  const scored = pool
+  const minMatches = queryTokens.length >= 3 ? 2 : 1;
+  const scored = bodySegments
     .map((seg, index) => {
       const words = new Set(extractCoverageTokens(`${seg.heading || ''} ${seg.text}`));
       let score = 0;
@@ -684,7 +734,7 @@ export function assessSourceCoverage(
       }
       return { seg, score, index };
     })
-    .filter((entry) => entry.score > 0)
+    .filter((entry) => entry.score >= minMatches)
     .sort((a, b) => b.score - a.score || a.index - b.index);
 
   return {
@@ -694,7 +744,8 @@ export function assessSourceCoverage(
 }
 
 export function frameUntrustedUserText(tagName: string, text: string): string {
-  const closePattern = new RegExp(`</\\s*${tagName}(?:\\s+[^>]*)?\\s*>`, 'gi');
-  const safe = text.replace(closePattern, '[escaped]');
+  const escapedTag = tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tagPattern = new RegExp(`<\\s*/?\\s*${escapedTag}(?:\\s+[^>]*)?\\s*>?`, 'gi');
+  const safe = text.replace(tagPattern, '[escaped]');
   return `<${tagName}>\n${safe}\n</${tagName}>`;
 }
