@@ -1,4 +1,4 @@
-![MindWeave Hero Banner](docs/assets/hero-banner.png)
+![MindWeave Hero Banner](docs/assets/hero-banner.jpg)
 
 # MindWeave
 

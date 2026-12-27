@@ -2,10 +2,10 @@
   "background": {
     "angleDeg": 135,
     "patternOpacity": 0.14,
-    "preset": "dot-grid"
+    "preset": "auto-mesh"
   },
   "canvas": {
-    "padding": 64,
+    "padding": 28,
     "pixelRatio": 1,
     "preset": "readme-preview"
   },
@@ -14,7 +14,7 @@
     "cornerRadius": 16,
     "style": "browser-arc",
     "title": "Branch by Question · Staged AI Proposals",
-    "url": "mindweave.local/studio"
+    "url": "mindweave-alpha-neon.vercel.app"
   },
   "grain": {
     "baseFrequency": 0.75,
@@ -26,7 +26,7 @@
   "inputs": [
     {
       "kind": "image",
-      "path": ".tmp/shotgraft-raw/studio-proposals-light.png"
+      "path": ".tmp/shotgraft-raw/studio-proposals-light-zoomed.png"
     }
   ],
   "layout": {

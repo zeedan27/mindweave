@@ -2,10 +2,10 @@
   "background": {
     "angleDeg": 135,
     "patternOpacity": 0.14,
-    "preset": "archival-paper"
+    "preset": "auto-mesh"
   },
   "canvas": {
-    "padding": 64,
+    "padding": 28,
     "pixelRatio": 1,
     "preset": "readme-preview"
   },
@@ -25,7 +25,7 @@
   "inputs": [
     {
       "kind": "image",
-      "path": ".tmp/shotgraft-raw/studio-light.png"
+      "path": ".tmp/shotgraft-raw/studio-light-zoomed.png"
     }
   ],
   "layout": {
