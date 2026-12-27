@@ -333,7 +333,7 @@ export default function WalkthroughAndStudyBar() {
 
   return (
     <div
-      className="absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 sm:w-[min(calc(100%-192px),680px)] z-20 flex flex-col gap-2"
+      className="absolute bottom-3 left-3 right-3 sm:right-auto sm:bottom-4 sm:left-4 sm:w-[min(calc(100%-192px),960px)] z-20 flex flex-col gap-2"
       role="region"
       aria-label="Exploration Trail"
     >
