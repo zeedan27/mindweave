@@ -1,26 +1,27 @@
 name: MindWeave CI
 
 on:
+  pull_request:
   push:
     branches: [main, master]
-  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
-    name: Typecheck, Lint, Test, Build & Gate 2
+  check:
+    name: Check, Build, Gate 2 & Dependency Audit
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
         with:
           fetch-depth: 20
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -28,20 +29,24 @@ jobs:
       - name: Verify Phase 2 connection handshakes
         run: npm run verify:connections
 
-      - name: Run TypeScript typecheck
-        run: npm run typecheck
-
-      - name: Run ESLint
-        run: npm run lint
-
-      - name: Run Vitest suite
-        run: npm test
-
-      - name: Run Next.js production build
-        run: npm run build
+      - name: Run canonical check (lint, typecheck, test, build)
+        run: npm run check
 
       - name: Run Gate 2 production readiness checks
         run: npm run verify:gate2
 
       - name: Run production dependency security audit
         run: npm audit --omit=dev
+
+  gitleaks:
+    name: Secret Scan (gitleaks)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks secret scan
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2

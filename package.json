@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "check:fast": "npm run lint && npm run typecheck",
+    "check": "npm run check:fast && npm test && npm run build",
     "verify:connections": "node tools/verify-connections.mjs",
     "verify:gate2": "node tools/verify-gate2.mjs"
   },

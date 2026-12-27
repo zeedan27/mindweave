@@ -147,7 +147,7 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
 
 ---
 
-## Phase 4: Polish (Touched Views & Real Visual Finish Gate) — COMPLETE (AWAITING PHASE 4 CHECKPOINT SIGN-OFF)
+## Phase 4: Polish (Touched Views & Real Visual Finish Gate) — COMPLETE (SIGNED OFF)
 
 > **Loaded Skills Driving This Plan:** `impeccable` v4.10.0 (`SKILL.md`, `polish.md`, `audit.md`, `critique.md`, `document.md`, `new-work.md`, surface brief `.impeccable/surfaces/src-app-page-tsx.md`), `web-design-guidelines` (`SKILL.md` + live rules fetch during execution), `vercel-react-best-practices` (`SKILL.md`, 70 rules across 8 categories).
 > **Mode & Build Path:** `Operate` (Spatial Canvas Studio) + paired `Entry` (Studio Launchpad), `buildPath: code-led`, `seed:0538bc1fb7b6aeff` (**Civic Transit Wayfinding**, curved cubic Bezier route override).
@@ -197,5 +197,65 @@ Primary Visual-World Owner: **`impeccable`** (sole owner; `seed:0538bc1fb7b6aeff
 
 ---
 
-## Phase 5: Execution (Gate 2 Verification & Release) — PENDING
-*Placeholder — run canonical `npm run check`, `verify:connections`, `verify:gate2`, live `/browser` smoke test, and Gate 2 update.*
+## Phase 5: Execution (Gate 2 Verification & Release) — PLAN EXPANDED (AWAITING EXECUTION APPROVAL)
+
+> **Loaded Skills & References Driving This Plan:** `scope` (`SKILL.md`, `references/caching-and-scaling.md`, `references/skills-and-safety.md` Deploy Rule, `references/review-and-quality.md`, `references/ai-and-agents.md`), `requesting-code-review` (`SKILL.md`), `verification-before-completion` (`SKILL.md`), and `deployments-cicd` (`SKILL.md` — Layer 5 Vercel / Git CI Platform Pack).
+> **Tier & Runtime Scope:** T0 Local-First (`IndexedDB` + `localStorage` fallback), `web` runtime (zero sandbox-unreachable OS/hardware boundaries), Hybrid BYOK + Server AI Gateway.
+> **Deploy Rule Guardrail:** Deploy **only** committed code with a clean `git status` and verified `.gitignore`, via Git push / GitHub Actions CI or approved platform CLI (`vercel` preview first → promote). Never use folder-upload or inline MCP file deploy tools. Always pause for explicit user approval before running `git push` or any platform CLI deploy.
+
+### Phase 5 Gate 2 & Release Checklist
+
+- [ ] **5.1 Working-Tree Reconciliation, HTTP Security Headers & Gate 2 Alignment (`<= 5` Code/Config Files)**
+  - Inspect and commit the 8 existing uncommitted Cycle 2 governance/spec files (`.agents/hooks.json`, `.agents/rules/ui-components.md`, `.github/workflows/ci.yml`, `PRODUCT.md`, `architecture/decisions.md`, `architecture/schemas.md`, `findings.md`, `package.json`) plus `architecture/archive/cycle-01.md` and `.impeccable/surfaces/src-app-page-tsx.md` as a clean named-file commit (`chore(scope): commit Cycle 2 governance, CI, and archived Cycle 1 docs`).
+  - Confirm `.gitignore` excludes `.env*` (except `.env.example`), `.next/`, `.tmp/`, and local review scratch captures (`.impeccable/review/`, `.impeccable/mocks/`, `.impeccable/questions/`) while keeping `.impeccable/design.json` and `.impeccable/surfaces/` tracked.
+  - Update `architecture/security-and-ai.md` SOP *before* editing config, then add deterministic HTTP security & perimeter headers in `next.config.ts` (`references/caching-and-scaling.md` §5):
+    - `X-Content-Type-Options: nosniff`
+    - `X-Frame-Options: DENY`
+    - `Referrer-Policy: strict-origin-when-cross-origin`
+    - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`
+    - `Content-Security-Policy`: `default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' https://www.youtube-nocookie.com; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'` (**zero `'unsafe-eval'`**, preserves YouTube nocookie embed, FOUC theme script, KaTeX/Tailwind styles, and SVG/PNG `blob:`/`data:` exports).
+    - `Strict-Transport-Security: max-age=2592000` (conservative 30-day starter HSTS without `includeSubDomains`/`preload` per migration safety rule).
+    - `Cache-Control: private, no-store` on `/api/:path*` so AI & probe responses never enter shared/edge caches.
+  - Extend `tools/verify-gate2.mjs` to assert `next.config.ts` security headers (zero `'unsafe-eval'`, `frame-ancestors 'none'`, `nosniff`, `Permissions-Policy`) and `POST /api/ai/test` rate-limit/SSRF boundary checks.
+  - Commit named files only and verify `npm run check` passes.
+
+- [ ] **5.2 Canonical `check`, Handshakes, Secret Scan, Dependency Audit & Guard the Bar (`Local Checks`)**
+  - Run fresh terminal verification commands and record exact counts/exit codes:
+    - `npm run verify:connections` (`5/5` handshakes)
+    - `npm run check` (`eslint .`, `tsc --noEmit`, `vitest run`, `next build` — matches `.github/workflows/ci.yml`)
+    - `npm run verify:gate2` (tracked files, git history, `.next/static` bundle secret scan, env/gitignore, docs/CI, security boundaries, health/rate-limit contracts)
+    - Local `gitleaks` check (if installed) or full-history git secret scan across all commits + `.env.example` completeness check
+    - `npm audit --omit=dev` (production dependency security audit; remediate or log explicit Accepted Risk ADR if any advisory appears)
+  - Run static **Guard the Bar** audit across the full Cycle 2 delta (`07146bc..HEAD`): confirm zero weakened thresholds/configs, zero `.skip`/weakened assertions, zero unowned `@ts-ignore`/`eslint-disable`, and zero `TODO`/`FIXME` or empty-catch stubs.
+
+- [ ] **5.3 Pre-Gate 2 Adversarial Code Review (Fresh Read-Only Subagent + Blind Security Pass)**
+  - Dispatch a **fresh-context, strictly read-only** adversarial reviewer (`requesting-code-review` + `references/review-and-quality.md`) on the Cycle 2 delta (`07146bc..HEAD`), grading Spec vs. Standards, Guard the Bar, AI guardrails (`references/ai-and-agents.md`), and cross-slice seams.
+  - Dispatch an additional **blind pass** (patch-only, zero plan framing) focused on one-way-door security boundaries: `next.config.ts` headers/CSP, `src/app/api/ai/test/route.ts`, `src/lib/schemas.ts` `isAllowedAiBaseUrl`, `src/lib/ai/gateway.ts`, and `strictSourceOnly` refusal logic in `/api/expand` & `/api/chat`.
+  - Remediate any valid `Critical`/`High`/`Important` findings (capped at 3 interdiff rounds) and re-run `npm run check` + `npm run verify:gate2`.
+
+- [ ] **5.4 Compiled Production Runtime Smoke Test, Perimeter Probes & Live Negative-Path Observability Proof**
+  - Boot the compiled production build (`npm run start -- -p 3120`, isolated port, teeing structured JSON logs to `.tmp/phase5-prod-server.log`, with guaranteed process teardown on exit).
+  - **Health & Readiness Probes:** Confirm `GET /api/healthz/live` and `GET /api/healthz/ready` return HTTP `200`, `Cache-Control: private, no-store`, and valid JSON (`/healthz/startup` N/A — fast stateless Next.js boot).
+  - **HTTP Security & Web Perimeter Probes (Live HTTP Responses):**
+    - Inspect headers on `/` and `/api/healthz/live` confirming `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy` (with `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, and **no `'unsafe-eval'`**), `Permissions-Policy`, `Referrer-Policy`, `Strict-Transport-Security`, and `Cache-Control: private, no-store` on `/api/*`.
+    - Confirm edge artifact paths return `404`/`403`: `/.git/HEAD`, `/.git/config`, `/.env`, `/.npmrc`, `/package-lock.json`, and production `.js.map` source maps.
+    - Confirm fail-closed 404/error surface (`/api/__probe_404` returns minimal structured error, zero stack traces), no arbitrary `Origin` + `Access-Control-Allow-Credentials: true` reflection, and no unkeyed `X-Forwarded-Host` reflection on `/?__cb=phase5`.
+  - **Live End-to-End Negative-Path Failure & Log Proof (`references/review-and-quality.md` §8):**
+    - Through `/browser` against `:3120`, trigger a real user-facing negative path: (a) open **BYOK Settings** → enter dummy invalid key / unreachable local Ollama → click **Test Connection**; and (b) ask an off-topic question in **Strict Source-Only** mode (`Ask / Feynman`).
+    - Confirm **(1)** the UI renders an explicit, actionable diagnostic card / *"Not answered in your sources"* refusal state (zero silent no-ops) AND **(2)** inspect `.tmp/phase5-prod-server.log` to confirm a correlated structured JSON error entry with `x-request-id`, `code`, and `[REDACTED]` secret scrubbing (zero raw dummy key or `x-mindweave-ai-config` leakage).
+  - **Runtime-Matched Release Smoke Test (`/browser`, `Steps → Explicit Success Criteria → Cleanup`):**
+    - *Steps:* (1) Load `/` (`1280×800` & `390×844`, Light + Night Transit `.dark`); (2) Launch Interactive Flagship Demo Workspace; (3) Verify curved cubic Bezier routes (`M... C...`), 3-tier Zoom LOD, and YouTube `youtube-nocookie.com` iframe embed working cleanly under the live CSP; (4) Run Branch-by-Question → dashed-amber Staged AI Proposals → `Accept Branch` + Undo/Redo; (5) Toggle `Focus Path` ON → verify off-path hide → OFF → verify exact restore; (6) Test `Ctrl+K` Spotlight filter + `Replay Trail`; (7) Verify Permanent-ID `<!-- id:... -->` Markdown/Mermaid sync; (8) Verify SVG export; (9) Inspect browser console & network panel.
+    - *Success Criteria:* All 9 flows pass visibly, `0` CSP violations, `0` uncaught JS/hydration errors, `0` horizontal overflow.
+    - *Cleanup:* Stop the `:3120` server cleanly and delete `.tmp/phase5-prod-server.log` after recording redacted evidence in `progress.md`.
+
+- [ ] **5.5 Gate 2 Evidence Matrix, Runbook Finalization & Rollback Verification**
+  - Update `architecture/maintenance.md` for Cycle 2 (`v1.1`): add `POST /api/ai/test` (`15 req/min`), canonical `npm run check`, HTTP security headers/CSP (`next.config.ts`), `strictSourceOnly` & additive `schemaVersion: 1` post-deploy rollback safety (v1.1 local IndexedDB workspaces remain safely readable on v1.0 rollback), and **numeric vs-baseline rollback criteria** (`/api/healthz/ready != 200`, `5xx > 1%`, any CSP violation/crash on `/` or Demo load, or `npm run check` / `verify:gate2` failure).
+  - Record the complete **Gate 2 Checklist** in `progress.md` with explicit T0 `Deferred`/`N/A` entries (Auth/RLS/Payments/DB Migrations/Paid Billing/Co-Pilot OS Hardware — all justified against `findings.md` Layer Decision Table) and separate **`Local Checks` (`PASS | FAIL`)** from **`Target Acceptance` (`VERIFIED | FAILED | NOT PERFORMED | N/A`)**.
+  - Update `AGENTS.md` (`Current Cycle & Phase`) and commit all Phase 5 doc/runbook updates with clean `git status`.
+
+- [ ] **5.6 Release & Handoff Gate (Deploy Rule — User Approval Required Before Remote Push / CLI Deploy)**
+  - Present the full Gate 2 report with clean `git status` and ask explicit user approval for release target:
+    - **Option A (Git Push + CI):** `git push origin master` to trigger `.github/workflows/ci.yml` (`verify:connections`, `check`, `verify:gate2`, `npm audit --omit=dev`, `gitleaks`) and any connected Vercel Git integration.
+    - **Option B (Vercel CLI Staged Release):** Preview deploy (`vercel`) → live `/browser` smoke test on preview URL → explicit promote/production deploy (`vercel --prod` or staged `vercel deploy --prod --skip-domain` → `vercel promote`), strictly following `deployments-cicd` & Deploy Rule (zero inline folder uploads).
+    - **Option C (Local T0 Delivery):** Close Cycle 2 cleanly locally (`Target Acceptance: VERIFIED (Local Production Runtime)` / `Remote Deploy: NOT PERFORMED (Not Requested)`).
+  - Recommend `/learn` at handoff to persist Cycle 2 lessons.

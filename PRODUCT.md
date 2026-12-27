@@ -16,11 +16,11 @@ Students, academic researchers, engineers, and lifelong learners synthesizing de
 
 ## Product Purpose
 
-MindWeave transforms passive inputs (research PDFs, YouTube lectures, markdown notes, or free-form topics) into interactive, source-grounded spatial knowledge maps. Success means a learner can trace every concept back to its exact page quote or video timestamp, inspect blind spots and cross-branch relationships, test their memory directly on the canvas, and export durable knowledge artifacts.
+MindWeave transforms passive inputs (research PDFs, YouTube lectures, markdown notes, or free-form topics) into interactive, source-grounded spatial knowledge maps. Success means a learner can follow any question across curved semantic routes without losing their place, trace every concept back to its exact page quote or video timestamp, review staged AI proposals before committing, and export durable knowledge artifacts.
 
 ## Positioning
 
-Unlike single-input auto-summarizers that generate disconnected, hallucination-prone trees on dead canvases, MindWeave weaves **multiple heterogeneous sources** into one grounded spatial studio where every node carries verifiable page/timestamp anchors, multi-layout switching (`Balanced`, `Logic Tree`, `Radial`, `Flowchart`), one-click cognitive lenses (ELI5, Critic, First-Principles, Code/Math), topology-based Blind Spot detection, Active Recall & Feynman grading directly on the map, and live bi-directional Markdown/Mermaid sync.
+Unlike single-input auto-summarizers that generate disconnected, hallucination-prone trees on dead canvases, MindWeave weaves **multiple heterogeneous sources** into one grounded spatial studio where every node carries verifiable page/timestamp anchors, permanent-ID bi-directional sync, undo/redo history, pinned layouts with Zoom LOD, **Branch by Question**, **Staged AI Proposals**, a **Strict Source-Only** toggle, an **Exploration Trail** with Focus Path, `Ctrl+K` Canvas Spotlight, multi-layout switching (`Balanced`, `Logic Tree`, `Radial`, `Flowchart`), one-click cognitive lenses, Blind Spot detection, and Active Recall & Feynman grading.
 
 ## Operating Context
 

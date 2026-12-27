@@ -222,4 +222,13 @@
 - **Final Verification (Fresh Output):**
   - `npm run check`: `eslint .` PASS, `tsc --noEmit` PASS, `vitest run` `13/13` test files / `89/89` tests PASS (`2.24s`), `next build` PASS (`11/11` static/dynamic routes including `/icon.svg`).
   - `npm run verify:gate2`: `ALL_GATE_2_CHECKS_PASSED` (`5/5` checks green).
-- **Phase 4 Checkpoint:** Stopped awaiting user sign-off before reading Phase 5 skills and planning Phase 5.
+- **Phase 4 Checkpoint:** Signed off by user (advanced to Phase 5 Plan Expansion — 2026-12-27).
+
+### 2026-12-27 — Phase 5 Plan Expansion (Skill-First — Awaiting Execution Approval)
+- **Skills & References Read:** `scope` (`SKILL.md`, `references/caching-and-scaling.md`, `references/skills-and-safety.md` Deploy Rule, `references/review-and-quality.md`, `references/ai-and-agents.md`), `requesting-code-review` (`SKILL.md`), `verification-before-completion` (`SKILL.md`), and `deployments-cicd` (`SKILL.md` — Layer 5 Vercel/Git CI Pack).
+- **Repo Audit Findings Folded Into Plan:**
+  - `8` uncommitted Cycle 2 governance/spec files + `architecture/archive/` + `.impeccable/surfaces/` require a clean named-file commit and `.gitignore` check for `.impeccable/{review,mocks,questions}` before Gate 2 / Deploy Rule checks.
+  - `next.config.ts` currently defines only `serverExternalPackages` with zero HTTP security headers; Step `5.1` plans deterministic perimeter headers (`nosniff`, `X-Frame-Options: DENY`, `CSP` with `frame-ancestors 'none'`, zero `'unsafe-eval'`, `frame-src https://www.youtube-nocookie.com` matching `LeftSourceAndSyncDrawer.tsx:263`, `Permissions-Policy`, `Referrer-Policy`, `HSTS max-age=2592000`, and `Cache-Control: private, no-store` on `/api/*`).
+  - `architecture/maintenance.md` still reflects Cycle 1 and will be updated in Step `5.5` with `POST /api/ai/test` (`15 req/min`), canonical `npm run check`, HTTP security headers, additive `schemaVersion: 1` rollback safety, and numeric vs-baseline rollback criteria.
+- **Plan Written (`task_plan.md`):** Expanded Phase 5 into 6 checkable steps (`5.1`–`5.6`) covering working-tree/header hardening, canonical `check` + secret/dependency/Guard-the-Bar audits, fresh read-only adversarial + blind security review (`07146bc..HEAD`), compiled production server perimeter probes + live end-to-end negative-path observability proof + `/browser` release smoke test, Gate 2 matrix (`Local Checks` vs. `Target Acceptance`) + runbook finalization, and Deploy Rule release gate requiring explicit user approval before `git push` or `vercel` CLI deploy.
+- **Stop:** Paused after Phase 5 Plan Expansion; awaiting user approval to begin Phase 5 execution.

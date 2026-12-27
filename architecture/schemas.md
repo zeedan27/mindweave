@@ -1,6 +1,6 @@
 # MindWeave — Architecture Schemas & Contracts
 
-> **Status:** Locked Specification (Phase 1 — Pending Gate 1 User Approval). Every TypeScript type, Zod boundary validator, API contract, error envelope, and permissions boundary in `src/` must derive from this document.
+> **Status:** Cycle 1 Locked; **Cycle 2 (v1.1) Locked (Gate 1 Approved)**. Every TypeScript type, Zod boundary validator, API contract, error envelope, and permissions boundary in `src/` must derive from this document. All Cycle 2 extensions are strictly additive and preserve `schemaVersion: 1`.
 
 ---
 
@@ -66,6 +66,8 @@ export interface NodeLensCard {
 }
 
 export type NodeMasteryState = 'untested' | 'mastered' | 'partial' | 'needs_review';
+export type ProposalStatus = 'accepted' | 'proposed';      // Cycle 2 (v1.1)
+export type GroundingMode = 'strict_source' | 'open_explore'; // Cycle 2 (v1.1)
 ```
 
 ### 1.3 Spatial Graph Nodes, Cross-Links, Blind Spots & Walkthrough
@@ -85,7 +87,18 @@ export interface MindMapNode {
   masteryFeedback?: string;
   isCollapsed?: boolean;
   isClozeMasked?: boolean;
+  branchQuestion?: string; // Cycle 2 (v1.1): max 160 chars; question that grew this branch
+  exploreLater?: boolean;  // Cycle 2 (v1.1): bookmark flag for Trail / Explore Later list
+  proposalStatus?: ProposalStatus; // Cycle 2 (v1.1): 'proposed' until user accepts
+  proposalBatchId?: string;        // Cycle 2 (v1.1): max 64 chars; groups one AI batch
 }
+
+export interface NodePosition {
+  x: number;
+  y: number;
+}
+
+export type LayoutNodePositions = Partial<Record<LayoutMode, Record<string, NodePosition>>>;
 
 export type LayoutMode = 'balanced' | 'logic_tree' | 'radial' | 'flowchart';
 
@@ -104,6 +117,8 @@ export interface CrossLink {
   label: string;         // Concise 1-3 word edge badge
   rationale: string;
   isAiSuggested?: boolean;
+  proposalStatus?: ProposalStatus; // Cycle 2 (v1.1): 'proposed' until user accepts
+  proposalBatchId?: string;        // Cycle 2 (v1.1): max 64 chars; groups one AI batch
 }
 
 export interface BlindSpotInsight {
@@ -156,8 +171,21 @@ export interface MindMapWorkspace {
   blindSpots: BlindSpotInsight[];
   walkthrough: WalkthroughStep[];
   chatMessages: ChatMessage[];
+  nodePositions?: LayoutNodePositions; // Cycle 2 (v1.1): pinned coordinates per layout mode
+  trail?: string[];                    // Cycle 2 (v1.1): max 40 consecutively deduplicated node IDs
+  groundingMode?: GroundingMode;       // Cycle 2 (v1.1): defaults to 'strict_source' when sources.length > 0
   createdAt: number;
   updatedAt: number;
+}
+
+// Ephemeral client-side Undo/Redo snapshot (Zustand ring buffer, max 50 entries; excludes immutable sources[])
+export interface WorkspaceHistoryEntry {
+  label: string;
+  timestamp: number;
+  rootNode: MindMapNode;
+  crossLinks: CrossLink[];
+  blindSpots: BlindSpotInsight[];
+  nodePositions?: LayoutNodePositions;
 }
 ```
 
@@ -209,6 +237,9 @@ All routes return a deterministic envelope with `x-request-id`:
     code:
       | 'VALIDATION_ERROR'
       | 'AI_KEY_MISSING'
+      | 'AI_AUTH_FAILED'
+      | 'AI_MODEL_NOT_FOUND'
+      | 'AI_LOCAL_UNREACHABLE'
       | 'AI_UPSTREAM_ERROR'
       | 'AI_SCHEMA_INVALID'
       | 'SOURCE_EXTRACTION_FAILED'
@@ -230,9 +261,9 @@ All routes return a deterministic envelope with `x-request-id`:
 - **Response (`200`):** `{ ok: true, data: { workspace: MindMapWorkspace }, requestId }`
 
 ### 3.2 `POST /api/expand`
-- **Purpose:** Expand a target node with 3–5 deeper, non-duplicate child nodes anchored to existing source segments where available.
-- **Request JSON:** `{ workspaceTitle: string, node: { id: string, topic: string, summary: string }, siblingTopics: string[], ancestorTopics: string[], sourceSegments?: SourceSegment[] }`
-- **Response (`200`):** `{ ok: true, data: { children: MindMapNode[], newCrossLinks: CrossLink[] }, requestId }`
+- **Purpose:** Expand a target node with 3–5 deeper, non-duplicate child nodes anchored to existing source segments where available. In Cycle 2 (v1.1), optionally accepts a `question` for **Branch by Question** and `strictSourceOnly` for intentional source-only refusal.
+- **Request JSON:** `{ workspaceTitle: string, node: { id: string, topic: string, summary: string }, siblingTopics: string[], ancestorTopics: string[], sourceSegments?: SourceSegment[], question?: string /* max 240 chars */, strictSourceOnly?: boolean }`
+- **Response (`200`):** `{ ok: true, data: { children: MindMapNode[], newCrossLinks: CrossLink[], insufficientSource?: boolean }, requestId }` *(when `question` is supplied, returned `children[]` carry `branchQuestion` clamped to `<= 160` chars; when `strictSourceOnly === true` and source segments do not cover the question, returns `insufficientSource: true` with an explicit *"Not answered in your sources"* notice instead of speculating).*
 
 ### 3.3 `POST /api/lens`
 - **Purpose:** Transform or enrich a node using one of four contextual lenses (`eli5`, `critic`, `first_principles`, `code_math`).
@@ -251,12 +282,27 @@ All routes return a deterministic envelope with `x-request-id`:
 
 ### 3.6 `POST /api/chat`
 - **Purpose:** Grounded Socratic Q&A aware of the active map, selected node, and matching source segments.
-- **Request JSON:** `{ message: string, history: Array<{ role: 'user' | 'assistant', content: string }>, workspaceTitle: string, nodesOutline: Array<{ id: string, topic: string, summary: string }>, selectedNode?: { id: string, topic: string, summary: string, childrenTopics: string[] }, sourceSegments?: SourceSegment[] }`
-- **Response (`200`):** `{ ok: true, data: { reply: string, citations: SourceAnchor[] }, requestId }`
+- **Request JSON:** `{ message: string, history: Array<{ role: 'user' | 'assistant', content: string }>, workspaceTitle: string, nodesOutline: Array<{ id: string, topic: string, summary: string }>, selectedNode?: { id: string, topic: string, summary: string, childrenTopics: string[] }, sourceSegments?: SourceSegment[], strictSourceOnly?: boolean }`
+- **Response (`200`):** `{ ok: true, data: { reply: string, citations: SourceAnchor[], insufficientSource?: boolean }, requestId }` *(when `strictSourceOnly === true` and source segments lack evidence, returns `insufficientSource: true` and *"Not answered in your sources"* without speculating).*
 
 ### 3.7 Health & Readiness Endpoints
 - `GET /api/healthz/live` → `{ ok: true, status: 'live', uptimeSec: number }` (`200`)
 - `GET /api/healthz/ready` → `{ ok: true, status: 'ready', aiServerConfigured: boolean, provider: string | null }` (`200`)
+
+### 3.8 `POST /api/ai/test` *(Cycle 2 — v1.1)*
+- **Purpose:** Lightweight connectivity probe for the BYOK Settings Modal **Test Connection** button.
+- **Guards:** `isAllowedAiBaseUrl` SSRF check, sliding-window rate limit (`15 req/min`), `10s` upstream timeout, `maxTokens: 16`, `[REDACTED]` structured logging, zero key echo.
+- **Request:** `{}` (empty body or optional empty JSON) + optional `x-mindweave-ai-config` header.
+- **Response (`200`):** `{ ok: true, data: { provider: AIProviderId, model: string, latencyMs: number, source: 'byok' | 'server_env' }, requestId }`
+- **Errors:**
+  - `401` (`AI_KEY_MISSING`, `AI_AUTH_FAILED`)
+  - `404` (`AI_MODEL_NOT_FOUND`)
+  - `429` (`RATE_LIMITED`)
+  - `502` (`AI_LOCAL_UNREACHABLE` — explains Ollama `localhost` vs. hosted server limitation, `AI_UPSTREAM_ERROR`)
+
+### 3.9 Bi-Directional Markdown & Mermaid Sync Contract *(Cycle 2 — v1.1)*
+- **Markdown:** `workspaceToMarkdown` appends trailing `<!-- id:<nodeId> -->` comments on headings and bullets. `markdownToRootNode` matches existing nodes by ID first, falling back to normalized topic matching only when no ID comment is present.
+- **Mermaid:** `workspaceToMermaid` emits node declarations using stable sanitized IDs and dashed cross-links (`-. "label" .->`). `mermaidToRootNode` matches by node ID first (normalized topic fallback), parses dashed cross-links, and returns `{ rootNode, crossLinks }`, preserving existing `anchors`, `lenses`, `mastery`, `branchQuestion`, `exploreLater`, `proposalStatus`, `proposalBatchId`, and cross-link metadata (`relation`, `rationale`, `isAiSuggested`, `proposalStatus`, `proposalBatchId`).
 
 ---
 

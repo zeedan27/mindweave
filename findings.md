@@ -29,21 +29,91 @@ The previous AI-generated MindWeave implementation (scaffolded from a Z.ai boile
 
 ---
 
+## 2B. Cycle 2 (v1.1) — Delta Functional Specification & Measurable Criteria
+
+> **Cycle 2 Bet:** Follow a question wherever it leads, without leaving the map. Cycle 2 targets **v1.1** (*Foundation + Branch by Question + Trail/Focus + Easy Setup*), keeping Tier **T0 Local-First** with **zero new npm dependencies**, **zero new external services/MCPs/secrets**, and a Full Visual Redesign via `impeccable` (**Civic Transit Wayfinding**, `seed:0538bc1fb7b6aeff`, `ADR-006`).
+
+### Runtime, Stack & Phase 2 Determination
+- **Target Runtime:** `web` (desktop, tablet, mobile browser). Zero sandbox-unreachable OS/hardware boundaries; standard `/browser` verification applies.
+- **Dependencies & External Services:** `0` new npm packages, `0` new external services, `0` new MCP servers, `0` new secrets. All 12 infrastructure layers remain unchanged at T0 Local-First.
+- **Phase 2 Determination:** **Skipped** in Cycle 2 per Track A Continuation rules (no new external service, webhook, MCP, or secret).
+- **Visual Redesign & Primary Owner Determination (Delta 1B):** User explicitly requested a **Full Visual Redesign** (*"the design is too generic"*). Cycle 2 Subphase 1B switches from a look-preserving delta to a **Full Visual Redesign** owned solely by **`impeccable`** (Table 2c default Primary Owner for expressive/distinctive product UI and redesigns, replacing Cycle 1's blended `design-taste-frontend` + `impeccable` split). After Phase 1A Checkpoint locks, Subphase 1B will execute `impeccable`'s full `new-work-world.md` workshop (`7` cultural worlds → `concept-seed` → `serve-question` visual picker + user-approved visual preview) before Gate 1.
+
+### Pillar 1 — Foundation
+1. **Permanent IDs in Markdown & Mermaid Sync**
+   - Markdown export appends trailing HTML comment IDs (`<!-- id:<nodeId> -->`) on headings and bullets so outlines stay readable in Obsidian/GitHub.
+   - `markdownToRootNode` resolves existing nodes by ID first, falling back to normalized topic matching only for hand-written lines lacking an ID.
+   - `mermaidToRootNode` resolves existing nodes by Mermaid node ID first (normalized topic fallback), parses dashed cross-links (`-. "label" .->`), and returns `{ rootNode, crossLinks }`.
+   - Round-trip edits preserve existing `anchors`, `lenses`, `mastery`, `masteryScore`, `masteryFeedback`, `branchQuestion`, `exploreLater`, and cross-link `relation`/`rationale`/`isAiSuggested`.
+2. **Reversible Undo / Redo History**
+   - Client-side bounded **50-step ring buffer** in Zustand storing `{ label, timestamp, rootNode, crossLinks, blindSpots, nodePositions }` (explicitly excluding immutable `sources[]` so large PDF segment arrays are never cloned on edit).
+   - Keyboard shortcuts `Ctrl/Cmd+Z` (undo) and `Ctrl/Cmd+Shift+Z` / `Ctrl+Y` (redo) are ignored when focus is inside `<input>`, `<textarea>`, `<select>`, or `contenteditable` elements.
+3. **Layout Stability ("Keep Old Nodes in Place")**
+   - Optional per-layout pinned coordinates stored in `workspace.nodePositions[layoutMode][nodeId]`.
+   - Dragging a node or adding/expanding branches preserves all existing pinned coordinates. New nodes without coordinates are placed locally near their parent (direction-aware per layout mode) using deterministic AABB collision nudging (`>= 24px` minimum gap).
+   - Full `ELK.js` layout runs only on: (a) initial unpositioned load, (b) switching to an unpositioned layout mode, or (c) explicit **Tidy Layout** action (recorded as an undoable history step).
+4. **Zoom by Level (Semantic LOD)**
+   - Client-only rendering tiers driven by React Flow viewport zoom `z` (zero schema changes):
+     - **Macro (`z < 0.55`):** title, level badge, child count, mastery status dot.
+     - **Standard (`0.55 <= z < 1.05`):** + 2-line summary, `branchQuestion` badge, compact citation pills, hover quick-actions.
+     - **Detail (`z >= 1.05`):** full evidence card with citations, inline KaTeX/code/flow lens preview, `exploreLater` indicator, full mastery badge.
+
+### Pillar 2 — Explore: Branch by Question
+- 4 quick question presets (*"Why did this happen?"*, *"What came next?"*, *"Who disagrees?"*, *"What should I know first?"*) plus custom question input (`1–240` chars).
+- `POST /api/expand` accepts optional `question?: string` (`<= 240` chars), frames the question as untrusted user data, and returns 3–4 non-duplicate child nodes anchored to ranked source segments—or honest insufficient-source phrasing when supplied sources do not cover the question.
+- Returned children carry `branchQuestion` (`<= 160` chars) and concise edge labels. Offline deterministic fallback works with zero API key.
+
+### Pillar 3 — Don't Get Lost (Trail, Explore Later & Focus Mode)
+- Ordered exploration `trail: string[]` (`<= 40` node IDs, consecutively deduplicated) persisted on the workspace with a clickable path-back breadcrumb strip.
+- Per-node `exploreLater?: boolean` bookmark toggle with a quick jump list and unread count.
+- **Focus Current Path** toggle folds off-path sibling branches via `collapsedIds`, snapshotting pre-focus `collapsedIds` so toggling Focus off restores exact prior collapse state (preventing Sequential Undo resets).
+- **Replay Trail** synthesizes `WalkthroughStep[]` from `trail` when `trail.length >= 2` (disabled with explanatory tooltip when `< 2`) and launches Walkthrough mode.
+
+### Pillar 4 — Easy Setup With Your Own Key
+- New `POST /api/ai/test` endpoint (`15 req/min` rate limit, `10s` timeout, `maxTokens: 16`) pings the configured provider via the existing BYOK/server gateway and returns `{ provider, model, latencyMs, source }` or plain-English actionable error codes (`AI_KEY_MISSING`, `AI_AUTH_FAILED`, `AI_MODEL_NOT_FOUND`, `RATE_LIMITED`, `AI_LOCAL_UNREACHABLE`, `AI_UPSTREAM_ERROR`).
+- `ByokSettingsModal` provides official provider API-key links (`rel="noopener noreferrer"`), inline **Test Connection** button + diagnostic readout, explicit browser-local privacy note (*stays in browser, passes through server memory without being saved*), explicit Ollama localhost-only note (*hosted deployments cannot reach local `localhost:11434`*), and keeps the zero-key Demo Workspace one click away.
+
+### Pillar 5 — Community-Validated Differentiators (`last30days` Signal, Nov 26 – Dec 26, 2026)
+1. **Staged AI Proposals ("Propose, Don't Overwrite")**
+   - Nodes and cross-links generated by *Branch by Question*, *Expand*, or *Blind Spot Weave* arrive with `proposalStatus: 'proposed'` and a shared `proposalBatchId` (`<= 64` chars), keeping user-authored and accepted nodes visually distinct and untouched.
+   - Users can **Accept Batch**, **Accept Node**, or **Discard Batch/Node** in 1 click. Every accept/discard action is recorded as an undoable history step.
+2. **Strict "Source-Only" Guardrail Toggle**
+   - Workspace `groundingMode: 'strict_source' | 'open_explore'` (defaults to `'strict_source'` when `sources.length > 0`, `'open_explore'` on topic-only maps).
+   - Passed as `strictSourceOnly: boolean` to `POST /api/expand` and `POST /api/chat`. When active and source segments do not cover the user's question, MindWeave enforces an intentional policy refusal: emits `insufficientSource: true` and *"Not answered in your sources"* instead of filling gaps with LLM prior knowledge.
+3. **Canvas Spotlight (`Ctrl+K` / `/`) & Keyboard Mind-Map Flow**
+   - Instant client-side spotlight bar filtering nodes by substring query + 1-click facets (`All`, `Proposed`, `Explore Later`, `Contradictions`, `Untested`, or specific `Source`). Matching nodes highlight while non-matching branches dim (zero schema cost).
+   - Keyboard authoring shortcuts (`Tab` add manual child, `Enter` add manual sibling, arrow-key focus traversal, `Escape` clear spotlight), ignored when focus is inside `<input>`, `<textarea>`, `<select>`, or `contenteditable`.
+4. **Panel-Safe In-Flight Jobs**
+   - Client store tracks active AI requests (`pendingJobs`) independent of drawer/popover mount state so switching tabs, collapsing drawers, or dismissing the question popover never cancels an active weave/branch request. Results land safely with a non-blocking status indicator.
+
+### Market Signal Summary (`last30days`, Nov 26 – Dec 26, 2026)
+- **Live sources retrieved:** Hacker News (`A79-ai/ampup-memory-obsidian`, `researchbook-team/ResearchBook`), Bluesky (`appsbymo.app` Synapse 1.0/1.1), GitHub (`sh4869221b/fablespindle#45`, `jacquat-jonathan/mosaic#214`, `kevcltsai/visual-agent-map#758`, `AppFlowy-IO/AppFlowy-Web#922`), plus WebSearch supplements on NotebookLM, Heptabase, Obsidian Canvas, Scrintal, Ponder, and Zotero.
+- **Partial coverage note:** Reddit returned HTTP 403/500 on this network, YouTube hit a `yt-dlp` format error, TikTok/Instagram had no shortform discovery URLs, and X/Twitter was unconfigured; absence there does not imply lack of discussion.
+- **Core user signals:** staged AI proposals over blind overwrites, strict verifiability over superficial auto-links, keyboard-fast spatial filtering, resilient background AI jobs, map-to-prose convergence, and local-first/MCP ownership.
+
+### Spec-Quality Check ("Unit Tests for English")
+- All qualitative goals (*stable*, *easy*, *fast*, *safe*, *clear*, *strict*) map to explicit thresholds above (`<= 240` char question, `50`-step history excluding `sources[]`, `>= 24px` AABB gap, `z < 0.55` / `0.55..1.05` / `z >= 1.05` LOD thresholds, `<= 40` trail entries, `15 req/min` / `10s` / `maxTokens: 16` test probe, `proposalStatus`/`proposalBatchId` batch acceptance, `strictSourceOnly` refusal flag).
+- Ambiguity scan across Scope, Data Lifecycle, UX Flows, Quotas, Integrations/Failures, and Edge Cases: **0 open clarification blockers**.
+
+---
+
 ## 3. Phase 0/1 Tooling & Skill Verification Inventory
 
 ### Installed & Available Locally
 - `scope` (`C:\Users\Zeedan\.gemini\config\skills\scope\SKILL.md`)
-- `design-taste-frontend` / `taste-skill` (`C:\Users\Zeedan\.gemini\config\skills\design-taste-frontend\SKILL.md`)
-- `impeccable` (`C:\Users\Zeedan\.gemini\config\skills\impeccable\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\impeccable`) — Phase 1, 4
+- `design-taste-frontend` / `taste-skill` (`C:\Users\Zeedan\.gemini\config\skills\design-taste-frontend\SKILL.md`) — locked Cycle 1 visual tokens (`DESIGN.md`)
+- `impeccable` (`C:\Users\Zeedan\.gemini\config\skills\impeccable\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\impeccable`) — Phase 1, 4, Track C (locked Cycle 1 visual tokens in `DESIGN.md`)
 - `verification-before-completion` (`C:\Users\Zeedan\.gemini\config\skills\verification-before-completion\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\verification-before-completion`) — Phase 3 (all slices)
-- `systematic-debugging` (`C:\Users\Zeedan\.gemini\config\skills\systematic-debugging\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\systematic-debugging`) — Phase 3, 5 (on errors)
+- `systematic-debugging` (`C:\Users\Zeedan\.gemini\config\skills\systematic-debugging\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\systematic-debugging`) — Phase 3, 5, Track B (on errors)
+- `test-driven-development` (`C:\Users\Zeedan\.gemini\config\skills\test-driven-development\SKILL.md`) — Phase 3, Track B (all slices)
+- `requesting-code-review` (`C:\Users\Zeedan\.gemini\config\skills\requesting-code-review\SKILL.md`) — Phase 3, 5 (pre-merge / Gate 2 adversarial review)
 - `web-design-guidelines` (`C:\Users\Zeedan\.gemini\config\skills\web-design-guidelines\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\web-design-guidelines`) — Phase 4
 - `vercel-react-best-practices` (`C:\Users\Zeedan\.gemini\config\skills\vercel-react-best-practices\SKILL.md`, also copied to `C:\Users\Zeedan\.agents\skills\vercel-react-best-practices`) — Phase 3, 4
 - `tokens-bd-api` (`C:\Users\Zeedan\.gemini\config\skills\tokens-bd-api\SKILL.md`)
 - `firecrawl` (`C:\Users\Zeedan\.gemini\config\skills\firecrawl\SKILL.md`)
 - `baton-pass` (`C:\Users\Zeedan\.gemini\config\skills\baton-pass\SKILL.md`)
 
-*Skill Count Check:* 7 core/UI S.C.O.P.E. skills + 3 domain/utility skills = 10 skills total, within the S.C.O.P.E. cap (`<= 8` core skills, `~12` total).
+*Skill Count Check:* 9 core/UI S.C.O.P.E. skills + 3 domain/utility skills = 12 skills total, within the updated S.C.O.P.E. cap (`<= 10` core skills, `~14` total).
 
 ---
 
@@ -51,8 +121,8 @@ The previous AI-generated MindWeave implementation (scaffolded from a Z.ai boile
 
 | Layer | Status | Selected Tech | Rationale | Revisit Trigger |
 |---|---|---|---|---|
-| 1 Frontend | Required | Next.js 16 (App Router, React 19, TypeScript), Tailwind CSS v4, `@xyflow/react` v12, `elkjs`, `katex`, `react-markdown`, `lucide-react`, `Schibsted Grotesk` + `JetBrains Mono` | Interactive spatial knowledge studio with 4 layout algorithms, inline math/code/diagrams, and bi-directional Markdown/Mermaid sync | Revisit if WebGL >10,000-node rendering is needed |
-| 2 APIs & Backend | Required | Next.js Route Handlers (`/api/weave`, `/api/expand`, `/api/lens`, `/api/blindspots`, `/api/study/evaluate`, `/api/chat`, `/api/healthz/live`, `/api/healthz/ready`), Zod validation, `pdf-parse`, YouTube transcript/metadata extractor, unified multi-provider LLM router | Deterministic JSON schema enforcement with self-healing JSON extraction | Revisit if long-running async batch jobs exceed 60s request timeout |
+| 1 Frontend | Required | Next.js 16 (App Router, React 19, TypeScript), Tailwind CSS v4, `@xyflow/react` v12, `elkjs`, `katex`, `react-markdown`, `lucide-react`, `Archivo` + `JetBrains Mono` | Interactive spatial knowledge studio with 4 layout algorithms, inline math/code/diagrams, and bi-directional Markdown/Mermaid sync | Revisit if WebGL >10,000-node rendering is needed |
+| 2 APIs & Backend | Required | Next.js Route Handlers (`/api/weave`, `/api/expand`, `/api/lens`, `/api/blindspots`, `/api/study/evaluate`, `/api/chat`, `/api/ai/test`, `/api/healthz/live`, `/api/healthz/ready`), Zod validation, `pdf-parse`, YouTube transcript/metadata extractor, unified multi-provider LLM router | Deterministic JSON schema enforcement with self-healing JSON extraction | Revisit if long-running async batch jobs exceed 60s request timeout |
 | 3 Database & Storage | Required (Local-First) | Browser `IndexedDB` (`mindweave_db`) with `localStorage` fallback + `.mindweave.json`, `.md`, `.canvas`, `.csv` file import/export | Zero-friction local privacy and instant responsiveness for T0 | Revisit when multi-device cloud sync or shared team workspaces (T1 Supabase/Postgres) are requested |
 | 4 Auth & Permissions | Lite | Local browser workspace ownership + client-side BYOK storage (`localStorage` key `mindweave_byok_config`, never persisted server-side) | Matches T0 zero-login local-first posture while enabling user-controlled API keys | Revisit when T1 cloud database persistence requires user authentication (NextAuth/Supabase Auth) |
 | 5 Hosting & Deployment | Lite | Local Node.js dev/prod server & Vercel / standalone Docker preview compatibility | Clean Git-based deployment compatibility following the S.C.O.P.E. Deploy Rule | Revisit upon public multi-tenant SaaS launch |
@@ -77,3 +147,34 @@ Even as a T0 local-first application, MindWeave handles untrusted files, externa
 | **LLM-Generated Markdown / Code / Mermaid** | Stored/reflected XSS via `<script>` or malicious `javascript:` links in AI responses or imported `.mindweave.json` | Render Markdown strictly through `react-markdown` without raw HTML (`skipHtml` / no `rehype-raw`), validate Mermaid syntax safely inside sandboxed SVG (`securityLevel: 'strict'`), and validate all imported workspace JSON files via Zod before hydration. |
 | **Malformed LLM JSON Outputs** | Runtime crashes when an upstream model wraps JSON in prose or drops required fields | Use a deterministic JSON extractor + Zod repair/validation layer (`src/lib/ai/json-guard.ts`) that strips markdown fences, enforces schema defaults, and returns structured `AI_SCHEMA_INVALID` errors on failure. |
 | **Public `/api/*` Credit Drain** | Accidental client retry storms exhausting Groq/OpenAI/Tokens.bd wallet | Sliding-window in-memory token bucket rate limiter (`30 req/min` per IP) returning HTTP `429` with `Retry-After` header, plus `AbortController` cancellation on client requests. |
+| **`POST /api/ai/test` Abuse / SSRF / Key Leak** *(Cycle 2)* | Arbitrary internal-host probing, brute-force key testing, or secret echo in diagnostics | Enforce `isAllowedAiBaseUrl`, `15 req/min` rate limit, `10s` timeout, `maxTokens: 16`, `[REDACTED]` structured logging, and zero raw API key echo in responses or errors. |
+| **Branch-by-Question Injection & Hallucinated Evidence** *(Cycle 2)* | Malicious custom question steering prompts or fabricating unsupported claims | Enforce `<= 240` char Zod bound, untrusted-data prompt framing, Zod output validation, and intentional `strictSourceOnly` policy refusal (`insufficientSource: true`, *"Not answered in your sources"*) when source segments lack coverage. |
+
+---
+
+## 6. Backlog (Future Cycles)
+
+Items parked beyond Cycle 2 (`v1.1`). Promote into `task_plan.md` at the start of future Continuation cycles:
+
+| ID | Release / Track | Type | Item | Priority / Revisit Trigger | Notes / Guardrails |
+|---|---|---|---|---|---|
+| `BL-01` | `v1.2` (Cycle 3, Track A) | Feature | **Beyond the Source** (arXiv, Semantic Scholar, Wikipedia lookup + confirm-to-branch) | Next cycle after v1.1 ships | Requires explicit host allowlist in SSRF guard, per-service rate caps, untrusted-text framing, and provenance badges (*your source* / *outside source* / *AI knowledge*). |
+| `BL-02` | `v1.2` (Cycle 3, Track A) | Feature | **Peek, then Branch** (hover/tap term explanation before adding node) | Cycle 3 | Reuse existing node/lens UI patterns; low cost. |
+| `BL-03` | `v1.2` (Cycle 3, Track A) | Feature | **Proof Layer** (deterministic quote verifier + optional AI support pass + PDF page highlight) | Cycle 3 | Deterministic hyphen/whitespace-tolerant matcher costs zero AI calls; page highlighting requires storing original PDF `Blob` in IndexedDB (watch 5×20 MB quota). Label *Supported* ≠ factually true. |
+| `BL-04` | `v1.2` (Cycle 3, Track A) | Feature | **Ask the Map** (connect two ideas with evidence-backed path + dashed missing links) | Cycle 3 | Highlight shortest/supported path; render gaps dashed. |
+| `BL-05` | `v1.3` (Cycle 4, Track A) | Feature | **Shareable Recipes** (Research Paper & History recipes + Timeline view) | Cycle 4 | Bumps `schemaVersion: 1 → 2` (auto-upgrade v1→v2 on load). Configurable Zod link/lens types; zero code execution; show prompts before import/use. |
+| `BL-06` | `v2.0` (Cycle 5+, Track A) | Feature | **Custom & AI-Drafted Recipes** (export/import recipe files, Codebase & Exam Prep recipes) | After v1.3 validates format | Test rule: if History needs special code, recipe format isn't flexible enough yet. |
+| `BL-07` | `v2.0` (Cycle 5+, Track A) | Feature | **Study Layer** (Rebuild From Memory, Living Memory SM-2/FSRS queue, Exam Mode mark counts, Lecture Braid) | Cycle 5+ | Optional module enabled by Exam Prep recipe; Exam Mode shows counts, never predictions; test caption quality for Lecture Braid. |
+| `BL-08` | `v2.0` (Cycle 5+, Track A) | Feature | **Further Out** (Scan Anything OCR, Evidence Matrix table, Personal Atlas, Sandboxed Playable Nodes, Study Circle file exchange) | Cycle 5+ | Playable Nodes must run sandboxed with no API key/network access; Study Circle omits source files by default. |
+| `BL-09` | Backlog (Unscheduled) | Feature | **Wow Features** (*Discover It Yourself*, *Break It*, *Edge of Knowledge*, *Infinite Dive*, *Collide*, *Debate Room*, *Living Map*, *Time Machine*, *Scout*) | First trial: hand-write 5 *Discover It Yourself* points | Label reconstructed steps & reasoning; *Scout* requires a hard spend limit on the user's key. |
+| `BL-10` | Backlog (Debt) | Debt | **Export & URL Sharing Fidelity** (full Mermaid SVG rendering in `RichBlockRenderer`, richer SVG/PNG exports with KaTeX/badges, compressed view-only URL hashes) | Revisit during v1.2/v1.3 | Currently regex flow-step parser (`<= 6` edges) and raw Base64 hash. |
+| `BL-11` | `v1.2` (Cycle 3, Track A) | Feature | **Converge: Trail/Branch to Cited Brief** | Cycle 3 (pairs with `BL-03` Proof Layer) | Compile selected branch or Exploration Trail into a structured Markdown brief where every claim links to exact node ID + verified source quote. |
+| `BL-12` | `v1.2`/`v1.3` (Cycle 3–4, Track A) | Feature | **Zotero / BibTeX `.bib` Import & Local Audio Walkthrough** | Cycle 3–4 | Parse `.bib` metadata/citation keys + browser Web Speech / optional local TTS narration of Exploration Trail. |
+| `BL-13` | `v2.0` (Cycle 5+, Track A) | Feature | **Local MCP Bridge** | Cycle 5+ | Expose local MindWeave maps over MCP so external coding/research agents (Claude, Cursor, Obsidian) can query or propose nodes using permanent IDs. |
+| `BL-14` | `v1.2` (Cycle 3, Track B/A) | Debt | **Deduplicate Gateway SSRF Host Check** (`src/lib/ai/gateway.ts`) | Next cleanup / Track B | Consolidate `isPrivateOrMetadataHost()` onto hardened shared `isAllowedAiBaseUrl()` in `src/lib/schemas.ts` so custom HTTPS domains starting with `fc`/`fd` (without `:`) are not false-flagged and rules never drift. |
+
+### Explicit Non-Goals ("Not now")
+- Hosted multi-tenant SaaS service
+- User accounts / authentication / cloud database
+- Live multiplayer collaboration
+- Gamified streaks or badges
