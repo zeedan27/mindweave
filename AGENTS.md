@@ -10,7 +10,7 @@ You are the **System Pilot**. Build deterministic, self-healing, production-grad
 - Tier: T0 Prototype (Local-First Flagship Workspace with IndexedDB + Multi-Format Export)
 - Stack: Next.js 16 (App Router, React 19, TypeScript), Tailwind CSS v4, @xyflow/react + ELK.js, Zustand, Zod, pdf-parse, pdfjs-dist, KaTeX, Multi-Provider AI Gateway (OpenAI, Groq, Gemini, Anthropic, Tokens.bd, Ollama)
 - Core Commands: check `npm run check` (`check:fast` `npm run check:fast`) | typecheck `npm run typecheck` | build `npm run build` | test `npm test` | lint `npm run lint`
-- Current Cycle & Phase: Cycle 2 — Phase 5 Gate 2 Verified (Awaiting Release/Push Approval)
+- Current Cycle & Phase: Cycle 2 — Phase 5 Complete (Live on Vercel: https://mindweave-alpha-neon.vercel.app)
 
 ## Precedence Hierarchy
 1. This file (`AGENTS.md`)

@@ -284,7 +284,7 @@
 | Pre-Gate 2 Adversarial & Blind Security Reviews | `PASS` | `09d2fb33`, `e4f9c893`, `ed3cef9c`; all `CRITICAL`/`HIGH`/`MEDIUM` findings closed |
 | **Local Checks** | **`PASS`** | All local checks, audits, reviews, and `verify:gate2` green |
 | **Target Acceptance (Local Compiled Production `:3120`)** | **`VERIFIED`** | Compiled `next start -p 3120` perimeter probes + live `/browser` smoke + redacted log proof complete |
-| **Target Acceptance (Remote Staging / Production Deploy)** | **`NOT PERFORMED`** | Awaiting user Deploy Rule decision (Step `5.6`: `git push origin master`, Vercel preview → prod, or local-only T0 sign-off) |
+| **Target Acceptance (Remote Staging / Production Deploy)** | **`VERIFIED`** | Pushed `master` (`564ad11`) → Vercel Git integration `dpl_FhsVysv9x3fsy4sYT47TS2zJabtP` `READY` (`https://mindweave-alpha-neon.vercel.app`); live probes `200`, CSP clean, `0` runtime error logs |
 
 ### 2026-12-27 — Pre-Release Polish: Light Mode Default & ShotGraft README Mockups
 - **Default Theme → Light Mode (`c419226`):** Updated `architecture/ui-architecture.md` §1 and removed the `prefers-color-scheme: dark` auto-dark fallback from `themeInitScript` in `src/app/layout.tsx` so MindWeave defaults to **Light Mode** on initial load (activating Night Transit `.dark` only when explicitly toggled via `mindweave_theme_v1 === 'dark'`).
@@ -296,3 +296,17 @@
   - `launchpad-and-dark.png` (`1600×900`, `macos-light`, `dot-grid`, `side-by-side`)
 - **README Update:** Embedded all 4 mockups with Visual Tour, Cycle 2 (`v1.1`) feature list, canonical `npm run check`/`check:fast` commands, and updated `DESIGN.md` description (*Civic Transit Wayfinding — Light default + Night Transit dark mode*).
 - **Final Verification (Fresh Output):** `npm run check` (`eslint .`, `tsc --noEmit`, Vitest `13/13` files / `92/92` tests, `next build` `11/11` routes) PASS; `npm run verify:gate2` (`ALL_GATE_2_CHECKS_PASSED`, `99` tracked files, `16` static assets) PASS.
+
+### 2026-12-27 — Phase 5 Step 5.6: GitHub Push & Live Vercel Production Deployment
+- **GitHub Push:** Pushed `master` (`07146bc..564ad11`, repo default branch — `.github/workflows/ci.yml` triggers on both `main` and `master`) to `origin` (`https://github.com/zeedan27/mindweave.git`).
+- **Vercel Git Integration:** Created/linked project `mindweave` (`prj_xkRUXtLXPAjHK0m33xMIhuLyiZga`, team `Zeedan's Team` / `team_vu9NoYo3qEBpWRM7rjzvm3Fx`, Hobby plan, framework `nextjs`, production branch `master`).
+- **Deployment Result:** `dpl_FhsVysv9x3fsy4sYT47TS2zJabtP` → **`READY`** in `52.9s` (`target: production`, region `iad1`, commit `564ad11`).
+  - Production URL: `https://mindweave-alpha-neon.vercel.app`
+  - Aliases: `https://mindweave-zeedan-s-team.vercel.app`, `https://mindweave-git-master-zeedan-s-team.vercel.app`
+  - Inspector: `https://vercel.com/zeedan-s-team/mindweave/FhsVysv9x3fsy4sYT47TS2zJabtP`
+- **Live Verification Probes:**
+  - `GET /api/healthz/live` → `200`, `Cache-Control: no-store, private`, `{"ok":true,"status":"live","uptimeSec":18}`
+  - `GET /api/healthz/ready` → `200`, `Cache-Control: no-store, private`, `{"ok":true,"status":"ready","aiServerConfigured":false,"provider":null,"demoAvailable":true}`
+  - `GET /` → `200`, verified `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `HSTS: max-age=2592000`, and `CSP` (`frame-ancestors 'none'`, `object-src 'none'`, `youtube-nocookie.com`, zero `'unsafe-eval'`).
+  - Runtime Error Scan (`get_runtime_logs`, `level: [error, fatal]`, `since: 15m`): `0` errors found.
+- **Note:** `aiServerConfigured: false` is expected for T0 (zero server `.env` keys set on Vercel); users can launch the built-in Interactive Flagship Demo immediately or configure their own key via BYOK Settings.
