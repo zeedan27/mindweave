@@ -51,6 +51,17 @@ export default function SemanticCrossEdge({
         }}
       />
 
+      <circle
+        cx={targetX}
+        cy={targetY}
+        r={4.2}
+        fill="var(--mw-card)"
+        stroke={style.stroke}
+        strokeWidth={2.4}
+        opacity={style.opacity}
+        style={{ pointerEvents: 'none' }}
+      />
+
       {style.pillText && (
         <EdgeLabelRenderer>
           {style.pillVariant === 'question' ? (
@@ -58,6 +69,7 @@ export default function SemanticCrossEdge({
               className="nodrag nopan pointer-events-auto inline-flex items-center gap-1.5 max-w-[210px] px-2 py-0.5 rounded-full text-[10px] font-semibold"
               style={{
                 position: 'absolute',
+                zIndex: 30,
                 transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
                 opacity: isSpotlightDimmed ? 0.2 : 1,
                 backgroundColor: style.isProposed ? 'var(--mw-proposal-bg)' : 'var(--mw-header)',
@@ -87,6 +99,7 @@ export default function SemanticCrossEdge({
               className="nodrag nopan pointer-events-auto px-2 py-0.5 rounded-[4px] font-mono text-[10px] font-semibold"
               style={{
                 position: 'absolute',
+                zIndex: 30,
                 transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
                 opacity: isSpotlightDimmed ? 0.2 : 1,
                 backgroundColor: style.isProposed ? 'var(--mw-proposal-bg)' : 'var(--mw-card)',

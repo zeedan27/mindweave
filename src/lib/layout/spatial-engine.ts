@@ -217,8 +217,8 @@ async function computeBalancedPositions(
     const laid = await runSingleElkLayout(sideNodes, sideEdges, {
       'elk.algorithm': 'layered',
       'elk.direction': direction,
-      'elk.spacing.nodeNode': '40',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '96',
+      'elk.spacing.nodeNode': '56',
+      'elk.layered.spacing.nodeNodeBetweenLayers': '116',
       'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
     });
 
@@ -305,22 +305,22 @@ export async function computeSpatialLayout(
       positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
         'elk.algorithm': 'layered',
         'elk.direction': 'RIGHT',
-        'elk.spacing.nodeNode': '42',
-        'elk.layered.spacing.nodeNodeBetweenLayers': '105',
+        'elk.spacing.nodeNode': '58',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '120',
       });
     } else if (mode === 'flowchart') {
       positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
         'elk.algorithm': 'layered',
         'elk.direction': 'DOWN',
-        'elk.spacing.nodeNode': '48',
-        'elk.layered.spacing.nodeNodeBetweenLayers': '90',
+        'elk.spacing.nodeNode': '64',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '102',
       });
     } else {
       // radial mode
       positions = await runSingleElkLayout(allNodes, hierarchyEdges, {
         'elk.algorithm': 'radial',
-        'elk.radial.radius': '220',
-        'elk.spacing.nodeNode': '60',
+        'elk.radial.radius': '240',
+        'elk.spacing.nodeNode': '72',
       });
     }
     // Preserve finite hidden/collapsed pins on fallback ELK run when not forceFullLayout

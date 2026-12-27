@@ -133,7 +133,7 @@ function MindMapNodeCardInner({ id, data }: NodeProps) {
   const cardBg = isProposed
     ? 'var(--mw-proposal-bg)'
     : isEnamelRoot
-      ? 'var(--mw-header)'
+      ? 'var(--mw-hub-bg)'
       : 'var(--mw-card)';
 
   const cardText = isEnamelRoot ? 'var(--mw-header-ink)' : 'var(--mw-ink)';

@@ -178,7 +178,7 @@ export function resolveSemanticEdgeStyle(
     ? 'var(--mw-amber)'
     : isCross
       ? RELATION_STROKE[relation] || 'var(--mw-signal-blue)'
-      : 'var(--mw-border-strong)';
+      : 'var(--mw-signal-blue)';
 
   const pillTextColor = isProposed
     ? 'var(--mw-amber-ink)'
@@ -199,10 +199,10 @@ export function resolveSemanticEdgeStyle(
 
   return {
     stroke,
-    strokeWidth: isCross || isProposed || Boolean(branchQuestion) ? 2.2 : 2,
+    strokeWidth: isCross || isProposed || Boolean(branchQuestion) ? 2.6 : 3,
     strokeDasharray: isCross || isProposed ? '6 4' : undefined,
     strokeLinecap: 'round',
-    opacity: isDimmed ? 0.18 : isCross || isProposed ? 0.92 : 0.85,
+    opacity: isDimmed ? 0.18 : 0.92,
     curvature: isCross ? 0.35 : 0.25,
     isCross,
     isProposed,

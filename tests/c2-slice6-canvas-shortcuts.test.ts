@@ -100,7 +100,8 @@ describe('Slice C2-6: Canvas Utilities (Zoom LOD, Editable Guard, Edge Styling &
   it('resolveSemanticEdgeStyle returns Civic Transit curved edge styles and dims cleanly', () => {
     const accepted = resolveSemanticEdgeStyle({ kind: 'hierarchy', level: 1 }, false);
     expect(accepted).toMatchObject({
-      stroke: 'var(--mw-border-strong)',
+      stroke: 'var(--mw-signal-blue)',
+      strokeWidth: 3,
       strokeDasharray: undefined,
       strokeLinecap: 'round',
       curvature: 0.25,
@@ -108,7 +109,7 @@ describe('Slice C2-6: Canvas Utilities (Zoom LOD, Editable Guard, Edge Styling &
       isCross: false,
       pillText: null,
       pillVariant: null,
-      opacity: 0.85,
+      opacity: 0.92,
     });
 
     const acceptedQ = resolveSemanticEdgeStyle(

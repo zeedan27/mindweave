@@ -116,6 +116,19 @@ function isCompactViewport(): boolean {
   return typeof window !== 'undefined' && window.innerWidth < 1024;
 }
 
+function getDefaultDrawerState(): { leftDrawerOpen: boolean; rightDrawerOpen: boolean } {
+  if (typeof window === 'undefined') {
+    return { leftDrawerOpen: true, rightDrawerOpen: true };
+  }
+  if (window.innerWidth < 1024) {
+    return { leftDrawerOpen: false, rightDrawerOpen: false };
+  }
+  if (window.innerWidth <= 1360) {
+    return { leftDrawerOpen: false, rightDrawerOpen: true };
+  }
+  return { leftDrawerOpen: true, rightDrawerOpen: true };
+}
+
 function buildApiHeaders(byok: RuntimeAIConfig, isJson = true): HeadersInit {
   const headers: Record<string, string> = {};
   if (isJson) headers['Content-Type'] = 'application/json';
@@ -381,15 +394,15 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
 
       if (typeof window !== 'undefined' && window.location.hash.startsWith('#mw=')) {
         const shared = decodeWorkspaceHash(window.location.hash);
-        const compact = isCompactViewport();
+        const drawers = getDefaultDrawerState();
         if (shared) {
           set({
             ...RESET_EPHEMERAL_STATE,
             workspace: shared,
             view: 'studio',
             selectedNodeId: shared.rootNode.id,
-            leftDrawerOpen: !compact,
-            rightDrawerOpen: !compact,
+            leftDrawerOpen: drawers.leftDrawerOpen,
+            rightDrawerOpen: drawers.rightDrawerOpen,
             toastMessage: `Loaded shared workspace "${shared.title}"`,
           });
           await saveWorkspaceToStorage(shared);
@@ -429,7 +442,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
     loadDemoWorkspace: async () => {
       navigationToken += 1;
       const demo = createFlagshipDemoWorkspace();
-      const compact = isCompactViewport();
+      const drawers = getDefaultDrawerState();
       set({
         ...RESET_EPHEMERAL_STATE,
         workspace: demo,
@@ -439,9 +452,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         selectedNodeId: 'n_qkv',
         collapsedIds: new Set<string>(),
         revealedClozeIds: new Set<string>(),
-        leftDrawerOpen: !compact,
+        leftDrawerOpen: drawers.leftDrawerOpen,
         leftTab: 'sources',
-        rightDrawerOpen: !compact,
+        rightDrawerOpen: drawers.rightDrawerOpen,
         rightTab: 'inspector',
         errorMessage: null,
         toastMessage: 'Loaded Interactive Flagship Demo Workspace',
@@ -453,7 +466,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
 
     openSavedWorkspace: (ws) => {
       navigationToken += 1;
-      const compact = isCompactViewport();
+      const drawers = getDefaultDrawerState();
       set({
         ...RESET_EPHEMERAL_STATE,
         workspace: ws,
@@ -463,8 +476,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         selectedNodeId: ws.rootNode.id,
         collapsedIds: new Set<string>(),
         revealedClozeIds: new Set<string>(),
-        leftDrawerOpen: !compact,
-        rightDrawerOpen: !compact,
+        leftDrawerOpen: drawers.leftDrawerOpen,
+        rightDrawerOpen: drawers.rightDrawerOpen,
         errorMessage: null,
       });
     },
@@ -487,7 +500,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         navigationToken += 1;
         await saveWorkspaceToStorage(parsed.data);
         const saved = await listSavedWorkspaces();
-        const compact = isCompactViewport();
+        const drawers = getDefaultDrawerState();
         set({
           ...RESET_EPHEMERAL_STATE,
           workspace: parsed.data,
@@ -498,8 +511,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
           selectedNodeId: parsed.data.rootNode.id,
           collapsedIds: new Set<string>(),
           revealedClozeIds: new Set<string>(),
-          leftDrawerOpen: !compact,
-          rightDrawerOpen: !compact,
+          leftDrawerOpen: drawers.leftDrawerOpen,
+          rightDrawerOpen: drawers.rightDrawerOpen,
           errorMessage: null,
           toastMessage: `Imported "${parsed.data.title}"`,
         });
@@ -553,7 +566,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         }
 
         const ws = json.data.workspace as MindMapWorkspace;
-        const compact = isCompactViewport();
+        const drawers = getDefaultDrawerState();
         persistCurrent(ws, {
           ...RESET_EPHEMERAL_STATE,
           view: 'studio',
@@ -562,9 +575,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
           selectedNodeId: ws.rootNode.id,
           collapsedIds: new Set<string>(),
           revealedClozeIds: new Set<string>(),
-          leftDrawerOpen: !compact,
+          leftDrawerOpen: drawers.leftDrawerOpen,
           leftTab: 'sources',
-          rightDrawerOpen: !compact,
+          rightDrawerOpen: drawers.rightDrawerOpen,
           rightTab: 'inspector',
           toastMessage: json.data.usedFallback
             ? 'Woven in offline grounded mode (configure an AI key for deep LLM synthesis)'
